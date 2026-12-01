@@ -47,7 +47,9 @@ jobs:
           TVBOX_RELEASE_STORE_PASSWORD: yonotv2026
           TVBOX_RELEASE_KEY_ALIAS: yonotv
           TVBOX_RELEASE_KEY_PASSWORD: yonotv2026
-        run: ./gradlew assembleRelease --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
