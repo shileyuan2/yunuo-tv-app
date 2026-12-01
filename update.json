@@ -1,13 +1,13 @@
 {
-  "versionCode": 43,
-  "versionName": "1.5.6",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.6/yunotv.apk",
-  "apkSha256": "c348bf3de13ccc1e366acc0372cda188a9bbf0927b1d41186d2a6cae79dd224c",
+  "versionCode": 44,
+  "versionName": "1.5.7",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.7/yunotv.apk",
+  "apkSha256": "e8617f1c3198220420e3416e47adf4c4a7c1890a1841f615c8d5cb78f0505a4f",
   "apkSize": 5376583,
   "force": false,
   "changelog": [
-    "顶部导航恢复六个入口：历史/搜索/推荐/电视/直播/设置",
-    "首页所有按键改由 Activity 接管，方向键调节、确定键执行",
-    "海报改为原图尺寸 + 高质量重采样，不再发糊"
+    "底部卡片改竖版 2:3，海报完整不切脸",
+    "背景改为模糊氛围图 + 更深压暗",
+    "片名底部渐变加强，不再和海报上的字打架"
   ]
 }
