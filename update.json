@@ -1,13 +1,13 @@
 {
-  "versionCode": 44,
-  "versionName": "1.5.7",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.7/yunotv.apk",
-  "apkSha256": "e8617f1c3198220420e3416e47adf4c4a7c1890a1841f615c8d5cb78f0505a4f",
+  "versionCode": 45,
+  "versionName": "1.5.8",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.8/yunotv.apk",
+  "apkSha256": "e151bd2a4388ef98cbe8c714bcc5b46f16859f1c7316b68fde0532fce2e83686",
   "apkSize": 5376583,
   "force": false,
   "changelog": [
-    "底部卡片改竖版 2:3，海报完整不切脸",
-    "背景改为模糊氛围图 + 更深压暗",
-    "片名底部渐变加强，不再和海报上的字打架"
+    "底部卡片行改成一行正好铺满 6 张，左右滑动看更多，轮播式",
+    "顶部导航第二项改名「AI找片」，AI 推荐入口一眼能找到",
+    "海报改用高质量解码，减少发虚"
   ]
 }
