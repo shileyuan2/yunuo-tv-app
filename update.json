@@ -1,13 +1,13 @@
 {
-  "versionCode": 45,
-  "versionName": "1.5.8",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.8/yunotv.apk",
-  "apkSha256": "e151bd2a4388ef98cbe8c714bcc5b46f16859f1c7316b68fde0532fce2e83686",
+  "versionCode": 46,
+  "versionName": "1.5.9",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.9/yunotv.apk",
+  "apkSha256": "8b73ef0e502b3b5ced25d213454c81e3931cee0f4d50fa1dc2b9aa8b7d29e625",
   "apkSize": 5376583,
   "force": false,
   "changelog": [
-    "底部卡片行改成一行正好铺满 6 张，左右滑动看更多，轮播式",
-    "顶部导航第二项改名「AI找片」，AI 推荐入口一眼能找到",
-    "海报改用高质量解码，减少发虚"
+    "遥控器按「下」可以从主按钮进入底部推荐卡片行，左右切换卡片、按确认直接进详情",
+    "选中的卡片绿色描边高亮，选到屏幕外的卡片列表会自动跟着滚动",
+    "顶部导航、主按钮、卡片行三段上下互通，卡片行按「上」回到「换背景图」"
   ]
 }
