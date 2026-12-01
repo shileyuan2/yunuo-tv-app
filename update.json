@@ -1,13 +1,13 @@
 {
-  "versionCode": 42,
-  "versionName": "1.5.5",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.5/yunotv.apk",
-  "apkSha256": "3bdc114faf574e2c707863228830944414da8d40f79259683fd331831c6f4646",
+  "versionCode": 43,
+  "versionName": "1.5.6",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.6/yunotv.apk",
+  "apkSha256": "c348bf3de13ccc1e366acc0372cda188a9bbf0927b1d41186d2a6cae79dd224c",
   "apkSize": 5376583,
   "force": false,
   "changelog": [
-    "首页默认模式从豆瓣热播改为目录取源",
-    "启动时把残留的豆瓣模式强制拉回，豆瓣接口已失效",
-    "豆瓣请求超时从 10 秒降到 6 秒"
+    "顶部导航恢复六个入口：历史/搜索/推荐/电视/直播/设置",
+    "首页所有按键改由 Activity 接管，方向键调节、确定键执行",
+    "海报改为原图尺寸 + 高质量重采样，不再发糊"
   ]
 }
