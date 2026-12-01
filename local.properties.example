@@ -1,0 +1,8 @@
+# 复制为 local.properties 后填写
+sdk.dir=/your/android/sdk
+TVBOX_RELEASE_STORE_FILE=../your.keystore
+TVBOX_RELEASE_STORE_PASSWORD=xxxx
+TVBOX_RELEASE_KEY_ALIAS=xxxx
+TVBOX_RELEASE_KEY_PASSWORD=xxxx
+# 可选：平台直播后端
+# TVBOX_PLATFORM_LIVE_SERVICE_URL=https://your-server/api

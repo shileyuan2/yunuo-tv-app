@@ -1,0 +1,14 @@
+{
+  "versionCode": 25,
+  "versionName": "1.3.1",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.3.1/yunotv.apk",
+  "apkSha256": "2fab200611290b71e88aceacd4200c6ad6c97483fa80b313757ea6f8ee764a34",
+  "apkSize": 5409355,
+  "force": false,
+  "changelog": [
+    "修复检查更新点了没反应：四个镜像改为并发探测，最多 5 秒出结果，不再卡一分钟",
+    "修复下载失败：ghproxy.net 已失效，换成 ghfast.top，GitHub 直连/gh-proxy/ghfast 三条通道自动测速选最快",
+    "没有新版本时会明确提示「已是最新版本」",
+    "拼音首字母搜索已可用：输入 ll 列出流浪地球等候选，选中直接搜"
+  ]
+}

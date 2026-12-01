@@ -1,0 +1,125 @@
+package com.tvbox.app.data
+
+import android.content.Context
+import com.tvbox.app.domain.AiModelConfig
+import com.tvbox.app.domain.AiProviders
+import com.tvbox.app.domain.AppSettings
+import com.tvbox.app.domain.CustomAiConfig
+import com.tvbox.app.domain.DeviceMode
+import com.tvbox.app.domain.CustomVideoApiLine
+import com.tvbox.app.domain.TvSourceSettings
+import com.tvbox.app.domain.TvFontScale
+import com.tvbox.app.domain.TvTheme
+import com.tvbox.app.domain.VideoScaleMode
+import com.tvbox.app.domain.MAX_INTRO_SKIP_SECONDS
+import kotlinx.coroutines.Dispatchers
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import kotlinx.coroutines.withContext
+
+interface AppSettingsRepository {
+    suspend fun getSettings(): AppSettings
+    suspend fun saveSettings(settings: AppSettings): AppSettings
+}
+
+class SharedAppSettingsRepository(context: Context) : AppSettingsRepository {
+    private val prefs = context.applicationContext.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+        explicitNulls = false
+    }
+
+    override suspend fun getSettings(): AppSettings = withContext(Dispatchers.IO) {
+        val aiProviderId = prefs.getString(KEY_AI_PROVIDER_ID, null) ?: AiProviders.default.id
+        AppSettings(
+            homeApiLineId = prefs.getString(KEY_HOME_API_LINE_ID, AppSettings().homeApiLineId)
+                ?: AppSettings().homeApiLineId,
+            homeSourcePromptHandled = prefs.getBoolean(KEY_HOME_SOURCE_PROMPT_HANDLED, false),
+            customVideoApiLines = readCustomVideoApiLines(),
+            theme = TvTheme.fromStorageKey(prefs.getString(KEY_THEME, TvTheme.Cinema.storageKey)),
+            fontScale = TvFontScale.fromStorageKey(prefs.getString(KEY_FONT_SCALE, TvFontScale.Normal.storageKey)),
+            aiProviderId = aiProviderId,
+            aiModelConfigs = readAiModelConfigs(aiProviderId),
+            customAiConfig = prefs.getString(KEY_CUSTOM_AI_CONFIG, null)?.let { raw ->
+                runCatching { json.decodeFromString<CustomAiConfig>(raw) }.getOrNull()
+            },
+            checkUpdatesOnStartup = prefs.getBoolean(KEY_CHECK_UPDATES_ON_STARTUP, true),
+            playbackAgentAutoSwitchEnabled = prefs.getBoolean(KEY_PLAYBACK_AGENT_AUTO_SWITCH, true),
+            videoScaleMode = VideoScaleMode.fromStorageKey(prefs.getString(KEY_VIDEO_SCALE_MODE, null)),
+            deviceMode = DeviceMode.fromStorageKey(prefs.getString(KEY_DEVICE_MODE, null)),
+            defaultIntroSkipSeconds = prefs.getInt(KEY_INTRO_SKIP_DEFAULT, 0).coerceIn(0, MAX_INTRO_SKIP_SECONDS),
+            introSkipOverrides = runCatching {
+                json.decodeFromString<Map<String, Int>>(prefs.getString(KEY_INTRO_SKIP_OVERRIDES, "{}").orEmpty())
+                    .mapValues { it.value.coerceIn(0, MAX_INTRO_SKIP_SECONDS) }
+            }.getOrDefault(emptyMap()),
+            tvSources = runCatching {
+                json.decodeFromString<TvSourceSettings>(prefs.getString(KEY_TV_SOURCES, "{}").orEmpty())
+            }.getOrDefault(TvSourceSettings()),
+        )
+    }
+
+    override suspend fun saveSettings(settings: AppSettings): AppSettings = withContext(Dispatchers.IO) {
+        prefs.edit()
+            .putString(KEY_HOME_API_LINE_ID, settings.homeApiLineId)
+            .putBoolean(KEY_HOME_SOURCE_PROMPT_HANDLED, settings.homeSourcePromptHandled)
+            .putString(KEY_CUSTOM_VIDEO_API_LINES, json.encodeToString(settings.customVideoApiLines))
+            .putString(KEY_THEME, settings.theme.storageKey)
+            .putString(KEY_FONT_SCALE, settings.fontScale.storageKey)
+            .putString(KEY_AI_PROVIDER_ID, settings.aiProviderId)
+            .putString(KEY_AI_MODEL_CONFIGS, json.encodeToString(settings.aiModelConfigs))
+            .putString(KEY_CUSTOM_AI_CONFIG, settings.customAiConfig?.let { json.encodeToString(it) })
+            .remove(KEY_AI_MODEL_NAME)
+            .remove(KEY_AI_API_KEY)
+            .putBoolean(KEY_CHECK_UPDATES_ON_STARTUP, settings.checkUpdatesOnStartup)
+            .putBoolean(KEY_PLAYBACK_AGENT_AUTO_SWITCH, settings.playbackAgentAutoSwitchEnabled)
+            .putString(KEY_VIDEO_SCALE_MODE, settings.videoScaleMode.storageKey)
+            .putString(KEY_DEVICE_MODE, settings.deviceMode.storageKey)
+            .putInt(KEY_INTRO_SKIP_DEFAULT, settings.defaultIntroSkipSeconds.coerceIn(0, MAX_INTRO_SKIP_SECONDS))
+            .putString(KEY_INTRO_SKIP_OVERRIDES, json.encodeToString(settings.introSkipOverrides))
+            .putString(KEY_TV_SOURCES, json.encodeToString(settings.tvSources))
+            .apply()
+        settings
+    }
+
+    private fun readCustomVideoApiLines(): List<CustomVideoApiLine> {
+        val raw = prefs.getString(KEY_CUSTOM_VIDEO_API_LINES, null).orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return runCatching { json.decodeFromString<List<CustomVideoApiLine>>(raw) }
+            .getOrDefault(emptyList())
+    }
+
+    private fun readAiModelConfigs(providerId: String): Map<String, AiModelConfig> {
+        val raw = prefs.getString(KEY_AI_MODEL_CONFIGS, null)
+        if (raw != null) {
+            return runCatching { json.decodeFromString<Map<String, AiModelConfig>>(raw) }
+                .getOrDefault(emptyMap())
+        }
+        val model = prefs.getString(KEY_AI_MODEL_NAME, null)
+        val key = prefs.getString(KEY_AI_API_KEY, null)
+        val provider = AiProviders.find(providerId)
+        if (provider.isCustom || (model == null && key == null)) return emptyMap()
+        return mapOf(provider.id to AiModelConfig(model.orEmpty(), key.orEmpty()))
+    }
+
+    private companion object {
+        const val KEY_HOME_API_LINE_ID = "home_api_line_id"
+        const val KEY_HOME_SOURCE_PROMPT_HANDLED = "home_source_prompt_handled"
+        const val KEY_CUSTOM_VIDEO_API_LINES = "custom_video_api_lines"
+        const val KEY_THEME = "theme"
+        const val KEY_FONT_SCALE = "font_scale"
+        const val KEY_AI_PROVIDER_ID = "ai_provider_id"
+        const val KEY_AI_MODEL_NAME = "ai_model_name"
+        const val KEY_AI_API_KEY = "ai_api_key"
+        const val KEY_AI_MODEL_CONFIGS = "ai_model_configs"
+        const val KEY_CUSTOM_AI_CONFIG = "custom_ai_config"
+        const val KEY_CHECK_UPDATES_ON_STARTUP = "check_updates_on_startup"
+        const val KEY_PLAYBACK_AGENT_AUTO_SWITCH = "playback_agent_auto_switch"
+        const val KEY_VIDEO_SCALE_MODE = "video_scale_mode"
+        const val KEY_DEVICE_MODE = "device_mode"
+        const val KEY_INTRO_SKIP_DEFAULT = "intro_skip_default_seconds"
+        const val KEY_INTRO_SKIP_OVERRIDES = "intro_skip_movie_overrides"
+        const val KEY_TV_SOURCES = "tv_sources"
+    }
+}
