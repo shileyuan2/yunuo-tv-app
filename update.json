@@ -1,14 +1,14 @@
 {
-  "versionCode": 31,
-  "versionName": "1.4.4",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.4/yunotv.apk",
-  "apkSha256": "057de17921293e52abb95b62ec1f27496292c87871b02995a126a200f4817a7c",
-  "apkSize": 5442119,
+  "versionCode": 32,
+  "versionName": "1.4.5",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.5/yunotv.apk",
+  "apkSha256": "d436dabd9f981a72b768b77eb677036223c0022016df42533e58d24c8c7fb781",
+  "apkSize": 5442123,
   "force": false,
   "changelog": [
-    "首页改成整屏剧照背景，导航悬浮在剧照之上",
-    "剧名、标签、简介压在大图上，底部一条横版剧集卡",
-    "首页主片可直接「换背景图」，换成你修的图",
-    "DeepSeek 预置修正：地址 https://api.deepseek.com/v1，模型 deepseek-chat"
+    "首页副标题直接显示版本号，一眼能确认装的是哪一版",
+    "修复扫码换海报连接失败：多网卡时优先选 WiFi 和 192.168 网段，服务改成监听全部网卡",
+    "换海报弹窗把网址印出来，扫不动可以手动输入",
+    "首页整屏剧照 + 悬浮导航"
   ]
 }
