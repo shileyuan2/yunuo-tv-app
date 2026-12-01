@@ -1,14 +1,13 @@
 {
-  "versionCode": 32,
-  "versionName": "1.4.5",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.5/yunotv.apk",
-  "apkSha256": "d436dabd9f981a72b768b77eb677036223c0022016df42533e58d24c8c7fb781",
-  "apkSize": 5442123,
+  "versionCode": 33,
+  "versionName": "1.4.6",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.6/yunotv.apk",
+  "apkSha256": "085b7a355eadd72b809e0cc62adbd706696bbddaa8096f07df7fd37700f2c34c",
+  "apkSize": 5360199,
   "force": false,
   "changelog": [
-    "首页副标题直接显示版本号，一眼能确认装的是哪一版",
-    "修复扫码换海报连接失败：多网卡时优先选 WiFi 和 192.168 网段，服务改成监听全部网卡",
-    "换海报弹窗把网址印出来，扫不动可以手动输入",
-    "首页整屏剧照 + 悬浮导航"
+    "修复新首页根本看不到：旧网格首页之前和新首页同时渲染，把新界面整个盖住了",
+    "现在首页就是整屏剧照 + 悬浮导航 + 底部横版剧集卡",
+    "换海报扫码失败已修：优先选 WiFi 网段、监听全部网卡、弹窗直接印出网址"
   ]
 }
