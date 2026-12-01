@@ -1,13 +1,14 @@
 {
-  "versionCode": 30,
-  "versionName": "1.4.3",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.3/yunotv.apk",
-  "apkSha256": "88f1c8d39e378ec14b7a33f4fca0825a1a6a7886a451369197d2448abee52fcc",
-  "apkSize": 5425739,
+  "versionCode": 31,
+  "versionName": "1.4.4",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.4/yunotv.apk",
+  "apkSha256": "057de17921293e52abb95b62ec1f27496292c87871b02995a126a200f4817a7c",
+  "apkSize": 5442119,
   "force": false,
   "changelog": [
-    "首页海报也会跟着换：改成自定义封面后，首页、搜索、追剧、详情页全部同步",
-    "首页改为精选：只显示 10 部、每行 5 部，不再无限往下滑",
-    "详情页「换海报」保留：扫码把原图存手机，改完传回电视"
+    "首页改成整屏剧照背景，导航悬浮在剧照之上",
+    "剧名、标签、简介压在大图上，底部一条横版剧集卡",
+    "首页主片可直接「换背景图」，换成你修的图",
+    "DeepSeek 预置修正：地址 https://api.deepseek.com/v1，模型 deepseek-chat"
   ]
 }
