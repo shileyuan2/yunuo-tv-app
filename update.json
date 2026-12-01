@@ -1,14 +1,13 @@
 {
-  "versionCode": 29,
-  "versionName": "1.4.2",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.2/yunotv.apk",
-  "apkSha256": "f1465f77a22a6ac40a551994e9f00311469666d394fc2b025548ae6e3f050b20",
+  "versionCode": 30,
+  "versionName": "1.4.3",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.3/yunotv.apk",
+  "apkSha256": "88f1c8d39e378ec14b7a33f4fca0825a1a6a7886a451369197d2448abee52fcc",
   "apkSize": 5425739,
   "force": false,
   "changelog": [
-    "撤掉左侧竖导航，恢复原来的顶部导航，屏幕上不再有两套入口",
-    "新增「换海报」：详情页点按钮出二维码，手机扫码把这张海报的高清原图存到相册，改完在同一个页面传回电视立刻换图",
-    "更新弹窗改为电视专用，左右键能选中「立即更新」",
-    "下载失败自动换镜像重试"
+    "首页海报也会跟着换：改成自定义封面后，首页、搜索、追剧、详情页全部同步",
+    "首页改为精选：只显示 10 部、每行 5 部，不再无限往下滑",
+    "详情页「换海报」保留：扫码把原图存手机，改完传回电视"
   ]
 }
