@@ -379,6 +379,7 @@ private fun HomeContent(state: TvBoxUiState, actions: TvBoxViewModel, contentWid
     }
     val allCategoryFocusRequester = remember { FocusRequester() }
     val navigationFocusRequester = remember { FocusRequester() }
+    val aiFindFocusRequester = remember { FocusRequester() }
     val navigationScope = rememberCoroutineScope()
     var forceNavigationVisible by remember { mutableStateOf(false) }
     var movingToNavigation by remember { mutableStateOf(false) }
@@ -390,7 +391,10 @@ private fun HomeContent(state: TvBoxUiState, actions: TvBoxViewModel, contentWid
     }
     val showHomeTopContent = forceNavigationVisible || homeTopContentVisible || state.homeLoading || state.homeError != null
     LaunchedEffect(Unit) {
-        if (homeFocus.lastKey == null) runCatching { allCategoryFocusRequester.requestFocus() }
+        if (homeFocus.lastKey == null) {
+            if (cinemaTheme) runCatching { aiFindFocusRequester.requestFocus() }
+            else runCatching { allCategoryFocusRequester.requestFocus() }
+        }
     }
     Column(
         modifier = Modifier
@@ -453,6 +457,11 @@ private fun HomeContent(state: TvBoxUiState, actions: TvBoxViewModel, contentWid
                         onSearch = actions::openSearch,
                         firstActionModifier = firstActionModifier,
                     )
+                    AiFindHero(
+                        onOpen = actions::openAiRecommend,
+                        modifier = Modifier.focusRequester(aiFindFocusRequester),
+                    )
+                    Spacer(modifier = Modifier.height(TvDimens.SectionGap))
                 } else {
                     DefaultHomeHeader(
                         sourceName = state.selectedApiLine?.name,
@@ -513,6 +522,86 @@ private fun HomeContent(state: TvBoxUiState, actions: TvBoxViewModel, contentWid
             contentWidth = contentWidth,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun AiFindHero(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 128.dp, max = 150.dp)
+            .tvFocusScale(shape = shape, focusedBorder = TvColors.FocusRing, idleBorder = TvColors.Border)
+            .clip(shape)
+            .clickable(onClick = onOpen)
+            .focusable()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF3A2810),
+                        Color(0xFF17110A),
+                        Color(0xFF101017),
+                    ),
+                ),
+            ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 22.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .background(
+                        Brush.linearGradient(listOf(TvColors.AccentStrong, TvColors.Accent)),
+                        RoundedCornerShape(18.dp),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "AI",
+                    color = Color(0xFF241400),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "AI 智能找片",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "✦",
+                        color = TvColors.AccentStrong,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+                Text(
+                    text = "一句话说出你想看的内容，AI 自动推荐并寻找可播放资源",
+                    color = TvColors.TextSecondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "按遥控器 3 号键立即进入",
+                    color = TvColors.AccentStrong,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
     }
 }
 

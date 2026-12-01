@@ -54,7 +54,30 @@ object PinyinIndex {
         "一年一度喜剧大赛", "快乐大本营", "天天向上", "明星大侦探", "王牌对王牌",
     )
 
-    private val pool = LinkedHashSet<String>(builtin)
+    /** 追加的常见片名，扩大联想覆盖范围。 */
+    private val extraTitles: List<String> = listOf(
+        // 2023-2026 热门电影
+        "流浪地球3", "哪吒之魔童闹海", "封神第二部", "唐探1900", "蛟龙行动", "射雕英雄传侠之大者",
+        "热辣滚烫", "飞驰人生2", "第二十条", "周处除三害", "九龙城寨之围城", "默杀",
+        "抓娃娃", "逆行人生", "出走的决心", "749局", "志愿军存亡之战", "焚城",
+        "好东西", "破地狱", "误杀3", "小小的我", "酱园弄", "白夜破晓",
+        // 热门剧集
+        "与凤行", "玫瑰的故事", "我的阿勒泰", "庆余年3", "大奉打更人", "国色芳华",
+        "永夜星河", "九重紫", "猎罪图鉴2", "白夜追凶2", "边水往事", "新生",
+        "看不见影子的少年", "雪迷宫", "宿敌", "珠帘玉幕", "蜀锦人家", "清明上河图密码",
+        "我是刑警", "西北岁月", "山花烂漫时", "小巷人家", "凡人歌", "好团圆",
+        "墨雨云间", "少年白马醉春风", "孤舟", "暗夜与黎明", "长乐曲", "七夜雪",
+        // 日漫 / 动画
+        "鬼灭之刃柱训练篇", "咒术回战第二季", "葬送的芙莉莲", "药屋少女的呢喃", "我推的孩子",
+        "蓝色监狱", "排球少年", "进击的巨人完结篇", "间谍过家家", "电锯人",
+        "你想活出怎样的人生", "铃芽之旅", "灌篮高手", "苍鹭与少年", "头脑特工队2",
+        // 韩剧 / 欧美
+        "泪之女王", "背着善宰跑", "黑暗荣耀第二季", "绝世网红", "与恶魔有约",
+        "死期将至", "甜蜜家园第三季", "沙丘2", "奥本海默", "碟中谍7",
+        "速度与激情10", "蜘蛛侠纵横宇宙", "芭比", "海王2", "旺卡",
+    )
+
+    private val pool = LinkedHashSet<String>(builtin + extraTitles)
 
     /** 运行时补充片名（来自搜索结果/首页/历史），去重后进入索引。 */
     fun remember(names: Collection<String>) {
@@ -75,25 +98,32 @@ object PinyinIndex {
     }
 
     /**
-     * 返回首字母匹配 prefix 的片名，最多 limit 条。
-     * 完全匹配首字母串的排在前面，其次是首字母以 prefix 开头的。
+     * 返回首字母模糊匹配 prefix 的片名，最多 limit 条。
+     *
+     * 排序优先级：
+     * 1. 首字母串与输入完全一致；
+     * 2. 首字母串以输入开头；
+     * 3. 首字母串中包含输入（模糊匹配，例如输入 dq 能命中「流浪地球」lldq）。
      */
-    fun suggest(prefix: String, limit: Int = 8): List<String> {
+    fun suggest(prefix: String, limit: Int = 10): List<String> {
         val key = prefix.trim().lowercase()
         if (key.length < 1) return emptyList()
         val exact = mutableListOf<String>()
-        val partial = mutableListOf<String>()
+        val startsWith = mutableListOf<String>()
+        val contains = mutableListOf<String>()
         pool.forEach { name ->
             val initials = initialsOf(name)
+            if (initials.isEmpty()) return@forEach
             when {
                 initials == key -> exact.add(name)
-                initials.startsWith(key) -> partial.add(name)
+                initials.startsWith(key) -> startsWith.add(name)
+                initials.contains(key) -> contains.add(name)
             }
         }
-        return (exact + partial).distinct().take(limit)
+        return (exact + startsWith + contains).distinct().take(limit)
     }
 
-    /** 输入内容是否值得做联想：纯字母，至少两位。 */
+    /** 输入内容是否值得做联想：纯字母，至少一位。 */
     fun shouldSuggest(input: String): Boolean =
-        input.length in 2..12 && input.all { it.isLetter() && it.code < 128 }
+        input.length in 1..16 && input.all { it.isLetter() && it.code < 128 }
 }

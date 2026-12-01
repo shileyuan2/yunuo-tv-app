@@ -165,9 +165,9 @@ fun AppNavigationRail(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 TvNavigationItem("首页", NavigationIcon.Home, screen.isHomeDestination(), onHome)
+                TvNavigationItem("AI 找片", NavigationIcon.Recommend, screen == TvScreen.AiRecommend, onAiRecommend)
                 TvNavigationItem("电视", NavigationIcon.Live, screen == TvScreen.Live, onLive)
                 TvNavigationItem("直播", NavigationIcon.PlatformLive, screen == TvScreen.PlatformLive, onPlatformLive)
-                TvNavigationItem("推荐", NavigationIcon.Recommend, screen == TvScreen.AiRecommend, onAiRecommend)
                 Spacer(modifier = Modifier.weight(1f))
                 TvNavigationItem("设置", NavigationIcon.Settings, screen == TvScreen.Settings, onSettings)
             }

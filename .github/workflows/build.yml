@@ -1,0 +1,57 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  STORE_PASSWORD: yonotv2026
+  KEY_ALIAS: yonotv
+  KEY_PASSWORD: yonotv2026
+  KEYSTORE_PATH: /tmp/yonotv.keystore
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Accept SDK licenses
+        run: |
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Prepare signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+          else
+            keytool -genkeypair -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -dname "CN=YONOTV, OU=YONOTV, O=YONOTV, L=Shanghai, ST=Shanghai, C=CN"
+          fi
+
+      - name: Build release APK
+        env:
+          TVBOX_RELEASE_STORE_FILE: /tmp/yonotv.keystore
+          TVBOX_RELEASE_STORE_PASSWORD: yonotv2026
+          TVBOX_RELEASE_KEY_ALIAS: yonotv
+          TVBOX_RELEASE_KEY_PASSWORD: yonotv2026
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yonotv-release
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
