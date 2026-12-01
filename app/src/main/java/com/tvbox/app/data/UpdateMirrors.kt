@@ -137,12 +137,21 @@ object UpdateMirrors {
                         body?.takeIf { it.isNotBlank() && it.contains("versionCode") }?.let { url to it }
                     }
                 }
-                // 全部并发跑，都有 5 秒硬上限，取第一个拿到有效清单的
-                jobs.awaitAll().firstOrNull { it != null }.also {
-                    jobs.forEach { job -> job.cancel() }
-                }
+                // 全部并发跑，都有 5 秒硬上限。
+                // 不能只取第一个成功的：raw / gh-proxy 这类通道有 CDN 缓存，
+                // 刚发版时会返回上一版清单，导致用户看到"已是最新"。
+                // 所以把所有成功结果按 versionCode 取最大。
+                val hits = jobs.awaitAll()
+                jobs.forEach { job -> job.cancel() }
+                hits.filterNotNull()
+                    .maxByOrNull { manifestVersionCode(it.second) }
+                    ?.also { Log.i(TAG, "manifest hit ${it.first} code=${manifestVersionCode(it.second)}") }
             }
         }
+
+    /** 从清单文本里提取 versionCode，用于在多镜像结果里挑最新的那份。 */
+    private fun manifestVersionCode(raw: String): Long =
+        Regex("\"versionCode\"\\s*:\\s*(\\d+)").find(raw)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
 
     private const val USER_AGENT = "YuNuoTV-Android"
 }
