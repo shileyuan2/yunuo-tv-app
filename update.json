@@ -1,13 +1,12 @@
 {
-  "versionCode": 34,
-  "versionName": "1.4.7",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.7/yunotv.apk",
-  "apkSha256": "39299612a83688a26a1701df4ffddd2d5629ebcf71f7da606839ff20d7e3810a",
-  "apkSize": 5360203,
+  "versionCode": 35,
+  "versionName": "1.4.8",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.8/yunotv.apk",
+  "apkSha256": "7014feee18ed31f38db6683f45fd72c610a88f2a346104cf3703f11255124670",
+  "apkSize": 5360199,
   "force": false,
   "changelog": [
-    "首页进不去时不再干转圈：改用强制拉取，并直接显示失败原因",
-    "加载失败时给一个可遥控器点的「重新加载」",
-    "首页整屏剧照 + 悬浮导航（去掉左侧竖列）"
+    "首页没内容时给出三个能用遥控器选的按钮：重新加载 / 换片源 / 看豆瓣热播",
+    "按钮焦点改为自绘抢焦点，上下左右能选中，确定键能触发"
   ]
 }
