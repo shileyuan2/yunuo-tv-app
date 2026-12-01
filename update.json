@@ -1,12 +1,13 @@
 {
-  "versionCode": 41,
-  "versionName": "1.5.4",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.4/yunotv.apk",
-  "apkSha256": "514394775aeb7c240da5e2ca611313215b06cd9154e9ecbff12f0875969471dd",
+  "versionCode": 42,
+  "versionName": "1.5.5",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.5/yunotv.apk",
+  "apkSha256": "3bdc114faf574e2c707863228830944414da8d40f79259683fd331831c6f4646",
   "apkSize": 5376583,
   "force": false,
   "changelog": [
-    "修掉上传诊断时的 NetworkOnMainThreadException",
-    "上传失败时直接把最近日志显示在屏幕上"
+    "首页默认模式从豆瓣热播改为目录取源",
+    "启动时把残留的豆瓣模式强制拉回，豆瓣接口已失效",
+    "豆瓣请求超时从 10 秒降到 6 秒"
   ]
 }
