@@ -1,13 +1,11 @@
 {
-  "versionCode": 37,
-  "versionName": "1.5.0",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.0/yunotv.apk",
-  "apkSha256": "c1ebde1e49a7509851894e47ea27b57003f809d54e2afb3845021828e4fc15df",
-  "apkSize": 5360199,
+  "versionCode": 38,
+  "versionName": "1.5.1",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.1/yunotv.apk",
+  "apkSha256": "5cc9576c6a6b8a92081aee8d37654b92ea04430fff8111ed7e35dabfae1cf0c6",
+  "apkSize": 5360203,
   "force": false,
   "changelog": [
-    "修掉真正的死结：自动重试每 3 秒把正在进行的加载取消一次，所以永远转圈",
-    "取源改为 6 个并发，批内谁先回内容用谁，不再串行等 22 个源",
-    "「换片源」里能看每个源连通状态"
+    "首页失败时把 22 个源逐个的结果（ok / 超时 / 具体报错）直接印在电视上"
   ]
 }
