@@ -1,12 +1,13 @@
 {
-  "versionCode": 36,
-  "versionName": "1.4.9",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.9/yunotv.apk",
-  "apkSha256": "29edd130bfa2789bec771d586ed99b0b89c3c61736a5ee5b323cb4103ef5bbe9",
+  "versionCode": 37,
+  "versionName": "1.5.0",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.0/yunotv.apk",
+  "apkSha256": "c1ebde1e49a7509851894e47ea27b57003f809d54e2afb3845021828e4fc15df",
   "apkSize": 5360199,
   "force": false,
   "changelog": [
-    "首页空态按键改由 Activity 直接拦收，不再依赖 Compose 焦点",
-    "左右键切换：重新加载 / 换片源 / 看豆瓣热播，确定键执行"
+    "修掉真正的死结：自动重试每 3 秒把正在进行的加载取消一次，所以永远转圈",
+    "取源改为 6 个并发，批内谁先回内容用谁，不再串行等 22 个源",
+    "「换片源」里能看每个源连通状态"
   ]
 }
