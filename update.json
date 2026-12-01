@@ -1,14 +1,14 @@
 {
-  "versionCode": 26,
-  "versionName": "1.4.0",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.0/yunotv.apk",
-  "apkSha256": "",
-  "apkSize": 0,
+  "versionCode": 28,
+  "versionName": "1.4.1",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.1/yunotv.apk",
+  "apkSha256": "ee12e9df4bf22cfc7238d86c765e1bfa296844161c97441c6550364abf2e8429",
+  "apkSize": 5409351,
   "force": false,
   "changelog": [
-    "全新首页界面：AI 智能找片入口置顶，左侧导航重排",
-    "拼音首字母搜索改为模糊匹配，输入单个字母即可联想",
-    "修复检查更新：多镜像并发探测、自动测速选最快通道",
-    "桌面图标更新为金色新 LOGO"
+    "修复更新后点下载报「系统错误 404」：v1.4.0 只发布了清单没有发布安装包，这版把版本号提到 1.4.1 并补上真实安装包",
+    "修复更新弹窗遥控器左右键选不中按钮：改成电视专用弹窗，左右键切换、确认键执行、返回键关闭",
+    "下载失败自动换镜像重试，不再一次失败就报错",
+    "下载失败时给出中文原因，不再只显示错误码"
   ]
 }
