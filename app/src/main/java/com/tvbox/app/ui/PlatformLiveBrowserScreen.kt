@@ -98,7 +98,7 @@ internal fun PlatformLiveBrowserScreen(state: TvBoxUiState, actions: TvBoxViewMo
                 ) {
                     if (cinema) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("TVBox", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text("YONOTV", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                             Box(Modifier.padding(horizontal = 12.dp).width(1.dp).height(18.dp).background(TvColors.Border))
                             Text("直播", style = MaterialTheme.typography.titleMedium, color = TvColors.TextSecondary)
                         }

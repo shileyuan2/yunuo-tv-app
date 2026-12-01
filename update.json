@@ -1,15 +1,14 @@
 {
-  "versionCode": 21,
-  "versionName": "1.2.0",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.2.0/yunotv.apk",
-  "apkSha256": "d0fe14dacf5b46ba501c42460b4b1e8eab53aa77aa77cc63631452ef029a0b1a",
-  "apkSize": 5313711,
+  "versionCode": 23,
+  "versionName": "1.2.2",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.2.2/yunotv.apk",
+  "apkSha256": "1caa2c26c6b4d2fdc41b5f6b45aa0c0892b7ca9efe8d504e4f7bd55f9593233a",
+  "apkSize": 5372655,
   "force": false,
   "changelog": [
-    "YONOTV 品牌化，包名统一为 com.yunuo.tv",
-    "影院主题设为默认：左侧竖栏导航 + Hero 推荐，遥控器上下走，不再横向跳格",
-    "整体配色改为暖金 + 深黑极简",
-    "更新源迁到 GitHub，检查更新与下载自动走国内镜像（jsdelivr / gh-proxy / ghproxy.net），下载前自动测速选最快",
-    "包体从 38MB 降到 5MB"
+    "新 LOGO：金色 Y + 播放三角，含全部密度图标与电视桌面横幅",
+    "首屏品牌字样统一为 YONOTV，去掉残留的 TVBox",
+    "修复设置里点「立即检查更新」后光标跳走的问题",
+    "包体 5.2MB"
   ]
 }

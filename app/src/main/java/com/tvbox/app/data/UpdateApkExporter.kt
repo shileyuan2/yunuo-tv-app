@@ -55,7 +55,7 @@ internal class UpdateApkExporter(context: Context) {
             }
         } else {
             @Suppress("DEPRECATION")
-            val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "TVBox")
+            val directory = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YONOTV")
             if (!directory.isDirectory && !directory.mkdirs()) throw IOException("无法创建下载目录，请检查存储权限")
             var outputFile = File(directory, fileName)
             var suffix = 1

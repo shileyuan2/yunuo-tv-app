@@ -238,7 +238,7 @@ internal fun SettingsScreen(state: TvBoxUiState, actions: TvBoxViewModel) {
                         SettingsRow("扫码添加接口", onClick = actions::openVideoApiConfigDialog)
                     }
                     SettingsGroup("电视源") {
-                        SettingsSwitchRow("使用 TVBox 默认源", settings.tvSources.useDefaultSources, actions::setDefaultTvSources)
+                        SettingsSwitchRow("使用 YONOTV 默认源", settings.tvSources.useDefaultSources, actions::setDefaultTvSources)
                         SettingsDivider()
                         SettingsRow(
                             "自定义电视源", "${settings.tvSources.customSources.size} 个来源",
@@ -275,10 +275,11 @@ internal fun SettingsScreen(state: TvBoxUiState, actions: TvBoxViewModel) {
                     SettingsGroup("更新") {
                         SettingsSwitchRow("启动时检查更新", settings.checkUpdatesOnStartup, actions::updateStartupUpdateCheck)
                         SettingsDivider()
+                        // 注意：这里不能传 enabled = false。Compose 里禁用会取消 focusable，
+                        // 电视上表现就是"按一下光标直接跳走"。改成保持可聚焦，仅忽略重复点击。
                         SettingsRow(
-                            "立即检查更新", if (state.updateChecking) "检查中" else "v${BuildConfig.VERSION_NAME}",
-                            enabled = !state.updateChecking,
-                        ) { actions.checkForAppUpdate(showError = true) }
+                            "立即检查更新", if (state.updateChecking) "检查中…" else "v${BuildConfig.VERSION_NAME}",
+                        ) { if (!state.updateChecking) actions.checkForAppUpdate(showError = true) }
                         state.updateError?.let {
                             Text(
                                 it,

@@ -45,8 +45,8 @@ android {
         applicationId = "com.yunuo.tv"
         minSdk = 28
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.2.0"
+        versionCode = 23
+        versionName = "1.2.2"
         buildConfigField("String", "PLATFORM_LIVE_SERVICE_URL", platformLiveServiceUrl.toBuildConfigString())
     }
 

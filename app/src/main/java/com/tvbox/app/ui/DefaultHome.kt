@@ -108,7 +108,7 @@ private fun HomeBrand(sourceName: String?) {
             ) {
                 HomeGlyph(HomeIcon.Play, MaterialTheme.colorScheme.onPrimary)
             }
-            Text("TVBox", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("YONOTV", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         }
         if (!sourceName.isNullOrBlank()) {
             Text("首页数据源 · $sourceName", style = MaterialTheme.typography.labelMedium, color = HomeMuted)
