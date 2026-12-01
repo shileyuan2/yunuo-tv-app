@@ -1,11 +1,13 @@
 {
-  "versionCode": 38,
-  "versionName": "1.5.1",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.1/yunotv.apk",
-  "apkSha256": "5cc9576c6a6b8a92081aee8d37654b92ea04430fff8111ed7e35dabfae1cf0c6",
-  "apkSize": 5360203,
+  "versionCode": 39,
+  "versionName": "1.5.2",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.2/yunotv.apk",
+  "apkSha256": "cc4f9c403178451e17d84abaabeea6c6274f268990c712aed1263ce5c42a87b9",
+  "apkSize": 5360199,
   "force": false,
   "changelog": [
-    "首页失败时把 22 个源逐个的结果（ok / 超时 / 具体报错）直接印在电视上"
+    "内置 DNS over HTTPS（阿里/腾讯），绕过运营商对采集站域名的污染",
+    "诊断行首会显示 dns=doh 还是 dns=system",
+    "重新加载时会清掉 DNS 缓存"
   ]
 }
