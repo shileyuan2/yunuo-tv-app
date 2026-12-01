@@ -1,13 +1,13 @@
 {
-  "versionCode": 33,
-  "versionName": "1.4.6",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.6/yunotv.apk",
-  "apkSha256": "085b7a355eadd72b809e0cc62adbd706696bbddaa8096f07df7fd37700f2c34c",
-  "apkSize": 5360199,
+  "versionCode": 34,
+  "versionName": "1.4.7",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.4.7/yunotv.apk",
+  "apkSha256": "39299612a83688a26a1701df4ffddd2d5629ebcf71f7da606839ff20d7e3810a",
+  "apkSize": 5360203,
   "force": false,
   "changelog": [
-    "修复新首页根本看不到：旧网格首页之前和新首页同时渲染，把新界面整个盖住了",
-    "现在首页就是整屏剧照 + 悬浮导航 + 底部横版剧集卡",
-    "换海报扫码失败已修：优先选 WiFi 网段、监听全部网卡、弹窗直接印出网址"
+    "首页进不去时不再干转圈：改用强制拉取，并直接显示失败原因",
+    "加载失败时给一个可遥控器点的「重新加载」",
+    "首页整屏剧照 + 悬浮导航（去掉左侧竖列）"
   ]
 }
