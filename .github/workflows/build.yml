@@ -22,11 +22,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
-
       - name: Accept SDK licenses
         run: |
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          SDKM=$(find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1)
+          echo "sdkmanager at: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
 
       - name: Prepare signing keystore
         env:
