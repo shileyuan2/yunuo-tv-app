@@ -1,9 +1,9 @@
 {
-  "versionCode": 62,
-  "versionName": "1.5.25",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.25/apk/yunotv.apk",
-  "apkSha256": "b3798287d07e048f0ddb22ff012c575da8ef650341d06a15d22e3e7cfd700b3f",
+  "versionCode": 63,
+  "versionName": "1.5.26",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.26/apk/yunotv.apk",
+  "apkSha256": "13be339c88225617da57386c768a8e3d0a6259763c9b680914701abfb0e76a88",
   "apkSize": 5573219,
   "force": false,
-  "notes": "1.5.25：首页只留背景+logo+导航，片单/三个按钮/海报条全删，导航新增全网推荐(排历史前)；启动不再联网拉首页，开机直接出画面；界面主题选项移除、不再闪一次换肤；所有片默认1.75倍速；换片源后推荐会真正跟着换"
+  "notes": "全网推荐改为片库筛选页：数据直连你自己挂的采集源分类接口，40 个分类全摊开，可按类型/地区/年份/排序筛，支持一直翻页到底；开机光标默认停在「全网推荐」。"
 }
