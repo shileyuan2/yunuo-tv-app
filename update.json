@@ -1,14 +1,14 @@
 {
-  "versionCode": 48,
-  "versionName": "1.5.11",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.11/yunotv.apk",
-  "apkSha256": "0c15e171a6c64b42464f1ef50d098ff2e17b7362ce9cc0408452e87268ad3407",
+  "versionCode": 49,
+  "versionName": "1.5.12",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.12/yunotv.apk",
+  "apkSha256": "6e31858bf4384cf3f57f298d89fd741e5a73d2060a4f5539bdab5bfa77412d15",
   "apkSize": 5392975,
   "force": false,
   "changelog": [
-    "搜索页重写：三栏布局（历史 / 键盘 / 热门），遥控器左右切栏、确认即搜",
-    "结果墙 6 列，按「上」到顶可回键盘重新输入",
-    "首页主视觉背景图修复：高清请求 + 轻模糊 + 渐变减淡 + 海报兜底",
-    "版本 1.5.11 (48)"
+    "首页整屏背景图重做，去掉会导致整层不出图的 blur",
+    "背景双层叠加：网络海报兜底 + 自定义背景图覆盖",
+    "搜索页右栏实时匹配，边打字边出结果，选中直接进详情",
+    "版本 1.5.12 (49)"
   ]
 }
