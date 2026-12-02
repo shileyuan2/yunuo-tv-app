@@ -1,9 +1,9 @@
 {
-  "versionCode": 53,
-  "versionName": "1.5.16",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.16/apk/yunotv.apk",
-  "apkSha256": "12a9c4d64e93d68b027a3051a23011240277aaf3881f857cd78de049d32ab61f",
-  "apkSize": 5442123,
+  "versionCode": 54,
+  "versionName": "1.5.17",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.17/apk/yunotv.apk",
+  "apkSha256": "ff162ee2487fec2c07ceb381e934e352263dacc3ae8a3a670855c095898fec32",
+  "apkSize": 5458511,
   "force": false,
-  "notes": "1.5.16：首页 YONOTV 的 TV 改红、副标题陆零一专属；更新入口回到设置；全网推荐改用豆瓣公开片单(电影/电视剧/综艺)并修左右键；AI找片语音说完自动搜；语音键直达；清空历史改成页面内膜确认条(遥控器可选可取消)"
+  "notes": "1.5.17：首页副标题改「羽诺家的电影院」；全网推荐重做——电影/电视剧/综艺三榜+地区筛选（热门/华语/欧美/韩国/日本/豆瓣高分）+右侧筛选抽屉（类型/年份）+往下翻到200部"
 }
