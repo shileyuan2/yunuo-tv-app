@@ -1,15 +1,15 @@
 {
-  "versionCode": 68,
-  "versionName": "1.5.31",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.31/apk/yunotv.apk",
-  "apkSha256": "e6581900c72d4ba4f2df10dacc7612d1aabe71b96eabd5d2da3acff3a052de95",
-  "apkSize": 5589767,
+  "versionCode": 69,
+  "versionName": "1.5.32",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.32/apk/yunotv.apk",
+  "apkSha256": "e8ff57d11cd016f5151db1c05bf3040ac897f8eba4cc45877c592210bed2cc48",
+  "apkSize": 5606151,
   "force": false,
-  "notes": "搜索历史落盘不再丢；右栏热门榜独立数据源、进页面即常驻。",
+  "notes": "进首页就静默预取全网推荐首屏，点进去直接出海报墙，不再转圈等几秒。",
   "changelog": [
-    "搜索历史存到本地，退出应用再进来还在（最多 20 条，最新在前）",
-    "右栏热门推荐改成独立榜单：进搜索页就从当前源拉最新片单，不再依赖首页片单",
-    "热榜落盘缓存，冷启动先秒出上次榜单再后台刷新",
-    "标题常驻「热门推荐」，只有打字时才切成匹配结果"
+    "全网推荐首屏预取：回到首页的准备空隙里就在后台抓分类+第一页，点进去立刻有片",
+    "预取结果落盘缓存，按片源分开存；换源不会把旧源的片子铺回来",
+    "进页面时如果已有缓存，静默刷新：不显示「正在筛选」，内容悄悄换成最新的",
+    "筛选条件（类型/地区/年份/排序）恢复默认时才用缓存铺屏，保证缓存和条件对得上"
   ]
 }
