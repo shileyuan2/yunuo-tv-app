@@ -1,14 +1,15 @@
 {
-  "versionCode": 66,
-  "versionName": "1.5.29",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.29/apk/yunotv.apk",
-  "apkSha256": "414134f6934bc727f2d81ad01cf5dd568631f3628a527e52418e69d28b4ad6d4",
+  "versionCode": 67,
+  "versionName": "1.5.30",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.30/apk/yunotv.apk",
+  "apkSha256": "383213b9e9a7c3a5a3fdec2059fa32279043d4cbaf08f0e2b1d626f9095cbd43",
   "apkSize": 5589767,
   "force": false,
-  "notes": "历史页改成一行 5 个、一屏约 15 个；标题区压缩。",
+  "notes": "首页与播放页右下角 LED 读数带：上证/深证/创业板实时点位+涨幅+时间。",
   "changelog": [
-    "历史页从一行 3 个 6 张，改成一行 5 个、一屏约 15 张",
-    "海报卡片和行间距收紧，同屏内容翻倍",
-    "历史页标题改成紧凑排版，给列表让出高度"
+    "首页右下角新增 LED 读数带：上证指数 / 深证成指 / 创业板指，实时点位两位小数 + 当日涨幅",
+    "涨幅按 A 股习惯红涨绿跌，字体与时钟同一套七段数码管",
+    "交易时段每 3 秒刷新，午休与收盘后停刷，周末/节假日整条指数隐藏只留时间",
+    "播放任意视频时右下角同样显示这条读数带，控制条弹出时自动收起"
   ]
 }
