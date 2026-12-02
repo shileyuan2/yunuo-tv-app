@@ -1,15 +1,15 @@
 {
-  "versionCode": 67,
-  "versionName": "1.5.30",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.30/apk/yunotv.apk",
-  "apkSha256": "383213b9e9a7c3a5a3fdec2059fa32279043d4cbaf08f0e2b1d626f9095cbd43",
+  "versionCode": 68,
+  "versionName": "1.5.31",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.31/apk/yunotv.apk",
+  "apkSha256": "e6581900c72d4ba4f2df10dacc7612d1aabe71b96eabd5d2da3acff3a052de95",
   "apkSize": 5589767,
   "force": false,
-  "notes": "首页与播放页右下角 LED 读数带：上证/深证/创业板实时点位+涨幅+时间。",
+  "notes": "搜索历史落盘不再丢；右栏热门榜独立数据源、进页面即常驻。",
   "changelog": [
-    "首页右下角新增 LED 读数带：上证指数 / 深证成指 / 创业板指，实时点位两位小数 + 当日涨幅",
-    "涨幅按 A 股习惯红涨绿跌，字体与时钟同一套七段数码管",
-    "交易时段每 3 秒刷新，午休与收盘后停刷，周末/节假日整条指数隐藏只留时间",
-    "播放任意视频时右下角同样显示这条读数带，控制条弹出时自动收起"
+    "搜索历史存到本地，退出应用再进来还在（最多 20 条，最新在前）",
+    "右栏热门推荐改成独立榜单：进搜索页就从当前源拉最新片单，不再依赖首页片单",
+    "热榜落盘缓存，冷启动先秒出上次榜单再后台刷新",
+    "标题常驻「热门推荐」，只有打字时才切成匹配结果"
   ]
 }
