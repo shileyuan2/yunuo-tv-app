@@ -1,17 +1,14 @@
 {
-  "versionCode": 65,
-  "versionName": "1.5.28",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.28/apk/yunotv.apk",
-  "apkSha256": "ece75f062aad710cc1bc73a9e91382af7b25002347e1f3544b0744c6e1fb36ee",
+  "versionCode": 66,
+  "versionName": "1.5.29",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.29/apk/yunotv.apk",
+  "apkSha256": "414134f6934bc727f2d81ad01cf5dd568631f3628a527e52418e69d28b4ad6d4",
   "apkSize": 5589767,
   "force": false,
-  "notes": "LED 时钟缩小；海报统一 2:3 裁切+渐变遮罩+外发光；待机唤醒自动拉起。",
+  "notes": "历史页改成一行 5 个、一屏约 15 个；标题区压缩。",
   "changelog": [
-    "首页右下角 LED 时钟缩到 120×44，不再抢画面",
-    "全网推荐海报统一按 2:3 居中裁切，不再高矮不齐留黑边",
-    "卡片底部渐变加深，片名不再压在亮画面上",
-    "海报按目标尺寸请求并渐显，模糊和闪白都减轻",
-    "焦点框改成绿色外发光+轻微放大，不再是硬描边",
-    "待机唤醒/亮屏自动拉起主界面（针对小米电视假关机）"
+    "历史页从一行 3 个 6 张，改成一行 5 个、一屏约 15 张",
+    "海报卡片和行间距收紧，同屏内容翻倍",
+    "历史页标题改成紧凑排版，给列表让出高度"
   ]
 }
