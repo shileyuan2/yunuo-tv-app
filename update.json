@@ -1,16 +1,9 @@
 {
-  "versionCode": 51,
-  "versionName": "1.5.14",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.14/apk/yunotv.apk",
-  "apkSha256": "53028f3004274c1907a436f5a19015e71bcc91e48702798a192052ef62d48793",
+  "versionCode": 52,
+  "versionName": "1.5.15",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.15/apk/yunotv.apk",
+  "apkSha256": "28dc693157d2cdc7875a8020bca902c23f2336cb288e7629abb299c36978d13f",
   "apkSize": 5425743,
   "force": false,
-  "changelog": [
-    "搜索页：本地片单匹配不到时，右栏直接全网搜并出结果，选中即开详情",
-    "首页新增第 4 个按钮「全网推荐」：电影 / 电视剧 / 综艺三个豆瓣榜",
-    "AI 找片页进入即聚焦搜索框",
-    "详情页去掉右上角「立即播放 / 换海报 / 返回」",
-    "更新检查加时间戳绕开镜像缓存，下载增加 jsdelivr / raw 双通道",
-    "版本 1.5.14 (51)"
-  ]
+  "notes": "1.5.15：首页背景/片名/简介跟随遥控器选中的剧集；AI找片进入即聚焦输入框；详情页去掉右上角三按钮；搜索右栏实时匹配并联网兜底；新增全网推荐（豆瓣榜·电影/电视剧/综艺）；首页顶部新增更新入口；下载卡住自动换线"
 }
