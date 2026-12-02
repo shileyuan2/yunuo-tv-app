@@ -1,13 +1,13 @@
 {
-  "versionCode": 46,
-  "versionName": "1.5.9",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.9/yunotv.apk",
-  "apkSha256": "8b73ef0e502b3b5ced25d213454c81e3931cee0f4d50fa1dc2b9aa8b7d29e625",
-  "apkSize": 5376583,
+  "versionCode": 47,
+  "versionName": "1.5.10",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.10/yunotv.apk",
+  "apkSha256": "14960d4276f83686a1ebbb7ead87885e39f892b728133b956694099dd7fe733e",
+  "apkSize": 5376591,
   "force": false,
   "changelog": [
-    "遥控器按「下」可以从主按钮进入底部推荐卡片行，左右切换卡片、按确认直接进详情",
-    "选中的卡片绿色描边高亮，选到屏幕外的卡片列表会自动跟着滚动",
-    "顶部导航、主按钮、卡片行三段上下互通，卡片行按「上」回到「换背景图」"
+    "底部轮播条不再是固定 8 部：除主视觉外，本页拿到的推荐全部进列表，可以一直左右滑到底",
+    "遥控器左右移动到末尾会自动绕回第一张，形成循环轮播",
+    "大跨度绕回时直接跳转，不会慢慢滚一长串"
   ]
 }
