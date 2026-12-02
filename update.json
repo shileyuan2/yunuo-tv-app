@@ -1,18 +1,17 @@
 {
-  "versionCode": 64,
-  "versionName": "1.5.27",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.27/apk/yunotv.apk",
-  "apkSha256": "eec3ca6d071c57c557a2504d4f0c9d324a3809da4db01fb3f56829b35466c337",
-  "apkSize": 5573383,
+  "versionCode": 65,
+  "versionName": "1.5.28",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.28/apk/yunotv.apk",
+  "apkSha256": "ece75f062aad710cc1bc73a9e91382af7b25002347e1f3544b0744c6e1fb36ee",
+  "apkSize": 5589767,
   "force": false,
-  "notes": "筛选点一次即生效；首页去掉电视/直播；开机自启；右下角 LED 时钟；副标题恢复自然宽度。",
+  "notes": "LED 时钟缩小；海报统一 2:3 裁切+渐变遮罩+外发光；待机唤醒自动拉起。",
   "changelog": [
-    "筛选改成点一下就生效：不用再点确定，点标签列表立刻换",
-    "筛选条改为顶部内嵌展开，不遮住下面的片墙",
-    "首页删掉「电视」「直播」两项，导航只剩五个",
-    "加开机自启（收到开机广播自动拉起）",
-    "首页右下角加 LED 数码管时钟，半透明发光、无边框",
-    "「羽诺家的电影院」恢复自然宽度，不再拉得跟标题一样宽",
-    "下载提速：4 段并发 + 按真实吞吐选镜像"
+    "首页右下角 LED 时钟缩到 120×44，不再抢画面",
+    "全网推荐海报统一按 2:3 居中裁切，不再高矮不齐留黑边",
+    "卡片底部渐变加深，片名不再压在亮画面上",
+    "海报按目标尺寸请求并渐显，模糊和闪白都减轻",
+    "焦点框改成绿色外发光+轻微放大，不再是硬描边",
+    "待机唤醒/亮屏自动拉起主界面（针对小米电视假关机）"
   ]
 }
