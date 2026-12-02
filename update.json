@@ -1,14 +1,18 @@
 {
-  "versionCode": 63,
-  "versionName": "1.5.26",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.26/apk/yunotv.apk",
-  "apkSha256": "13be339c88225617da57386c768a8e3d0a6259763c9b680914701abfb0e76a88",
-  "apkSize": 5573219,
+  "versionCode": 64,
+  "versionName": "1.5.27",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.27/apk/yunotv.apk",
+  "apkSha256": "eec3ca6d071c57c557a2504d4f0c9d324a3809da4db01fb3f56829b35466c337",
+  "apkSize": 5573383,
   "force": false,
-  "notes": "全网推荐改为片库筛选页：数据直连你自己挂的采集源分类接口，40 个分类全摊开，可按类型/地区/年份/排序筛，支持一直翻页到底；开机光标默认停在「全网推荐」。",
+  "notes": "筛选点一次即生效；首页去掉电视/直播；开机自启；右下角 LED 时钟；副标题恢复自然宽度。",
   "changelog": [
-    "全网推荐改为片库筛选页：数据直连你挂的采集源，分类全摊开，可按类型/地区/年份/排序筛",
-    "7 列海报墙，滚到底自动续页，能一直翻下去",
-    "开机光标默认停在「全网推荐」"
+    "筛选改成点一下就生效：不用再点确定，点标签列表立刻换",
+    "筛选条改为顶部内嵌展开，不遮住下面的片墙",
+    "首页删掉「电视」「直播」两项，导航只剩五个",
+    "加开机自启（收到开机广播自动拉起）",
+    "首页右下角加 LED 数码管时钟，半透明发光、无边框",
+    "「羽诺家的电影院」恢复自然宽度，不再拉得跟标题一样宽",
+    "下载提速：4 段并发 + 按真实吞吐选镜像"
   ]
 }
