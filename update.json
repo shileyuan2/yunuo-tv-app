@@ -1,9 +1,9 @@
 {
-  "versionCode": 60,
-  "versionName": "1.5.23",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.23/apk/yunotv.apk",
-  "apkSha256": "8ed37dddf23f8b9a7ab1f0c47117c9b85ed81c5baedb1d2374b8056ad5f9d034",
+  "versionCode": 61,
+  "versionName": "1.5.24",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.24/apk/yunotv.apk",
+  "apkSha256": "66a7993959812eadef342130f2eab917fd29cc1e151c496cfa84adfe4383991b",
   "apkSize": 5573219,
   "force": false,
-  "notes": "1.5.23：首页首屏直接铺上次的列表（不再转圈等推荐）；记住的源2.6秒不通立刻换；同批源谁先返回用谁，冷启动更快"
+  "notes": "1.5.24：播放改用自家OkHttp（DoH+UA），修运营商DNS劫持导致的HTTP 404；AI找片进详情用对的线路；背景图异步解码，开机不再卡"
 }
