@@ -1,17 +1,16 @@
 {
-  "versionCode": 50,
-  "versionName": "1.5.13",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.13/yunotv.apk",
-  "apkSha256": "9c939d6827c2cd6797044ab897ef14b1d45c9ac6d063a72c47d47753c5165b41",
-  "apkSize": 5392975,
+  "versionCode": 51,
+  "versionName": "1.5.14",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.14/apk/yunotv.apk",
+  "apkSha256": "53028f3004274c1907a436f5a19015e71bcc91e48702798a192052ef62d48793",
+  "apkSize": 5425743,
   "force": false,
   "changelog": [
-    "修复「检查更新」总显示已是最新：清单请求加时间戳，绕开镜像 CDN 缓存",
-    "APK 增加 jsdelivr 仓库副通道，下载更容易成功",
-    "AI 找片页进入时焦点直接落在搜索框",
-    "详情页去掉右上角「立即播放 / 换海报 / 返回」三个按钮",
-    "首页整屏背景图重做（去掉导致整层不出图的模糊）",
-    "搜索页右栏实时匹配，边打字边出结果",
-    "版本 1.5.13 (50)"
+    "搜索页：本地片单匹配不到时，右栏直接全网搜并出结果，选中即开详情",
+    "首页新增第 4 个按钮「全网推荐」：电影 / 电视剧 / 综艺三个豆瓣榜",
+    "AI 找片页进入即聚焦搜索框",
+    "详情页去掉右上角「立即播放 / 换海报 / 返回」",
+    "更新检查加时间戳绕开镜像缓存，下载增加 jsdelivr / raw 双通道",
+    "版本 1.5.14 (51)"
   ]
 }
