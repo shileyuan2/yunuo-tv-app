@@ -1,16 +1,15 @@
 {
-  "versionCode": 70,
-  "versionName": "1.5.33",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.33/apk/yunotv.apk",
-  "apkSha256": "98ed2ec05e68dd717e3c4bc8e9f0de86429e2393fd33b410ed855b94b44bc952",
+  "versionCode": 71,
+  "versionName": "1.5.34",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.34/apk/yunotv.apk",
+  "apkSha256": "fb6b6e150dc44f2d18ff813db8098b57df3f9ba0a94dd6cf7195fccf4a6cea91",
   "apkSize": 5606151,
   "force": false,
-  "notes": "筛选框改成左下角浮层（不再遮住片墙）；漫剧/短剧不再占首屏；页签滑到就切页。",
+  "notes": "智能跳过片头：同剧记一次，全剧通用；动漫 90 秒、剧集 75 秒自动兜底；片尾自动接下一集。",
   "changelog": [
-    "筛选改成「左下角浮选项框」：点分类弹一小块，片墙始终留在屏幕上，边筛边看结果",
-    "筛选顺序改成 分类/类型/地区/年份/排序 五个页签，一次只展开一组，排序不会再被裁掉看不见",
-    "漫剧、AI短剧、微短剧不再出现在全网推荐首屏，需要时在「类型」里挑才会出来",
-    "首页导航与页面右上角页签：鼠标滑到哪个就进哪个页面，不用再点确认",
-    "五个主页面右上角常驻页签条，当前页高亮，随时能换页"
+    "片头跳过变成剧集级记忆：任意一集设过，同一部剧其它集自动沿用，换源也认",
+    "智能默认时长：动漫 90 秒、连续剧 75 秒，电影不跳（设置里可关）",
+    "片尾自动续播：剩 60 秒内弹倒计时，15 秒后自动进下一集，按返回可退出",
+    "设置页新增「智能跳过片头」开关"
   ]
 }
