@@ -1,14 +1,17 @@
 {
-  "versionCode": 49,
-  "versionName": "1.5.12",
-  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.12/yunotv.apk",
-  "apkSha256": "6e31858bf4384cf3f57f298d89fd741e5a73d2060a4f5539bdab5bfa77412d15",
+  "versionCode": 50,
+  "versionName": "1.5.13",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.13/yunotv.apk",
+  "apkSha256": "9c939d6827c2cd6797044ab897ef14b1d45c9ac6d063a72c47d47753c5165b41",
   "apkSize": 5392975,
   "force": false,
   "changelog": [
-    "首页整屏背景图重做，去掉会导致整层不出图的 blur",
-    "背景双层叠加：网络海报兜底 + 自定义背景图覆盖",
-    "搜索页右栏实时匹配，边打字边出结果，选中直接进详情",
-    "版本 1.5.12 (49)"
+    "修复「检查更新」总显示已是最新：清单请求加时间戳，绕开镜像 CDN 缓存",
+    "APK 增加 jsdelivr 仓库副通道，下载更容易成功",
+    "AI 找片页进入时焦点直接落在搜索框",
+    "详情页去掉右上角「立即播放 / 换海报 / 返回」三个按钮",
+    "首页整屏背景图重做（去掉导致整层不出图的模糊）",
+    "搜索页右栏实时匹配，边打字边出结果",
+    "版本 1.5.13 (50)"
   ]
 }
