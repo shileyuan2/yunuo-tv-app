@@ -1,9 +1,9 @@
 {
-  "versionCode": 57,
-  "versionName": "1.5.20",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.20/apk/yunotv.apk",
-  "apkSha256": "85d8f51181810118c0715194cfaff74284c007f299f6770c9e1bab231c8b1083",
-  "apkSize": 5507683,
+  "versionCode": 58,
+  "versionName": "1.5.21",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.21/apk/yunotv.apk",
+  "apkSha256": "22107ba95e6206ac09918eb933475fab7883020130ab9638e69e7dd6e4c23d1a",
+  "apkSize": 5556835,
   "force": false,
-  "notes": "1.5.20：新增「背景剧照库」页(顶部导航→背景)，可看/加/删多张背景并5秒自动轮播；背景与剧集剧照彻底分离；首页去掉「换背景图」按钮；底部轮播一页固定6张、左右与YONOTV和设置对齐；首页不再显示「已是最新版本」"
+  "notes": "1.5.21：新增抖音直播（首页→直播，手机扫码粘贴直播间地址即可播放）；背景轮播改为1.2秒渐变切换；背景剧照库支持菜单键排序、长按OK删除；「背景」入口从首页移到设置里"
 }
