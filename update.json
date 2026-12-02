@@ -1,9 +1,9 @@
 {
-  "versionCode": 59,
-  "versionName": "1.5.22",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.22/apk/yunotv.apk",
-  "apkSha256": "b849faf3e30b70ad89fa9d35bbe4c2d87f8db897e8e291c47b09cc09735d6154",
+  "versionCode": 60,
+  "versionName": "1.5.23",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.23/apk/yunotv.apk",
+  "apkSha256": "8ed37dddf23f8b9a7ab1f0c47117c9b85ed81c5baedb1d2374b8056ad5f9d034",
   "apkSize": 5573219,
   "force": false,
-  "notes": "1.5.22：详情页简介不再被播放线路盖住；首页启动记住上次可用源、首屏更快；抖音直播解析加页面兜底，手机提交后显示主播名"
+  "notes": "1.5.23：首页首屏直接铺上次的列表（不再转圈等推荐）；记住的源2.6秒不通立刻换；同批源谁先返回用谁，冷启动更快"
 }
