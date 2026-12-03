@@ -1,16 +1,15 @@
 {
-  "versionCode": 101,
-  "versionName": "1.5.64",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.64/apk/yunotv.apk",
-  "apkSha256": "18cd95d9a2eb4188a09856fd17b933e4ccee1fff1c66050feabb8b0a1c35fb9b",
-  "apkSize": 5524231,
+  "versionCode": 102,
+  "versionName": "1.5.65",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.65/apk/yunotv.apk",
+  "apkSha256": "32b500479361dbda4de1f551d73787146ad0d00b759dd700f308a75f259a127c",
+  "apkSize": 5540615,
   "force": false,
-  "notes": "搜索兜底 + 追剧清单 + 起播 2.5 秒自动换线",
+  "notes": "修掉搜索历史一按就闪退的崩溃",
   "changelog": [
-    "搜索：原词搜不到会自动换 4 种写法再搜（去副标题、去括号、去「第N季」、拆词、去标点），标题里会写明实际用的词",
-    "首页新增「我在追的剧」一行，显示海报和共多少集；源里集数变多会自动刷新",
-    "播放页控制条新增「追剧」按钮，追过的显示「已追剧」，再按一次取消",
-    "起播超时从 5 秒缩到 2.5 秒，卡住的死线路更早换掉",
-    "有些线路不进缓冲状态、一直卡在准备中不报错，新加 3 秒看门狗强制换线"
+    "闪退原因：新版搜索兜底里有个正则写错（问号没转义），只要发起搜索就抛异常，整个 App 被带走",
+    "改成按字符判断标点，不再用那条正则，搜索不再闪退",
+    "搜索兜底外层再加一层保护：万一兜底逻辑出错，只是不兜底，不会再退出",
+    "新增崩溃记录：万一以后再闪退，设置里「上传诊断」会带上崩溃堆栈，不用你描述"
   ]
 }
