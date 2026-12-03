@@ -1,15 +1,15 @@
 {
-  "versionCode": 99,
-  "versionName": "1.5.62",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.62/apk/yunotv.apk",
-  "apkSha256": "eaf04e03fc875920e48ff1906b3177d80d8a336cdb33db47bc433cbbda4aeb50",
+  "versionCode": 100,
+  "versionName": "1.5.63",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.63/apk/yunotv.apk",
+  "apkSha256": "c5955c4e62e1c4e8175f940d52d77e865ed0e18a34d9b3b2ce2b0cbeebb2400c",
   "apkSize": 5524231,
   "force": false,
-  "notes": "AI 口味训练删除改成两步确认，不会再按一下就整条没了",
+  "notes": "修好播放页「上一集/下一集」按方向键跳过去选不到的问题",
   "changelog": [
-    "口味条目上的文字不能直接删了：停在文字上按 OK 什么都不会发生",
-    "要删只能走到右边的「删除」按钮，按第一下按钮变成红底「再按一次」",
-    "3 秒内再按第二下才真正删掉；3 秒不按自动撤回，光标挪走也会立刻撤回",
-    "选中「删除」按钮时按钮变红，老花的也能看清现在是不是在删除键上"
+    "播放页底部按钮顺序恢复完整：暂停 → 上一集 → 下一集 → 弹幕开关 → 倍速 → 设置",
+    "根因是第一集时的「上一集」、最后一集时的「下一集」被当作禁用按钮，系统会直接把焦点跳过它们，所以从暂停往右一按就飞到弹幕",
+    "现在这两个按钮即使暂时不能切也照样能停光标，只是颜色变暗，不会再被跳过",
+    "停在不能切的按钮上按 OK，画面会提示「已经是第一集」或「已经是最后一集」"
   ]
 }
