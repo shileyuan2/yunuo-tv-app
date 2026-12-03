@@ -1,17 +1,15 @@
 {
-  "versionCode": 85,
-  "versionName": "1.5.48",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.48/apk/yunotv.apk",
-  "apkSha256": "91db1a0cb00d2414be66a024dce9b5596c74a65b2a635e60f0bc9da48a0936ab",
-  "apkSize": 5409547,
+  "versionCode": 86,
+  "versionName": "1.5.49",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.49/apk/yunotv.apk",
+  "apkSha256": "f6af3ee30d6dfa5e8442528cde293f71a708a5e312f9172d58f8c334b259f39e",
+  "apkSize": 5409543,
   "force": false,
-  "notes": "AI 推荐当天只算一次、重开秒出；推荐字号放大只显示两条可循环；返回键先回片库；慢页自动跳过",
+  "notes": "修 AI 推荐不显示；类型行去掉地区重复项；口味训练去掉清空按钮",
   "changelog": [
-    "AI 今日推荐按天落盘：当天算过一次就存本地，退出重进直接显示，不再白屏也不会重复消耗额度",
-    "当天第一次打开才请求一次；App 不退出时页面之间来回切完全用缓存，不重复请求",
-    "推荐区字号放大，固定区域只显示两条，上下键循环滚动，不再铺五条小字",
-    "光标停在 AI 推荐区时按返回键，先回到顶栏「片库」，不再直接退出 App",
-    "片库续拉遇到慢源/坏页：单次请求 14 秒超时，超时自动跳页继续拉，连续 3 页失败才提示",
-    "「AI 口味训练」里的取消/存下改成大按钮，输入法收起后按 OK 直接存下"
+    "修首页 AI 推荐整块不出来的问题：AI 请求超时/豆瓣挂了都会用本地兜底补上，首页不再空白",
+    "推荐加载状态用 finally 复位，一次失败不会把后续重试全堵死",
+    "片库筛选的「类型」行去掉国产剧/香港剧/韩国剧/欧美剧这类地区项，只留喜剧、悬疑、古装、犯罪等真题材，并按常见程度排序",
+    "「AI 口味训练」去掉清空按钮，避免误按，要删就一条一条删"
   ]
 }
