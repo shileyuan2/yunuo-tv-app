@@ -1,15 +1,15 @@
 {
-  "versionCode": 79,
-  "versionName": "1.5.42",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.42/apk/yunotv.apk",
-  "apkSha256": "cbe2d660aec785ef1bfb113aaa4e5659b3054a2ce172aa6e24cdb916cfdebd08",
-  "apkSize": 5638919,
+  "versionCode": 80,
+  "versionName": "1.5.43",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.43/apk/yunotv.apk",
+  "apkSha256": "405a8952ea82d8e4dbcf3b77231dcea4df8ce2b4993c83ceb6195bba82c5c527",
+  "apkSize": 5655307,
   "force": false,
-  "notes": "LED 读数带改成自选股票（最多 4 只，扫码设置，带开关）",
+  "notes": "新增弹幕：按剧名+集数自动匹配 B 站弹幕，播放时滚动显示",
   "changelog": [
-    "首页/播放页右下角 LED 不再固定显示三大指数，改成你自己填的股票：显示简称 + 现价 + 当日涨跌幅",
-    "设置 → 首页 LED 行情：可直接开关「显示股票行情」",
-    "设置 → 首页 LED 行情 → 股票代码：手机扫码填 1~4 个 6 位代码，自动补 sh/sz/bj 前缀",
-    "休市/周末行情日期对不上时自动只留时钟，不显示过期数据"
+    "播放页新增弹幕层：按「剧名 + 第几集」自动去匹配 B 站对应视频的弹幕，横向滚动显示",
+    "设置 → 播放 → 弹幕：可一键关闭",
+    "匹配时自动跳过 reaction / 解说 / 有声书 / 一口气看完 这类时间轴对不上的视频",
+    "弹幕按播放器真实位置渲染，拖动进度条会跟着跳，不会糊屏"
   ]
 }
