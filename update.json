@@ -1,14 +1,14 @@
 {
-  "versionCode": 106,
-  "versionName": "1.5.69",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.69/apk/yunotv.apk",
-  "apkSha256": "395489eba8df7bd64cea076f12a1edca1e627682f1626de0cc7f6adf5de2b4c9",
+  "versionCode": 107,
+  "versionName": "1.5.70",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.70/apk/yunotv.apk",
+  "apkSha256": "7dc8aeee4f6d5945dfc8bfd964a382f780d1070f282e328f159108ac7db46415",
   "apkSize": 5540615,
   "force": false,
-  "notes": "按键改成上键换源/下键唤出控制条/确定键暂停；弹幕加自检与老接口兜底",
+  "notes": "高峰期起播提速：DoH并行1.2秒、超时收紧、起播看进度",
   "changelog": [
-    "播放页按键：上=循环换源，下=唤出下方控制条，确定=暂停/继续（控制条弹出后不再换源）",
-    "弹幕搜索失败自动退到免签名的老接口再试",
-    "设置里新增「弹幕自检」，一键输出每一步诊断"
+    "DNS 改成两个 DoH 端点并行、1.2 秒没结果就用系统 DNS（原来是串行各等5秒）",
+    "播放连接超时 10s→5s、读超时 20s→12s",
+    "起播判定改为看进度：2 秒内无数据立刻换线，有数据能等到 10 秒，慢线不再被抢杀"
   ]
 }
