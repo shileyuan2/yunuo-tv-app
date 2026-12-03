@@ -1,15 +1,17 @@
 {
-  "versionCode": 89,
-  "versionName": "1.5.52",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.52/apk/yunotv.apk",
-  "apkSha256": "9ec8b7d1c76eb0551c9cfdba31af066755f55aa07eaf7a5c262d8d578b97651b",
-  "apkSize": 5425927,
+  "versionCode": 90,
+  "versionName": "1.5.53",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.53/apk/yunotv.apk",
+  "apkSha256": "eb2ff9dcfad2aa8d38b00ee60b38812f9b814a2c7dfcd7766535012a469e2a0f",
+  "apkSize": 5475079,
   "force": false,
-  "notes": "搜索页可直接打中文；AI推荐循环滚动+条数加多；搜索历史长按OK删除",
+  "notes": "直链播放（手机扫码粘贴、自动存历史、支持 m3u 频道表）；搜索历史长按OK删除；AI推荐循环滚动",
   "changelog": [
-    "搜索页输入条改成真输入框，按OK弹系统输入法，中文/拼音/字母都能直接打",
-    "AI每日推荐：区域内上下循环滚动，条数从5条加到6条，兜底5条",
-    "搜索历史：光标移到条目上长按OK即删除该条（标题旁有提示）",
-    "AI口味训练输入弹窗改为大按钮，选中「取消/存下」不再费劲"
+    "新增「直链播放」：设置里进入，手机扫码粘贴地址，m3u8/mp4 直接播",
+    "粘贴过的地址自动存下来（最多30条），下次选中直接播，长按OK删掉一条",
+    "m3u 频道表：自动解析成频道列表，上下选台即播",
+    "搜索历史：长按 OK 删除这一条（改成按时间判定，不再依赖长按重复事件）",
+    "AI每日推荐：区域内自动循环往上滚，每3.2秒一条",
+    "从历史记录点进去，同一集接着上次位置播，不再从头"
   ]
 }
