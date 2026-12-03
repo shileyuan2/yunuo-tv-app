@@ -1,15 +1,16 @@
 {
-  "versionCode": 97,
-  "versionName": "1.5.60",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.60/apk/yunotv.apk",
-  "apkSha256": "7b938661f4516a95d8d75863d0c4cb4d7513ad67032e16916920468c7b33913c",
+  "versionCode": 98,
+  "versionName": "1.5.61",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.61/apk/yunotv.apk",
+  "apkSha256": "9fd87551b80392e0876fd73a586c7ecfd97d9867f2a041c85aa1d6d2ef8790a4",
   "apkSize": 5524231,
   "force": false,
-  "notes": "新增搜索总开关：一键全开/全关所有自定义接口",
+  "notes": "AI 口味训练页光标位置加强显示，不再看不清停在哪一行",
   "changelog": [
-    "设置 →「已添加的接口」页顶部新增搜索总开关，在「⚡ 一键测试」上面一格",
-    "全开状态按 OK：所有接口一次性改为不参与搜索；只要有一条关着，按 OK 就全部打开",
-    "开关右侧实时显示「已开 N/共 N」，单条胶囊开关改了会同步变",
-    "沿用：一键测试、批量导入、每条搜索开关"
+    "AI 口味训练：选中行底色更亮（绿 22%）、边框从 2dp 加粗到 3dp、左侧新增一根亮绿粗光标条",
+    "选中行文字变成纯白加粗，没选中的变暗，一眼就能区分当前停在哪一行",
+    "删除按钮加大，选中时整块变红底白字 + 白色 3dp 边框",
+    "「＋ 新增一条」按钮加大，选中时实心绿 + 白色 3dp 边框",
+    "行与行之间间距从 10dp 加到 12dp，边框不会互相贴住"
   ]
 }
