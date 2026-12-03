@@ -1,14 +1,16 @@
 {
-  "versionCode": 94,
-  "versionName": "1.5.57",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.57/apk/yunotv.apk",
-  "apkSha256": "3a765a9ab93c08903f9347e9636e8647b14dcc0d8d3b33280b4061944f5aa70d",
+  "versionCode": 95,
+  "versionName": "1.5.58",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.58/apk/yunotv.apk",
+  "apkSha256": "479ce2e557099d50f845b142b90fd7460524ceb30d4866cb2f83ff94d4b92a40",
   "apkSize": 5491463,
   "force": false,
-  "notes": "搜索历史支持左右移动；搜索改全源并发",
+  "notes": "每条自定义接口右侧新增「搜索 开/关」；修直链扫码弹窗重复叠加",
   "changelog": [
-    "搜索历史是两列，现在遥控器可以左右键在同一行里换，上下键整行跳",
-    "历史最右一列再按右才进中间键盘，不会误跳",
-    "沿用上一版：全源搜索（8 路并发、6 秒超时、自定义源优先）"
+    "设置 → 视频接口 →「已添加的接口」列表：每一条右侧多了一个胶囊开关，绿=搜索 开，灰=搜索 关",
+    "遥控器停在哪一条，按左右键就切换那一条；关掉的接口不再参与搜索，首页浏览不受影响",
+    "内置 22 个源不受影响，始终参与搜索",
+    "修「手机扫码播放直链」扫码没反应：这个弹窗以前被渲染了两遍，两层对话框叠在一起，已删掉多余的一层",
+    "扫码服务改为绑定全部网卡，电视探测到的 IP 若属于已断开的网口也不会启动失败"
   ]
 }
