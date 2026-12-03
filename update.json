@@ -1,13 +1,13 @@
 {
-  "versionCode": 87,
-  "versionName": "1.5.50",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.50/apk/yunotv.apk",
-  "apkSha256": "edccff119213b51cbae08dd53e15ded511cda0ed0d66074abe5a52ca8d7923c3",
+  "versionCode": 88,
+  "versionName": "1.5.51",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.51/apk/yunotv.apk",
+  "apkSha256": "9774948c70ee844eee40997d7849dce9c512c2aea1856dd2f4c4d8f009b7e3af",
   "apkSize": 5409543,
   "force": false,
-  "notes": "AI 推荐标题与片名贴紧，片名字号加大",
+  "notes": "AI 推荐片名与理由紧贴（A 版）",
   "changelog": [
-    "AI 今日推荐的标题和下面片名之间的空档收掉了，两行紧挨着",
-    "片名字号从 18 加到 22，理由从 12.5 加到 14，行高也放大一点，电视上更好读"
+    "AI 今日推荐改成 A 版：片名多长就占多宽，后面那句理由固定跟 14 间距，不再留一大片空白",
+    "理由文字透明度略提，未选中也看得清"
   ]
 }
