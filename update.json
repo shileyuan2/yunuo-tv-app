@@ -1,15 +1,16 @@
 {
-  "versionCode": 82,
-  "versionName": "1.5.45",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.45/apk/yunotv.apk",
-  "apkSha256": "4fa201951633db33b332f242b9e1ba1f961f2b943f40c16677fa8f2b3ffd707e",
-  "apkSize": 5376775,
+  "versionCode": 83,
+  "versionName": "1.5.46",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.46/apk/yunotv.apk",
+  "apkSha256": "0dee5eebb06c3c1db098193656de90aaef6ec9734aaa4e9cd1e14d537500f3ec",
+  "apkSize": 5393159,
   "force": false,
-  "notes": "首页新增 AI 今日推荐；修全网推荐筛选后只显示十几部",
+  "notes": "AI 每日推荐改成无底板小字、可滚动推 5 部；全网推荐已加载内容永久缓存，重开只补新增页",
   "changelog": [
-    "首页左下角新增「AI 今日推荐」：AI 从豆瓣热播里挑一部，配一句话理由，按 0 键或点一下直达详情",
-    "AI 推荐每天只请求一次，来回切首页不重复消耗额度",
-    "修全网推荐：选了年份/排序后只停在此前加载的那十几部——现在任何筛选都会继续自动往下加载到 240 部",
-    "全网推荐顶部计数改成「已加载 N 部」，不再把第一页数量当成总量显示"
+    "AI 今日推荐换成更淡的纯文字样式：去掉底板和边框，贴左下角浮在剧照上，平时半透明不抢画面",
+    "AI 推荐从 1 部扩到 5 部，光标落进推荐区后按上下键可以在固定高度里滚动切换，OK 直接进详情",
+    "遥控器没有数字键也能用：首页顶栏按「下」就落到推荐区，按「上」回顶栏",
+    "全网推荐记住已经加载过的内容：关掉再打开先秒出缓存，然后只从上次停下的页往后补新增，不再从头重拉",
+    "缓存上限从 70 部提到 400 部"
   ]
 }
