@@ -1,15 +1,13 @@
 {
-  "versionCode": 86,
-  "versionName": "1.5.49",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.49/apk/yunotv.apk",
-  "apkSha256": "f6af3ee30d6dfa5e8442528cde293f71a708a5e312f9172d58f8c334b259f39e",
+  "versionCode": 87,
+  "versionName": "1.5.50",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.50/apk/yunotv.apk",
+  "apkSha256": "edccff119213b51cbae08dd53e15ded511cda0ed0d66074abe5a52ca8d7923c3",
   "apkSize": 5409543,
   "force": false,
-  "notes": "修 AI 推荐不显示；类型行去掉地区重复项；口味训练去掉清空按钮",
+  "notes": "AI 推荐标题与片名贴紧，片名字号加大",
   "changelog": [
-    "修首页 AI 推荐整块不出来的问题：AI 请求超时/豆瓣挂了都会用本地兜底补上，首页不再空白",
-    "推荐加载状态用 finally 复位，一次失败不会把后续重试全堵死",
-    "片库筛选的「类型」行去掉国产剧/香港剧/韩国剧/欧美剧这类地区项，只留喜剧、悬疑、古装、犯罪等真题材，并按常见程度排序",
-    "「AI 口味训练」去掉清空按钮，避免误按，要删就一条一条删"
+    "AI 今日推荐的标题和下面片名之间的空档收掉了，两行紧挨着",
+    "片名字号从 18 加到 22，理由从 12.5 加到 14，行高也放大一点，电视上更好读"
   ]
 }
