@@ -1,14 +1,14 @@
 {
-  "versionCode": 105,
-  "versionName": "1.5.68",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.68/apk/yunotv.apk",
-  "apkSha256": "c2e3e95c41065641fbc08b7a3bb48fbf99b4ee76101d39df508ad21ff505a5b4",
+  "versionCode": 106,
+  "versionName": "1.5.69",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.69/apk/yunotv.apk",
+  "apkSha256": "395489eba8df7bd64cea076f12a1edca1e627682f1626de0cc7f6adf5de2b4c9",
   "apkSize": 5540615,
   "force": false,
-  "notes": "弹幕真修好了：搜索按JSON解析；上下键直接换源",
+  "notes": "按键改成上键换源/下键唤出控制条/确定键暂停；弹幕加自检与老接口兜底",
   "changelog": [
-    "弹幕0条的根因：B站搜索标题是\\u转义，正则只截到半截，标题匹配全灭。改成JSON解析",
-    "过滤掉PV/预告/混剪/访谈等物料，只取正片合集",
-    "上下键直接切换线路，不用先按OK唤出控制条"
+    "播放页按键：上=循环换源，下=唤出下方控制条，确定=暂停/继续（控制条弹出后不再换源）",
+    "弹幕搜索失败自动退到免签名的老接口再试",
+    "设置里新增「弹幕自检」，一键输出每一步诊断"
   ]
 }
