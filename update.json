@@ -1,15 +1,15 @@
 {
-  "versionCode": 78,
-  "versionName": "1.5.41",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.41/apk/yunotv.apk",
-  "apkSha256": "0331d75c62f05411d4a8249a717c3a91f204203e9ee30d57690eaa5898e344dd",
-  "apkSize": 5622535,
+  "versionCode": 79,
+  "versionName": "1.5.42",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.42/apk/yunotv.apk",
+  "apkSha256": "cbe2d660aec785ef1bfb113aaa4e5659b3054a2ce172aa6e24cdb916cfdebd08",
+  "apkSize": 5638919,
   "force": false,
-  "notes": "源内贴片广告过滤（实测量子源广告组已剔除）；清晰度提示改居中并默认聚焦切换",
+  "notes": "LED 读数带改成自选股票（最多 4 只，扫码设置，带开关）",
   "changelog": [
-    "新增「过滤源内广告」：播放 m3u8 时自动剔掉源里插入的整组广告分片（新葡京那类），设置→播放可关",
-    "实测量子源《庆余年S02E01》：原 2778 秒里两段共 51.5 秒广告已正常剔除，正片 2727 秒完整",
-    "清晰度提示改成屏幕正中卡片，光标默认停在「切换到 1080P（确认键）」上，按确认立即换线，按返回保持",
-    "设置里「过滤源内广告」开关默认开启"
+    "首页/播放页右下角 LED 不再固定显示三大指数，改成你自己填的股票：显示简称 + 现价 + 当日涨跌幅",
+    "设置 → 首页 LED 行情：可直接开关「显示股票行情」",
+    "设置 → 首页 LED 行情 → 股票代码：手机扫码填 1~4 个 6 位代码，自动补 sh/sz/bj 前缀",
+    "休市/周末行情日期对不上时自动只留时钟，不显示过期数据"
   ]
 }
