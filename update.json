@@ -1,13 +1,15 @@
 {
-  "versionCode": 88,
-  "versionName": "1.5.51",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.51/apk/yunotv.apk",
-  "apkSha256": "9774948c70ee844eee40997d7849dce9c512c2aea1856dd2f4c4d8f009b7e3af",
-  "apkSize": 5409543,
+  "versionCode": 89,
+  "versionName": "1.5.52",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.52/apk/yunotv.apk",
+  "apkSha256": "9ec8b7d1c76eb0551c9cfdba31af066755f55aa07eaf7a5c262d8d578b97651b",
+  "apkSize": 5425927,
   "force": false,
-  "notes": "AI 推荐片名与理由紧贴（A 版）",
+  "notes": "搜索页可直接打中文；AI推荐循环滚动+条数加多；搜索历史长按OK删除",
   "changelog": [
-    "AI 今日推荐改成 A 版：片名多长就占多宽，后面那句理由固定跟 14 间距，不再留一大片空白",
-    "理由文字透明度略提，未选中也看得清"
+    "搜索页输入条改成真输入框，按OK弹系统输入法，中文/拼音/字母都能直接打",
+    "AI每日推荐：区域内上下循环滚动，条数从5条加到6条，兜底5条",
+    "搜索历史：光标移到条目上长按OK即删除该条（标题旁有提示）",
+    "AI口味训练输入弹窗改为大按钮，选中「取消/存下」不再费劲"
   ]
 }
