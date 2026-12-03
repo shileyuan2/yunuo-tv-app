@@ -1,16 +1,15 @@
 {
-  "versionCode": 77,
-  "versionName": "1.5.40",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.40/apk/yunotv.apk",
-  "apkSha256": "8820bf0b080d42d75ad0f668de2063c9ef380454cc8a726045ed3bcc561c20d5",
-  "apkSize": 5606151,
+  "versionCode": 78,
+  "versionName": "1.5.41",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.41/apk/yunotv.apk",
+  "apkSha256": "0331d75c62f05411d4a8249a717c3a91f204203e9ee30d57690eaa5898e344dd",
+  "apkSize": 5622535,
   "force": false,
-  "notes": "AI 找片页居中重排；播放时后台探测更清晰线路并提示切换",
+  "notes": "源内贴片广告过滤（实测量子源广告组已剔除）；清晰度提示改居中并默认聚焦切换",
   "changelog": [
-    "AI 找片推荐页整体居中，删掉「找片/换一换/返回」三个按钮，推荐关键词扩充到 24 条",
-    "AI 找片输入框直接按 OK 即可提交，不用再挪到底部按钮",
-    "播放开始 8 秒后后台静默比对同片各线路清晰度，发现明显更清晰的会弹提示，按 OK 切换、按返回保持当前",
-    "搜索页：热榜尚未加载完时按右键也能进热榜，不再卡在输入框",
-    "剧照库长按删除的问题已知，下一版修"
+    "新增「过滤源内广告」：播放 m3u8 时自动剔掉源里插入的整组广告分片（新葡京那类），设置→播放可关",
+    "实测量子源《庆余年S02E01》：原 2778 秒里两段共 51.5 秒广告已正常剔除，正片 2727 秒完整",
+    "清晰度提示改成屏幕正中卡片，光标默认停在「切换到 1080P（确认键）」上，按确认立即换线，按返回保持",
+    "设置里「过滤源内广告」开关默认开启"
   ]
 }
