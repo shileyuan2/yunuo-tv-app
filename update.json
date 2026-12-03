@@ -1,17 +1,14 @@
 {
-  "versionCode": 93,
-  "versionName": "1.5.56",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.56/apk/yunotv.apk",
-  "apkSha256": "4d5871e33c27e321746ee4dd8f0d4f26de780fe2bbd41466d8e0d4338ea30361",
+  "versionCode": 94,
+  "versionName": "1.5.57",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.57/apk/yunotv.apk",
+  "apkSha256": "3a765a9ab93c08903f9347e9636e8647b14dcc0d8d3b33280b4061944f5aa70d",
   "apkSize": 5491463,
   "force": false,
-  "notes": "搜索改为真正搜全部源：并发拉到 8 路、单源超时 6 秒、你自己加的源永远排最前",
+  "notes": "搜索历史支持左右移动；搜索改全源并发",
   "changelog": [
-    "搜索现在是全源搜索：一次并行搜 8 个源，23 个源三轮跑完，不再只有首页第一个源出结果",
-    "你自己扫码添加的源固定排在最前面搜，不受顺序影响",
-    "单个源超时从 3 秒放宽到 6 秒，慢源不再一开始就被判死；失败冷却从 2 分钟缩到 30 秒",
-    "搜索结果按片名+年份去重，不同源同一部片只留画质优先的那条",
-    "搜索条右侧显示「线路 已完成/总数 · N 条失败」，能看到到底搜了几个源",
-    "背景剧照库长按删除的上一个修复一并带上"
+    "搜索历史是两列，现在遥控器可以左右键在同一行里换，上下键整行跳",
+    "历史最右一列再按右才进中间键盘，不会误跳",
+    "沿用上一版：全源搜索（8 路并发、6 秒超时、自定义源优先）"
   ]
 }
