@@ -1,15 +1,14 @@
 {
-  "versionCode": 104,
-  "versionName": "1.5.67",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.67/apk/yunotv.apk",
-  "apkSha256": "75bb15e72201d37f9aa8d6c3f09376eb1036e2c3d7a04153d8366ba2403667c5",
+  "versionCode": 105,
+  "versionName": "1.5.68",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.68/apk/yunotv.apk",
+  "apkSha256": "c2e3e95c41065641fbc08b7a3bb48fbf99b4ee76101d39df508ad21ff505a5b4",
   "apkSize": 5540615,
   "force": false,
-  "notes": "弹幕修复、缓冲显示实时网速、上下键手动换源",
+  "notes": "弹幕真修好了：搜索按JSON解析；上下键直接换源",
   "changelog": [
-    "修复B站弹幕签名顺序错误（之前搜索被风控、导致所有剧都没有弹幕）",
-    "缓冲时画面中间显示实时网速",
-    "播放页按↑↓手动切换线路；自动换线默认关闭，要自动请在设置里打开",
-    "起播超时5秒、播放中卡顿8秒才判定"
+    "弹幕0条的根因：B站搜索标题是\\u转义，正则只截到半截，标题匹配全灭。改成JSON解析",
+    "过滤掉PV/预告/混剪/访谈等物料，只取正片合集",
+    "上下键直接切换线路，不用先按OK唤出控制条"
   ]
 }
