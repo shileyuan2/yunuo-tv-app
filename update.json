@@ -1,17 +1,15 @@
 {
-  "versionCode": 103,
-  "versionName": "1.5.66",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.66/apk/yunotv.apk",
-  "apkSha256": "4b7b1e8eedb9d9ca96b30e63ea8d0ddf88703a566b298eebe7c4ae3b315fe55a",
+  "versionCode": 104,
+  "versionName": "1.5.67",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.67/apk/yunotv.apk",
+  "apkSha256": "75bb15e72201d37f9aa8d6c3f09376eb1036e2c3d7a04153d8366ba2403667c5",
   "apkSize": 5540615,
   "force": false,
-  "notes": "弹幕修好 + 起播超时 3.5 秒 + 今日推荐 10 部 + 历史续播不再无限转圈",
+  "notes": "弹幕修复、缓冲显示实时网速、上下键手动换源",
   "changelog": [
-    "弹幕：B 站返回的是压缩包，以前解压只解出一段、XML 被截断，所以整集 0 条；改成完整解压，一集能出几千条",
-    "弹幕：电影、剧场版只有一个分 P、标题又不写「第几集」，以前全被丢掉，现在时长够长就认",
-    "起播超时按你说的折中到 3.5 秒，看门狗 4 秒，晚上慢线不会被全部跳光",
-    "首页「AI 今日推荐」从 6 部改成 10 部，仍然在左下角那条里循环向上滚",
-    "历史页点老记录：以前指向的源失效会逐个源找十几秒、一直转圈；现在 10 秒封顶，找不到就直接提示并给重试",
-    "新增弹幕抓取诊断日志：哪一步没搜到，上传诊断里能看到"
+    "修复B站弹幕签名顺序错误（之前搜索被风控、导致所有剧都没有弹幕）",
+    "缓冲时画面中间显示实时网速",
+    "播放页按↑↓手动切换线路；自动换线默认关闭，要自动请在设置里打开",
+    "起播超时5秒、播放中卡顿8秒才判定"
   ]
 }
