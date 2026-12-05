@@ -1,14 +1,15 @@
 {
-  "versionCode": 121,
-  "versionName": "1.5.84",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.84/apk/yunotv.apk",
-  "apkSha256": "d75fb11355863c2c46423f7d3466b5156cbdd9281be722ae7da8648425347321",
+  "versionCode": 122,
+  "versionName": "1.5.85",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.85/apk/yunotv.apk",
+  "apkSha256": "d3c827cda56ace0e466845d51b11dea0c462e90b07d350bdee2e3da0debea1ac",
   "apkSize": 5622535,
   "force": false,
-  "notes": "AI 找片接入「学到的口味」：按你实际看得最多的类型顺着给，不再只认手写口味；画像页与口味弹窗修复一并含在内",
+  "notes": "内置的云备份凭证已换成新版，换机点「从云端恢复」能真正连上了；AI 找片接入学到的口味一并含在内",
   "changelog": [
-    "AI 找片接入「学到的口味」：按你实际看得最多的类型给片，不再只认手写口味",
-    "（含 1.5.83）新增「AI 学到的口味」页面，两边一绿一红，按 OK 可清零单条",
+    "修复云备份连不上 GitHub 的问题（内置凭证已更新）",
+    "AI 找片接入「学到的口味」：按你实际看得最多的类型给片",
+    "（含 1.5.83）新增「AI 学到的口味」页面，按 OK 可清零单条",
     "（含 1.5.83）口味训练弹窗底部「＋新增一条」不再被裁掉"
   ]
 }
