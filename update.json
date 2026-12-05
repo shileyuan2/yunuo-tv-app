@@ -1,12 +1,13 @@
 {
-  "versionCode": 119,
-  "versionName": "1.5.82",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.82/apk/yunotv.apk",
-  "apkSha256": "3bc5edfbdbf51a3045f5e2c9c91fa6faa829149946237a436bf96aac949f0193",
-  "apkSize": 5589767,
+  "versionCode": 120,
+  "versionName": "1.5.83",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.83/apk/yunotv.apk",
+  "apkSha256": "484f40e575e1efc8cbeddd6f1bc8c5f77ca2a588dca7cda0ffc59e22b124da1a",
+  "apkSize": 5622535,
   "force": false,
-  "notes": "片库新增「我的口味」排序并设为默认：按口味库+观看历史打分，漫剧/AI短剧压到最底；新增后台静默更新——看片时自动下载新版本，弹提示按OK才装",
+  "notes": "新增「AI 学到的口味」页面：设置→画像与备份里点开，左边绿字是你偏爱、右边红字是你不爱的类型，按 OK 可清零；AI 口味训练弹窗修好底部「＋新增一条」看不见的问题",
   "changelog": [
-    "片库新增「我的口味」排序并设为默认：按口味库+观看历史打分，漫剧/AI短剧压到最底；新增后台静默更新——看片时自动下载新版本，弹提示按OK才装"
+    "新增「AI 学到的口味」页面：看得到 AI 每天学到的类型偏好，按 OK 可清零",
+    "AI 口味训练弹窗修掉底部「＋新增一条」被裁掉、点不到的问题"
   ]
 }
