@@ -1,15 +1,16 @@
 {
-  "versionCode": 112,
-  "versionName": "1.5.75",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.75/apk/yunotv.apk",
-  "apkSha256": "2743cb94eae31ccf24509102dba01a680a17b534daa8a664fd336ca7fc2dc88b",
-  "apkSize": 5556999,
+  "versionCode": 114,
+  "versionName": "1.5.77",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.77/apk/yunotv.apk",
+  "apkSha256": "683f43250d8e899514386cd33154a94fb816c87d8ce6e3561a76469e77386c31",
+  "apkSize": 5573383,
   "force": false,
-  "notes": "修复 AI 联网时 JSON 解析报错；搜索结果自动收起上半区、返回键展开；移除快捷推荐词；联网开关移到右上角",
+  "notes": "AI 找片提速：联网 30 秒限时自动降级、输出压短、修 JSON 解析兜底",
   "changelog": [
-    "修复开启联网搜索后出现「Unexpected JSON token」整页报错，改为括号配平解析，失败自动退回普通请求",
-    "搜索出结果后上半区自动收起，整屏显示海报，按返回键重新展开搜索区",
-    "删除一排预设推荐词（占屏太大且不合口味）",
-    "AI 联网开关移到页面右上角，遥控器直达"
+    "联网请求超过 30 秒立即降级普通请求，不再干等",
+    "推荐条数 6~8 改 4~6，理由限 15 字，生成更快",
+    "max_tokens 2000→1200",
+    "解析加引用标记清洗 + 无 JSON 时自动抓《片名》兜底",
+    "搜索中提示「AI 联网搜索中，通常 10~30 秒」"
   ]
 }
