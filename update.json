@@ -1,10 +1,10 @@
 {
-  "versionCode": 118,
-  "versionName": "1.5.81",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.81/apk/yunotv.apk",
-  "apkSha256": "3579eb62f9603bf47097888c5493b07e65f791433e6046893d1defb2d1fd4d53",
-  "apkSize": 5573383,
+  "versionCode": 119,
+  "versionName": "1.5.82",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.82/apk/yunotv.apk",
+  "apkSha256": "3bc5edfbdbf51a3045f5e2c9c91fa6faa829149946237a436bf96aac949f0193",
+  "apkSize": 5589767,
   "force": false,
-  "notes": "播放控制条新增「设片头」「设片尾」手动标注按钮；片头片尾不再等待自动测量，起播零等待",
-  "changelog": "播放控制条新增「设片头」「设片尾」手动标注按钮；片头片尾不再等待自动测量，起播零等待"
+  "notes": "片库新增「我的口味」排序并设为默认：按口味库+观看历史打分，漫剧/AI短剧压到最底；新增后台静默更新——看片时自动下载新版本，弹提示按OK才装",
+  "changelog": "片库新增「我的口味」排序并设为默认：按口味库+观看历史打分，漫剧/AI短剧压到最底；新增后台静默更新——看片时自动下载新版本，弹提示按OK才装"
 }
