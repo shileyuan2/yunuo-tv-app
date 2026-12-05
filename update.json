@@ -1,16 +1,15 @@
 {
-  "versionCode": 114,
-  "versionName": "1.5.77",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.77/apk/yunotv.apk",
-  "apkSha256": "683f43250d8e899514386cd33154a94fb816c87d8ce6e3561a76469e77386c31",
+  "versionCode": 115,
+  "versionName": "1.5.78",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.78/apk/yunotv.apk",
+  "apkSha256": "d1c45f93cfa2397033fc5d3c055c9ee7bef6094712f10c0f3b341168c43618d0",
   "apkSize": 5573383,
   "force": false,
-  "notes": "AI 找片提速：联网 30 秒限时自动降级、输出压短、修 JSON 解析兜底",
+  "notes": "新增智能跳过片尾+自动下一集；播放进度跨源续播；广告过滤新增序号越界判据（量子源轧戏这类同目录贴片）",
   "changelog": [
-    "联网请求超过 30 秒立即降级普通请求，不再干等",
-    "推荐条数 6~8 改 4~6，理由限 15 字，生成更快",
-    "max_tokens 2000→1200",
-    "解析加引用标记清洗 + 无 JSON 时自动抓《片名》兜底",
-    "搜索中提示「AI 联网搜索中，通常 10~30 秒」"
+    "新增「智能跳过片尾」：剧集/动漫默认 90 秒片尾区间，电影不跳",
+    "新增「自动播放下一集」：到片尾 5 秒后自动进下一集（关掉则 15 秒手动）",
+    "播放进度按剧名跨源兜底续播，从首页/搜索直接进详情也能接着上次看",
+    "广告过滤新增第 7 条判据：分片序号越界（同目录同前缀的外挂编码段），修复量子源《轧戏》片头片尾 26 秒贴片没被过滤"
   ]
 }
