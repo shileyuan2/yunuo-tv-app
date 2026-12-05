@@ -1,13 +1,14 @@
 {
-  "versionCode": 120,
-  "versionName": "1.5.83",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.83/apk/yunotv.apk",
-  "apkSha256": "484f40e575e1efc8cbeddd6f1bc8c5f77ca2a588dca7cda0ffc59e22b124da1a",
+  "versionCode": 121,
+  "versionName": "1.5.84",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.84/apk/yunotv.apk",
+  "apkSha256": "d75fb11355863c2c46423f7d3466b5156cbdd9281be722ae7da8648425347321",
   "apkSize": 5622535,
   "force": false,
-  "notes": "新增「AI 学到的口味」页面：设置→画像与备份里点开，左边绿字是你偏爱、右边红字是你不爱的类型，按 OK 可清零；AI 口味训练弹窗修好底部「＋新增一条」看不见的问题",
+  "notes": "AI 找片接入「学到的口味」：按你实际看得最多的类型顺着给，不再只认手写口味；画像页与口味弹窗修复一并含在内",
   "changelog": [
-    "新增「AI 学到的口味」页面：看得到 AI 每天学到的类型偏好，按 OK 可清零",
-    "AI 口味训练弹窗修掉底部「＋新增一条」被裁掉、点不到的问题"
+    "AI 找片接入「学到的口味」：按你实际看得最多的类型给片，不再只认手写口味",
+    "（含 1.5.83）新增「AI 学到的口味」页面，两边一绿一红，按 OK 可清零单条",
+    "（含 1.5.83）口味训练弹窗底部「＋新增一条」不再被裁掉"
   ]
 }
