@@ -1,13 +1,13 @@
 {
-  "versionCode": 108,
-  "versionName": "1.5.71",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.71/apk/yunotv.apk",
-  "apkSha256": "ecf0b1c909ddfe525fd41a513241d610467f1517b7f0c661792ecb0df056739b",
-  "apkSize": 5540615,
+  "versionCode": 109,
+  "versionName": "1.5.72",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.72/apk/yunotv.apk",
+  "apkSha256": "a9e65b19c981b5eca542d251a84f8b87401bdfc25ed679d6c3fcf49706dd69da",
+  "apkSize": 5540619,
   "force": false,
-  "notes": "1) 缓冲提示文字改为「按 ↑ 换线路」，与上键换源、下键唤控制条的新按键语义一致；2) 播放控制条标题的线路指示同步改为「↑换源」。",
+  "notes": "1) 修复按上键换源到末尾卡住不动的问题：目标线路切不过去（该集 url 为空或集数不足）时自动跳过继续找，一圈都不可用才提示「其他线路都没有这一集，切不过去」；2) 线路循环恢复为真正的首尾相接。",
   "changelog": [
-    "缓冲中提示改为「按 ↑ 换线路」（下键已改为唤出控制条，不再换源）",
-    "控制条标题线路指示改为「↑换源」"
+    "上键换源切不过去的线路自动跳过，不再卡在最后一条",
+    "全部线路都切不过去时给出明确提示"
   ]
 }
