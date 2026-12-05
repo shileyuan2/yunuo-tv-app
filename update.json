@@ -1,14 +1,17 @@
 {
-  "versionCode": 110,
-  "versionName": "1.5.73",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.73/apk/yunotv.apk",
-  "apkSha256": "a1f8cd9a2a78a42c0e4c57639c5b60fa8749199d0e0a79397fd4051a6c3ccfac",
-  "apkSize": 5540615,
+  "versionCode": 111,
+  "versionName": "1.5.74",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.74/apk/yunotv.apk",
+  "apkSha256": "6b2eacb75d193f54e29179eaa25df12e80dbf0e3fd8b6a2c00c0c2a54c348f50",
+  "apkSize": 5556999,
   "force": false,
-  "notes": "1) 借鉴 HGTV 的贴片广告判据：被 discontinuity 夹住且整组指向另一个目录的 2~40 段 / 5~120 秒短片一律按广告删除，电影和短剧（分片总数不足 30）也能识别；2) 新增直播保护：没有 #EXT-X-ENDLIST 的滚动直播列表一律不改写，避免时间轴错乱；3) 起播后画面提示「已屏蔽 N 段贴片广告（X 秒）」。",
+  "notes": "桌面 LED 时钟缩小下移并加秒；股票读数缩一号；AI 找片支持 DeepSeek 联网搜索开关；AI 找片与 AI 今日推荐数据打通；口味严格模式",
   "changelog": [
-    "广告判据对齐 HGTV：整组换目录的短片即删，短剧电影也能识别",
-    "直播流不再被改写，避免时间轴错乱",
-    "起播后显示已屏蔽广告段数与秒数"
+    "桌面时钟：36dp 高、距底 18dp、新增秒针(小一号)",
+    "股票读数整体缩一号，位置随之下移",
+    "AI 找片新增「联网搜索」开关（DeepSeek 专用）",
+    "AI 找片提问自动落库，作为今日推荐的口味依据",
+    "新增口味严格模式开关 + 清空找片记忆",
+    "候选池按口味关键词定向扩充"
   ]
 }
