@@ -1,10 +1,10 @@
 {
-  "versionCode": 116,
-  "versionName": "1.5.79",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.79/apk/yunotv.apk",
-  "apkSha256": "17c1ebbed2ab43bf097f47a4a4b6785f0d66bfe1a43dbc6e292b1508d504aded",
+  "versionCode": 117,
+  "versionName": "1.5.80",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.80/apk/yunotv.apk",
+  "apkSha256": "0becfecd18c8c8f487d1f48ed3b3621c596cb5ca789603179c1f2f3bb9fbd280",
   "apkSize": 5573383,
   "force": false,
-  "notes": "智能跳过片头/片尾在源类型为空时按多集剧兜底(片头75s/片尾90s)，解决开了没反应",
-  "changelog": "智能跳过片头/片尾在源类型为空时按多集剧兜底(片头75s/片尾90s)，解决开了没反应"
+  "notes": "片头片尾改为从播放列表分块结构量真实秒数，量不出才退类型默认，最后才兜底75/90",
+  "changelog": "片头片尾改为从播放列表分块结构量真实秒数，量不出才退类型默认，最后才兜底75/90"
 }
