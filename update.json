@@ -1,13 +1,14 @@
 {
-  "versionCode": 109,
-  "versionName": "1.5.72",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.72/apk/yunotv.apk",
-  "apkSha256": "a9e65b19c981b5eca542d251a84f8b87401bdfc25ed679d6c3fcf49706dd69da",
-  "apkSize": 5540619,
+  "versionCode": 110,
+  "versionName": "1.5.73",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.73/apk/yunotv.apk",
+  "apkSha256": "a1f8cd9a2a78a42c0e4c57639c5b60fa8749199d0e0a79397fd4051a6c3ccfac",
+  "apkSize": 5540615,
   "force": false,
-  "notes": "1) 修复按上键换源到末尾卡住不动的问题：目标线路切不过去（该集 url 为空或集数不足）时自动跳过继续找，一圈都不可用才提示「其他线路都没有这一集，切不过去」；2) 线路循环恢复为真正的首尾相接。",
+  "notes": "1) 借鉴 HGTV 的贴片广告判据：被 discontinuity 夹住且整组指向另一个目录的 2~40 段 / 5~120 秒短片一律按广告删除，电影和短剧（分片总数不足 30）也能识别；2) 新增直播保护：没有 #EXT-X-ENDLIST 的滚动直播列表一律不改写，避免时间轴错乱；3) 起播后画面提示「已屏蔽 N 段贴片广告（X 秒）」。",
   "changelog": [
-    "上键换源切不过去的线路自动跳过，不再卡在最后一条",
-    "全部线路都切不过去时给出明确提示"
+    "广告判据对齐 HGTV：整组换目录的短片即删，短剧电影也能识别",
+    "直播流不再被改写，避免时间轴错乱",
+    "起播后显示已屏蔽广告段数与秒数"
   ]
 }
