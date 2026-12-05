@@ -1,17 +1,15 @@
 {
-  "versionCode": 111,
-  "versionName": "1.5.74",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.74/apk/yunotv.apk",
-  "apkSha256": "6b2eacb75d193f54e29179eaa25df12e80dbf0e3fd8b6a2c00c0c2a54c348f50",
+  "versionCode": 112,
+  "versionName": "1.5.75",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.75/apk/yunotv.apk",
+  "apkSha256": "2743cb94eae31ccf24509102dba01a680a17b534daa8a664fd336ca7fc2dc88b",
   "apkSize": 5556999,
   "force": false,
-  "notes": "桌面 LED 时钟缩小下移并加秒；股票读数缩一号；AI 找片支持 DeepSeek 联网搜索开关；AI 找片与 AI 今日推荐数据打通；口味严格模式",
+  "notes": "修复 AI 联网时 JSON 解析报错；搜索结果自动收起上半区、返回键展开；移除快捷推荐词；联网开关移到右上角",
   "changelog": [
-    "桌面时钟：36dp 高、距底 18dp、新增秒针(小一号)",
-    "股票读数整体缩一号，位置随之下移",
-    "AI 找片新增「联网搜索」开关（DeepSeek 专用）",
-    "AI 找片提问自动落库，作为今日推荐的口味依据",
-    "新增口味严格模式开关 + 清空找片记忆",
-    "候选池按口味关键词定向扩充"
+    "修复开启联网搜索后出现「Unexpected JSON token」整页报错，改为括号配平解析，失败自动退回普通请求",
+    "搜索出结果后上半区自动收起，整屏显示海报，按返回键重新展开搜索区",
+    "删除一排预设推荐词（占屏太大且不合口味）",
+    "AI 联网开关移到页面右上角，遥控器直达"
   ]
 }
