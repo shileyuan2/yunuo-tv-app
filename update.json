@@ -1,15 +1,10 @@
 {
-  "versionCode": 115,
-  "versionName": "1.5.78",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.78/apk/yunotv.apk",
-  "apkSha256": "d1c45f93cfa2397033fc5d3c055c9ee7bef6094712f10c0f3b341168c43618d0",
+  "versionCode": 116,
+  "versionName": "1.5.79",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.79/apk/yunotv.apk",
+  "apkSha256": "17c1ebbed2ab43bf097f47a4a4b6785f0d66bfe1a43dbc6e292b1508d504aded",
   "apkSize": 5573383,
   "force": false,
-  "notes": "新增智能跳过片尾+自动下一集；播放进度跨源续播；广告过滤新增序号越界判据（量子源轧戏这类同目录贴片）",
-  "changelog": [
-    "新增「智能跳过片尾」：剧集/动漫默认 90 秒片尾区间，电影不跳",
-    "新增「自动播放下一集」：到片尾 5 秒后自动进下一集（关掉则 15 秒手动）",
-    "播放进度按剧名跨源兜底续播，从首页/搜索直接进详情也能接着上次看",
-    "广告过滤新增第 7 条判据：分片序号越界（同目录同前缀的外挂编码段），修复量子源《轧戏》片头片尾 26 秒贴片没被过滤"
-  ]
+  "notes": "智能跳过片头/片尾在源类型为空时按多集剧兜底(片头75s/片尾90s)，解决开了没反应",
+  "changelog": "智能跳过片头/片尾在源类型为空时按多集剧兜底(片头75s/片尾90s)，解决开了没反应"
 }
