@@ -1,16 +1,16 @@
 {
-  "versionCode": 124,
-  "versionName": "1.5.87",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.87/apk/yunotv.apk",
-  "apkSha256": "0b50661ae780b9b1742a7bca42d001706de835051263f720bcb1beaa1afe7eb9",
+  "versionCode": 125,
+  "versionName": "1.5.88",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.88/apk/yunotv.apk",
+  "apkSha256": "a46fa3a7cbce71d5f0f12247d1c36ce0de70be3e0f13827a9ffa3b12ad116088",
   "apkSize": 5655307,
   "force": false,
-  "notes": "修复云备份凭证：换用新的 GitHub 授权，云备份/云同步恢复正常；其余同 1.5.86",
+  "notes": "修复云备份与诊断上传的授权：换成加密存放的新凭证，两项功能恢复正常；功能同 1.5.86",
   "changelog": [
-    "修复云备份失败：内置授权已更新，云备份/云同步恢复正常",
+    "修复云备份失败：内置授权已换新，云备份/云同步恢复正常",
+    "修复诊断日志上传失败：授权同步换新",
     "AI 推荐源：AI 验过能播的源，一键导入",
     "源体检按速度自动排序，最快的自动设为首页源",
-    "详情页 AI 一句话速览",
-    "暂停后给一句弃剧判断，只问一次"
+    "详情页 AI 一句话速览、暂停后弃剧判断"
   ]
 }
