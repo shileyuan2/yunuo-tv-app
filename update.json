@@ -1,15 +1,16 @@
 {
-  "versionCode": 122,
-  "versionName": "1.5.85",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.85/apk/yunotv.apk",
-  "apkSha256": "d3c827cda56ace0e466845d51b11dea0c462e90b07d350bdee2e3da0debea1ac",
-  "apkSize": 5622535,
+  "versionCode": 123,
+  "versionName": "1.5.86",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.86/apk/yunotv.apk",
+  "apkSha256": "24dc2c84222271ae7d063ad5b34ea9bf9f5be3b217d3c1876b6aeb9f483674c3",
+  "apkSize": 5655303,
   "force": false,
-  "notes": "内置的云备份凭证已换成新版，换机点「从云端恢复」能真正连上了；AI 找片接入学到的口味一并含在内",
+  "notes": "AI 推荐源上线：AI 每天验一遍源，能播才给你；源体检改成测速+测画质，按速度自动排前；详情页一句话速览、暂停时弃剧判断",
   "changelog": [
-    "修复云备份连不上 GitHub 的问题（内置凭证已更新）",
-    "AI 找片接入「学到的口味」：按你实际看得最多的类型给片",
-    "（含 1.5.83）新增「AI 学到的口味」页面，按 OK 可清零单条",
-    "（含 1.5.83）口味训练弹窗底部「＋新增一条」不再被裁掉"
+    "新增「AI 推荐源」：AI 验过能播的源，一键导入",
+    "源体检升级：测连通+测速度+测画质，按速度自动排到前面，最快的自动设为首页源",
+    "接口列表显示 #排名 · 画质 · 延迟",
+    "详情页新增 AI 一句话速览（不确定就不显示，绝不编剧情）",
+    "暂停 8 分钟后给一句弃剧判断，只问一次，12 秒自动消失"
   ]
 }
