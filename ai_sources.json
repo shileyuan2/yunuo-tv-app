@@ -1,0 +1,32 @@
+{
+ "revision": 2026120615,
+ "sources": [
+  {
+   "id": "ffzy_tv",
+   "name": "影视 • 非凡[直连]",
+   "baseUrls": [
+    "https://ffzy.tv/api.php/provide/vod/"
+   ],
+   "score": 37,
+   "note": "830ms · 可播"
+  },
+  {
+   "id": "api_apibdzy_com",
+   "name": "百度┃采集",
+   "baseUrls": [
+    "https://api.apibdzy.com/api.php/provide/vod/"
+   ],
+   "score": 18,
+   "note": "1057ms · 可播"
+  },
+  {
+   "id": "tyyszy_com",
+   "name": "影视 • 天涯",
+   "baseUrls": [
+    "https://tyyszy.com/api.php/provide/vod/"
+   ],
+   "score": 17,
+   "note": "1068ms · 可播"
+  }
+ ]
+}
