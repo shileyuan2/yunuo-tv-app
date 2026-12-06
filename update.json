@@ -1,15 +1,14 @@
 {
-  "versionCode": 127,
-  "versionName": "1.5.90",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.90/apk/yunotv.apk",
-  "apkSha256": "5ec7548705f2bf7b7896129a08772ac9774dd1ccbf42750670ec209021031632",
+  "versionCode": 128,
+  "versionName": "1.5.91",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.91/apk/yunotv.apk",
+  "apkSha256": "451864efdce0193abe3caa8186cb0cca2bf9e1c95b95ce031a8fb14dc44944e1",
   "apkSize": 5671687,
   "force": false,
-  "notes": "AI 速览不再隐形：没配接口会明说；AI 找片支持按演员列全作品并补上最新年份",
+  "notes": "新增顶部遮蔽开关，用来盖掉采集站烧进画面顶端的跑马灯广告",
   "changelog": [
-    "AI 速览：未配置时会显示提示行，不再整行消失",
-    "AI 找片：点名演员/导演时列 8-12 部并按年份从新到旧，必须含最近两年作品",
-    "AI 找片：不确定的作品宁可不列，年份不再瞎填",
-    "AI 找片输出上限放宽，长列表不再被截断"
+    "设置 → 播放 新增「顶部遮蔽（盖跑马灯）」开关",
+    "开启后播放页顶部盖一条 8% 高纯黑边，跑马灯广告直接看不见",
+    "只动显示层，不碰解码，开关即时生效，随时可关"
   ]
 }
