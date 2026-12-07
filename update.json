@@ -1,15 +1,14 @@
 {
-  "versionCode": 130,
-  "versionName": "1.5.93",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.93/apk/yunotv.apk",
-  "apkSha256": "7f9e1e58178b3738ef607107f3ff26b15a4906be00b30055a5a8bf7e6b97e7ff",
+  "versionCode": 131,
+  "versionName": "1.5.94",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.94/apk/yunotv.apk",
+  "apkSha256": "bdc1239d0d482f885af5b40dc6e390d22e7af3761e07becf3d54feb19b919763",
   "apkSize": 5671687,
   "force": false,
-  "notes": "搜索结果里短剧 / 漫剧 / AI 剧一律排到最后",
+  "notes": "搜索结果里短剧 / 漫剧 / AI 剧 / 动漫剧一律排到最后",
   "changelog": [
-    "搜索结果的排序改了：正片（电影、电视剧、番剧）全部排在前面",
-    "短剧、漫剧、AI 剧、动态漫、竖屏剧这类沉到最后面，不再和正片混在一起",
-    "只认「漫剧」，普通动漫 / 动画片不会被误判沉底",
-    "正片之间仍按采集源优先级排序，跟以前一样"
+    "动漫剧也沉底了：动漫、番剧、国漫、日漫、新番、动画（含动画片/动画电影）",
+    "短剧、漫剧、AI 剧、动态漫、竖屏剧继续排最后",
+    "正片（电影、电视剧、综艺、纪录片）仍按采集源优先级排前面"
   ]
 }
