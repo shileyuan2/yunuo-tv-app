@@ -1,15 +1,15 @@
 {
-  "versionCode": 129,
-  "versionName": "1.5.92",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.92/apk/yunotv.apk",
-  "apkSha256": "c8694145905af64e2437ec17d66f42f0afa14851330957e160ce5930d36c97fd",
+  "versionCode": 130,
+  "versionName": "1.5.93",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.93/apk/yunotv.apk",
+  "apkSha256": "7f9e1e58178b3738ef607107f3ff26b15a4906be00b30055a5a8bf7e6b97e7ff",
   "apkSize": 5671687,
   "force": false,
-  "notes": "修复 AI 推荐源弹窗：列表不显示、按钮按不到、导入没反应",
+  "notes": "搜索结果里短剧 / 漫剧 / AI 剧一律排到最后",
   "changelog": [
-    "AI 推荐源弹窗改用和首页选源一致的布局，窗口不再被裁，源列表能正常显示",
-    "弹窗一打开光标就落在「全部导入」，左右可切到「重新扫描」，遥控器不会再按不到",
-    "列表高度改成显式计算，扫到源立刻可见，不用再按确认键把它挤出来",
-    "导入后不再卡住：成功提示「已导入 N 个源」，失败会说清是重复、地址不对还是接口已满"
+    "搜索结果的排序改了：正片（电影、电视剧、番剧）全部排在前面",
+    "短剧、漫剧、AI 剧、动态漫、竖屏剧这类沉到最后面，不再和正片混在一起",
+    "只认「漫剧」，普通动漫 / 动画片不会被误判沉底",
+    "正片之间仍按采集源优先级排序，跟以前一样"
   ]
 }
