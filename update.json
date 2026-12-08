@@ -1,16 +1,20 @@
 {
- "versionCode": 132,
- "versionName": "1.5.95",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.95/apk/yunotv.apk",
- "apkSha256": "cc602fa3c812faf23e68bde2850d0f2f667f804279433ceb903f30ad5a6fcdb8",
+ "versionCode": 133,
+ "versionName": "1.5.96",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.96/apk/yunotv.apk",
+ "apkUrlMirrors": [
+  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.96/apk/yunotv.apk"
+ ],
+ "apkSha256": "7ae5e8134fab81ee6381dec900c17578669472b3bf746b04fee810cacd6f86dd",
  "apkSize": 5688071,
  "force": false,
- "notes": "首页背景图可切换：在线高清剧照库 / 本地上传，10 秒轮播、每次回首页换一张",
+ "notes": "首页背景两来源彻底独立；在线剧照改用国内可达图源；全站屏蔽成人内容；剧照库返回回设置",
  "changelog": [
-  "设置里新增「背景图来源」：可在「在线剧照」和「本地上传」之间一键切换，本地上传那些图不丢",
-  "在线剧照库：10 张 1920×1080 暗调空镜与人物剪影，全部来自公开图库实拍，非 AI 生成",
-  "每次回首页随机换一张起始图，之后每 10 秒轮播一张",
-  "在线清单每 30 分钟自动重拉一次，图自动更新；设置里也可按 OK 立即刷新",
-  "离线或拉取失败自动回退到本地上传图，不会黑屏"
+  "在线剧照换国内可达图源（原图直连 GitHub 太慢，现在走国内 CDN），10 张 1920×1080 空镜+人物剪影全部就位",
+  "两个来源彻底独立：本地上传只播你传的图，在线剧照只播在线图，不再互相兜底串图",
+  "在线拉不到时首页留纯色底并显示状态，不再拿剧照库/剧集海报凑背景",
+  "设置页「在线剧照」实时显示拉取进度和张数，按 OK 会告诉你成功还是失败原因",
+  "片库全站屏蔽成人内容：分类级（伦理/情色/成人/福利/写真等）、标题级、简介级三层过滤，首页、搜索、AI 搜索、详情同一条路",
+  "背景剧照库按返回键回到设置，不再直接跳回首页"
  ]
 }
