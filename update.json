@@ -1,20 +1,19 @@
 {
- "versionCode": 133,
- "versionName": "1.5.96",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.96/apk/yunotv.apk",
+ "versionCode": 134,
+ "versionName": "1.5.97",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.97/apk/yunotv.apk",
  "apkUrlMirrors": [
-  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.96/apk/yunotv.apk"
+  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.97/apk/yunotv.apk"
  ],
- "apkSha256": "7ae5e8134fab81ee6381dec900c17578669472b3bf746b04fee810cacd6f86dd",
+ "apkSha256": "c7132a1510c94400517fbc63dbdd706c468c004b4cf038dd7ade5938bba8855c",
  "apkSize": 5688071,
  "force": false,
- "notes": "首页背景两来源彻底独立；在线剧照改用国内可达图源；全站屏蔽成人内容；剧照库返回回设置",
+ "notes": "修复智能跳过片头失效；源级剔除成人源；背景两来源独立",
  "changelog": [
-  "在线剧照换国内可达图源（原图直连 GitHub 太慢，现在走国内 CDN），10 张 1920×1080 空镜+人物剪影全部就位",
-  "两个来源彻底独立：本地上传只播你传的图，在线剧照只播在线图，不再互相兜底串图",
-  "在线拉不到时首页留纯色底并显示状态，不再拿剧照库/剧集海报凑背景",
-  "设置页「在线剧照」实时显示拉取进度和张数，按 OK 会告诉你成功还是失败原因",
-  "片库全站屏蔽成人内容：分类级（伦理/情色/成人/福利/写真等）、标题级、简介级三层过滤，首页、搜索、AI 搜索、详情同一条路",
-  "背景剧照库按返回键回到设置，不再直接跳回首页"
+  "修复智能跳过片头完全不生效：起播位标志被提前清零，跳过逻辑读到的一直是 false，现改为起播快照",
+  "连续剧判定不再只看集数：单播放地址的整剧也按剧处理，不会再被当成电影而跳过 0 秒",
+  "源级剔除成人源：体检 38 个源，成人分类占比≥35% 或露骨片名≥9 条的 9 个源整源下架",
+  "在线剧照改国内可达图源，两来源彻底独立，拉取状态在设置页可见",
+  "片库全站屏蔽成人内容（分类/标题/简介三层），剧照库返回回设置"
  ]
 }
