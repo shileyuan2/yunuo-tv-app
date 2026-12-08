@@ -1,14 +1,16 @@
 {
-  "versionCode": 131,
-  "versionName": "1.5.94",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.94/apk/yunotv.apk",
-  "apkSha256": "bdc1239d0d482f885af5b40dc6e390d22e7af3761e07becf3d54feb19b919763",
-  "apkSize": 5671687,
-  "force": false,
-  "notes": "搜索结果里短剧 / 漫剧 / AI 剧 / 动漫剧一律排到最后",
-  "changelog": [
-    "动漫剧也沉底了：动漫、番剧、国漫、日漫、新番、动画（含动画片/动画电影）",
-    "短剧、漫剧、AI 剧、动态漫、竖屏剧继续排最后",
-    "正片（电影、电视剧、综艺、纪录片）仍按采集源优先级排前面"
-  ]
+ "versionCode": 132,
+ "versionName": "1.5.95",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.95/apk/yunotv.apk",
+ "apkSha256": "cc602fa3c812faf23e68bde2850d0f2f667f804279433ceb903f30ad5a6fcdb8",
+ "apkSize": 5688071,
+ "force": false,
+ "notes": "首页背景图可切换：在线高清剧照库 / 本地上传，10 秒轮播、每次回首页换一张",
+ "changelog": [
+  "设置里新增「背景图来源」：可在「在线剧照」和「本地上传」之间一键切换，本地上传那些图不丢",
+  "在线剧照库：10 张 1920×1080 暗调空镜与人物剪影，全部来自公开图库实拍，非 AI 生成",
+  "每次回首页随机换一张起始图，之后每 10 秒轮播一张",
+  "在线清单每 30 分钟自动重拉一次，图自动更新；设置里也可按 OK 立即刷新",
+  "离线或拉取失败自动回退到本地上传图，不会黑屏"
+ ]
 }
