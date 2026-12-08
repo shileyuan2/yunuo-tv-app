@@ -1,19 +1,18 @@
 {
- "versionCode": 134,
- "versionName": "1.5.97",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.97/apk/yunotv.apk",
+ "versionCode": 135,
+ "versionName": "1.5.98",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.98/apk/yunotv.apk",
  "apkUrlMirrors": [
-  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.97/apk/yunotv.apk"
+  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.98/apk/yunotv.apk"
  ],
- "apkSha256": "c7132a1510c94400517fbc63dbdd706c468c004b4cf038dd7ade5938bba8855c",
+ "apkSha256": "f73b24f53377fc79cf17bb52be8305b1d8f426c7cf6aa9a79179d06db5b883c6",
  "apkSize": 5688071,
  "force": false,
- "notes": "修复智能跳过片头失效；源级剔除成人源；背景两来源独立",
+ "notes": "弹幕按剧开关；AI速览修复不再整库沉默",
  "changelog": [
-  "修复智能跳过片头完全不生效：起播位标志被提前清零，跳过逻辑读到的一直是 false，现改为起播快照",
-  "连续剧判定不再只看集数：单播放地址的整剧也按剧处理，不会再被当成电影而跳过 0 秒",
-  "源级剔除成人源：体检 38 个源，成人分类占比≥35% 或露骨片名≥9 条的 9 个源整源下架",
-  "在线剧照改国内可达图源，两来源彻底独立，拉取状态在设置页可见",
-  "片库全站屏蔽成人内容（分类/标题/简介三层），剧照库返回回设置"
+  "弹幕开关按剧记忆，播放页控制条那一按只影响当前这部剧，设置页全局开关已移除",
+  "AI 速览修好：类型和简介喂给模型，失败不再永久缓存成“没把握”",
+  "智能跳过片头修复（起播标志被提前清零，改为起播快照）",
+  "源级剔除成人源；在线剧照走国内 CDN，两来源独立"
  ]
 }
