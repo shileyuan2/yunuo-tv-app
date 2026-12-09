@@ -1,16 +1,19 @@
 {
- "versionCode": 138,
- "versionName": "1.6.1",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.1/apk/yunotv.apk",
- "apkUrlMirrors": [
-  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.1/apk/yunotv.apk"
- ],
- "apkSha256": "e418cd772b6f9ac68fb720d9058d93075bab9f7a4fa36739396bb64e9344f82a",
- "apkSize": 5786375,
- "force": false,
- "notes": "修复扩展源管理页返回键；播放倍速默认改回 1.0x",
- "changelog": [
-  "修复：在 Conflux 扩展源管理页按返回键会直接退回 App 首页，现在返回到设置页",
-  "播放倍速默认从 1.75x 改为 1.0x，所有片子统一正常速度起播（仍可手动循环切倍速）"
- ]
+  "versionCode": 139,
+  "versionName": "1.6.2",
+  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
+  "apkUrlMirrors": [
+    "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
+    "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
+  ],
+  "apkSha256": "27ec9698ddcedb486b01e8203e3bd0d04c2c6ebe9ccea6ae9009b6f67048e16f",
+  "apkSize": 5934339,
+  "force": false,
+  "notes": "片库首页改为豆瓣热门：内容/评分/海报来自每日更新的豆瓣热门榜，按热播排序，只展示有本地源可播的条目。",
+  "changelog": [
+    "片库首页接入豆瓣热门（每日更新，含海报/评分/一周口碑榜/地区分榜）",
+    "A 版左大图+右热播榜，菜单键切 B 版海报墙",
+    "修复扩展源管理页返回直接退首页",
+    "默认倍速改为 1x"
+  ]
 }
