@@ -1,19 +1,19 @@
 {
-  "versionCode": 145,
-  "versionName": "1.6.8",
+  "versionCode": 146,
+  "versionName": "1.6.9",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "713f02a4429332cc3aeb67c8cc1325d5219232bc03d71d0225b5fb1b8ee9712f",
-  "apkSize": 5968491,
+  "apkSha256": "a958c5074a98aab8f80969c7d3c3ed873da29a226f8cd8721da5b571f65c4b96",
+  "apkSize": 5984875,
   "force": false,
-  "notes": "片库扩成多分类（剧集/综艺/动画/实时榜），历史页改成同款海报墙。",
+  "notes": "历史记录秒开续播；片库筛选栏按电影/电视剧/综艺/动漫分行。",
   "changelog": [
-    "片库筛选栏新增：电视剧、国产剧、韩剧、日剧、英美剧、综艺、动画、实时热门电影/电视",
-    "片库数据源改为多榜单并行拉取，任一榜单失败不影响其它",
-    "历史页改成片库同款 6 列海报墙：进度、集数、线路与看到哪儿都在卡上",
-    "历史页长按 OK 删除、清空历史保留"
+    "历史记录点进去直接用本地保存那一集和进度开播，不再等“正在加载详情”",
+    "片子详情和其余集数后台补齐，补到就替换占位，不影响已开播的这一集",
+    "片库筛选栏拆成多行：电影 / 电视剧 / 综艺 / 动漫，左边类型名，右边一排分类",
+    "遥控器左右行内换分类、上下换行，最后一行往下进海报墙"
   ]
 }
