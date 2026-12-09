@@ -1,19 +1,18 @@
 {
-  "versionCode": 146,
-  "versionName": "1.6.9",
+  "versionCode": 147,
+  "versionName": "1.7.0",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "a958c5074a98aab8f80969c7d3c3ed873da29a226f8cd8721da5b571f65c4b96",
+  "apkSha256": "609e9df05c82d87d488f7324b61d7732324bff6f6255f3421f4c0a462bc45757",
   "apkSize": 5984875,
   "force": false,
-  "notes": "历史记录秒开续播；片库筛选栏按电影/电视剧/综艺/动漫分行。",
+  "notes": "片库每行加「全部」聚合；翻到底自动按分类从源续拉，一个分类不再是二十部就到底。",
   "changelog": [
-    "历史记录点进去直接用本地保存那一集和进度开播，不再等“正在加载详情”",
-    "片子详情和其余集数后台补齐，补到就替换占位，不影响已开播的这一集",
-    "片库筛选栏拆成多行：电影 / 电视剧 / 综艺 / 动漫，左边类型名，右边一排分类",
-    "遥控器左右行内换分类、上下换行，最后一行往下进海报墙"
+    "片库每个分类前加「全部」，把同一行的几个豆瓣榜单合起来（电视剧近百部、电影上百部）",
+    "海报墙翻到最后一排，自动按当前分类从自己的源续拉下一页，接着往下看",
+    "从源补进来的条目带播放地址，点开直接进详情；卡片左上角标「源」，不打豆瓣评分和序号"
   ]
 }
