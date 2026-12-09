@@ -1,18 +1,19 @@
 {
-  "versionCode": 140,
-  "versionName": "1.6.3",
+  "versionCode": 141,
+  "versionName": "1.6.4",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "3e54471618b2810abb976a8eedd9ac42fbbe2da20f4a39150b07777bc3485eea",
-  "apkSize": 5950723,
+  "apkSha256": "b3c55860379f71414adf4650b244f720167d424af10aa5c91bbaf7e2f74ca413",
+  "apkSize": 5934339,
   "force": false,
-  "notes": "首页恢复原方案；豆瓣榜单改到「片库」页内；修复上一版设置页进不去的问题。",
+  "notes": "片库页改为 A 版：一行榜单筛选栏 + 6 列海报墙，方向键可选，返回键回首页。",
   "changelog": [
-    "首页恢复原来的整屏剧照方案，不动首页任何逻辑",
-    "豆瓣榜单只放在「片库」页里，其余页面保持原样",
-    "修复 1.6.2 设置页无法进入"
+    "片库页改成筛选栏+海报墙，海报墙光标可自由移动（未校验也能选）",
+    "OK 打开未校验条目会现场校验并直接进详情",
+    "修复片库页返回键回不到首页",
+    "菜单键改为下移一格（原切版式取消）"
   ]
 }
