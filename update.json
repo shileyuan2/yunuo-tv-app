@@ -1,19 +1,18 @@
 {
-  "versionCode": 141,
-  "versionName": "1.6.4",
+  "versionCode": 142,
+  "versionName": "1.6.5",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "b3c55860379f71414adf4650b244f720167d424af10aa5c91bbaf7e2f74ca413",
+  "apkSha256": "43baf7f90f012edf994f332836ed77266a363b0b8e58a1866d3d42f8ee86bcc9",
   "apkSize": 5934339,
   "force": false,
-  "notes": "片库页改为 A 版：一行榜单筛选栏 + 6 列海报墙，方向键可选，返回键回首页。",
+  "notes": "片库按键改到最前面统一接管：上下左右/OK/返回都能用，返回直接回首页。",
   "changelog": [
-    "片库页改成筛选栏+海报墙，海报墙光标可自由移动（未校验也能选）",
-    "OK 打开未校验条目会现场校验并直接进详情",
-    "修复片库页返回键回不到首页",
-    "菜单键改为下移一格（原切版式取消）"
+    "片库页按键提到最前处理，防止被首页/历史等分支吃掉",
+    "返回键在片库页固定回首页",
+    "海报墙按格子移动，不再跳过未校验条目"
   ]
 }
