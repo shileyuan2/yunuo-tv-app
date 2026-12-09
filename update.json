@@ -1,17 +1,20 @@
 {
- "versionCode": 136,
- "versionName": "1.5.99",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.99/apk/yunotv.apk",
+ "versionCode": 137,
+ "versionName": "1.6.0",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.0/apk/yunotv.apk",
  "apkUrlMirrors": [
-  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.5.99/apk/yunotv.apk"
+  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.0/apk/yunotv.apk"
  ],
- "apkSha256": "fbf4756dc95e7bf2eb02fd891d910a4d125f754a9972ffa3b3bbbbaa189c36c7",
- "apkSize": 5688071,
+ "apkSha256": "b4960d94740f8561378af3f675491a9e7c14a1d1a2018a794a581c9f24de0927",
+ "apkSize": 5786379,
  "force": false,
- "notes": "更新检查双通道：家里 NAS 与 GitHub 同时探测，谁快用谁",
+ "notes": "新增 Conflux 扩展源：可装订阅脚本，与内置数据源各自独立开关、可同时开同时关",
  "changelog": [
-  "更新检查改为双通道：家里 NAS 私有更新服务器（192.168.1.105:8090）与 GitHub 直连/镜像同时并发探测",
-  "两个通道版本号严格对齐，取版本更新的那份；版本相同时取响应更快的那份，局域网内 NAS 通常更快",
-  "下载端保持原有镜像测速与失败自动换源，NAS 通道失败自动落回 GitHub"
+  "设置 → 视频接口 新增「启用扩展源（Conflux）」开关：扩展源和内置/自定义 CMS 源互不影响，能同时开、也能同时关",
+  "新增「管理扩展源」：支持粘贴 JSON、从地址安装、从文件安装；每个扩展可单独开关或删除",
+  "扩展源以独立数据源出现在首页数据源列表（conflux:xxx）；分类、搜索、详情、播放全链路接上",
+  "扩展源播放地址按集现取（playback 扩展），进入播放页前自动解析，不影响原 CMS 源播放",
+  "订阅 JSON 自动识别三类：Conflux 扩展包、影视仓/CMS 站点配置（自动转成自定义接口）、订阅聚合（逐个子订阅读取）",
+  "装扩展源的内容同样过成人内容过滤，口径与内置源一致；扩展源不参与源黑名单封禁"
  ]
 }
