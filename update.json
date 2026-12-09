@@ -1,19 +1,19 @@
 {
-  "versionCode": 144,
-  "versionName": "1.6.7",
+  "versionCode": 145,
+  "versionName": "1.6.8",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "6ea5822bd1a8447d5bdb4e77c2ab88cfe24ebacf461acf96860ba7a412b30df0",
-  "apkSize": 5934339,
+  "apkSha256": "713f02a4429332cc3aeb67c8cc1325d5219232bc03d71d0225b5fb1b8ee9712f",
+  "apkSize": 5968491,
   "force": false,
-  "notes": "片库返回键分两级（先回筛选栏再退出）；点海报立刻进详情页，不再等\"校验\"。",
+  "notes": "片库扩成多分类（剧集/综艺/动画/实时榜），历史页改成同款海报墙。",
   "changelog": [
-    "返回键：海报墙→筛选栏→退出片库，两级退出",
-    "点海报立即切到详情页（显示加载中），不再停在片库页等校验",
-    "用片名在自有源里取第一条匹配补进详情，找到即进，失败提示换线路",
-    "去掉\"正在校验《xx》\"这类状态文案占用时间"
+    "片库筛选栏新增：电视剧、国产剧、韩剧、日剧、英美剧、综艺、动画、实时热门电影/电视",
+    "片库数据源改为多榜单并行拉取，任一榜单失败不影响其它",
+    "历史页改成片库同款 6 列海报墙：进度、集数、线路与看到哪儿都在卡上",
+    "历史页长按 OK 删除、清空历史保留"
   ]
 }
