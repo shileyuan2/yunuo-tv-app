@@ -1,19 +1,18 @@
 {
-  "versionCode": 155,
-  "versionName": "1.7.8",
+  "versionCode": 156,
+  "versionName": "1.7.9",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "17c80aa1a11885c240cd7cd5309c589b2361164c1b880da2be50d59fb6224b77",
+  "apkSha256": "abc5ef09db17f000563ff19db8ec470100bcc316a35acc039973e4df50e471c9",
   "apkSize": 6017643,
   "force": false,
-  "notes": "Conflux 扩展源新增「刷新扩展」按钮，点一下回订阅地址重新拉 JSON。",
+  "notes": "修掉“装了新版还一直提示更新、点立即检查更新没反应”的问题。",
   "changelog": [
-    "Conflux 扩展源页右上角新增「刷新扩展」：按你填过的订阅地址把 JSON 重新拉一遍，上游升了版本、改了脚本这边就跟着更新",
-    "装包时会记住每个扩展来自哪个订阅地址；粘贴 JSON / 从文件装的没有地址，就按它自己的脚本地址单独更新",
-    "刷新会保留你的开关状态（开着的还是开着），刷新后源列表自动重排，不用重启 App",
-    "刷新完会提示「已刷新 N 个扩展、版本有更新 X 个」，能看清到底有没有变"
+    "清单里的版本号现在和安装包内部完全一致，装完不会再被判成“还有新版本”，不会一开 App 就弹更新",
+    "之前点「立即检查更新」如果手里还压着上一版的下载包，界面会一声不响什么都不做；现在发现是旧版就直接丢掉、按最新版重新弹框",
+    "Conflux 扩展源的「刷新扩展」一并带上（1.7.8 功能）"
   ]
 }
