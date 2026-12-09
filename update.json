@@ -1,20 +1,16 @@
 {
- "versionCode": 137,
- "versionName": "1.6.0",
- "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.0/apk/yunotv.apk",
+ "versionCode": 138,
+ "versionName": "1.6.1",
+ "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.1/apk/yunotv.apk",
  "apkUrlMirrors": [
-  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.0/apk/yunotv.apk"
+  "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/v1.6.1/apk/yunotv.apk"
  ],
- "apkSha256": "b4960d94740f8561378af3f675491a9e7c14a1d1a2018a794a581c9f24de0927",
- "apkSize": 5786379,
+ "apkSha256": "e418cd772b6f9ac68fb720d9058d93075bab9f7a4fa36739396bb64e9344f82a",
+ "apkSize": 5786375,
  "force": false,
- "notes": "新增 Conflux 扩展源：可装订阅脚本，与内置数据源各自独立开关、可同时开同时关",
+ "notes": "修复扩展源管理页返回键；播放倍速默认改回 1.0x",
  "changelog": [
-  "设置 → 视频接口 新增「启用扩展源（Conflux）」开关：扩展源和内置/自定义 CMS 源互不影响，能同时开、也能同时关",
-  "新增「管理扩展源」：支持粘贴 JSON、从地址安装、从文件安装；每个扩展可单独开关或删除",
-  "扩展源以独立数据源出现在首页数据源列表（conflux:xxx）；分类、搜索、详情、播放全链路接上",
-  "扩展源播放地址按集现取（playback 扩展），进入播放页前自动解析，不影响原 CMS 源播放",
-  "订阅 JSON 自动识别三类：Conflux 扩展包、影视仓/CMS 站点配置（自动转成自定义接口）、订阅聚合（逐个子订阅读取）",
-  "装扩展源的内容同样过成人内容过滤，口径与内置源一致；扩展源不参与源黑名单封禁"
+  "修复：在 Conflux 扩展源管理页按返回键会直接退回 App 首页，现在返回到设置页",
+  "播放倍速默认从 1.75x 改为 1.0x，所有片子统一正常速度起播（仍可手动循环切倍速）"
  ]
 }
