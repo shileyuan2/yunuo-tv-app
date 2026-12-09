@@ -1,20 +1,20 @@
 {
-  "versionCode": 152,
-  "versionName": "1.7.5",
+  "versionCode": 153,
+  "versionName": "1.7.6",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "89f5e7b03c64002ef943183a7ea18e8e0c9cb77eddaa4556e99a117938fc70c9",
-  "apkSize": 6017643,
+  "apkSha256": "bbeb555148ecec245db4110aacbfb063c6d0b95f5cf134f555e84c07ae9198bc",
+  "apkSize": 6017639,
   "force": false,
-  "notes": "开屏静默预热源站数据，进片库不再等；后台新增「显示时钟」开关。",
+  "notes": "源站预热扩到所有大分类和细分各 3 页，并落盘 6 小时；详情页去掉 AI 速览。",
   "changelog": [
-    "打开 App 进首页那一刻起，后台静默预热源站分类和第一个大分类的第一页海报，全程不打扰、不转圈",
-    "进片库切到源站时直接命中预热好的数据，秒出海报墙，不再从零拉一遍",
-    "预热的第一个大分类可立即进入；其余大分类和细分在后台上限速排队补齐（每秒最多一个，避免把源站打爆）",
-    "设置页新增「显示时钟」开关，可单独关掉首页和播放页右下角的 LED 时钟，与「显示股票行情」互不影响",
-    "时钟和行情都关掉时，右下角整条读数带不再占位"
+    "开屏预热不再只热第一个大分类：所有大分类、所有细分都预热 3 页（约 36 部），随便切哪颗都有两屏以上的墙",
+    "预热顺序改成先大分类第 1 页 → 再所有细分第 1 页 → 最后补第 2、3 页，保证先有墙再有厚度",
+    "预热结果存到本地 douban_source_prewarm.json，6 小时内再开 App 直接读盘，连网络都不用等",
+    "进程被杀或隔天重开，超过 6 小时就自动作废重拉，不会让你看到过期的老片单",
+    "详情页的「AI 速览」整块去掉，不再每次进详情都白等一下、也不再花 AI 额度"
   ]
 }
