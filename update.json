@@ -1,18 +1,19 @@
 {
-  "versionCode": 147,
-  "versionName": "1.7.0",
+  "versionCode": 148,
+  "versionName": "1.7.1",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "609e9df05c82d87d488f7324b61d7732324bff6f6255f3421f4c0a462bc45757",
+  "apkSha256": "79330e956e0c2bf45b197d5d12b8277cd01e5e84aa2403a10e7ea2fe96825cbb",
   "apkSize": 5984875,
   "force": false,
-  "notes": "片库每行加「全部」聚合；翻到底自动按分类从源续拉，一个分类不再是二十部就到底。",
+  "notes": "修历史播放报 Source error：点历史秒开详情，后台自动找有效线路并从断点续播。",
   "changelog": [
-    "片库每个分类前加「全部」，把同一行的几个豆瓣榜单合起来（电视剧近百部、电影上百部）",
-    "海报墙翻到最后一排，自动按当前分类从自己的源续拉下一页，接着往下看",
-    "从源补进来的条目带播放地址，点开直接进详情；卡片左上角标「源」，不打豆瓣评分和序号"
+    "修掉点历史播放必然出现的「Source error」：不再拿历史里那条已过期的临时播放链起播",
+    "点历史记录改为秒开详情页，后台安静地找当前有效线路，找到后自动从上次的断点续播",
+    "切线路不再弹「没用，换一个」的提示，改成自动往下找可播的线路",
+    "源站确实没有可用地址时，提示「这部片的源可能已经失效」，不再甩英文报错"
   ]
 }
