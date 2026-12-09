@@ -1,0 +1,481 @@
+{
+ "updated": "2026-12-09",
+ "source": "豆瓣 2025 年度电影/剧集榜单（2025-12-23 发布，统计截至 2025-12-18）",
+ "note": "片库内容目录与评分来自豆瓣年度榜单；播放地址由本地 CMS 源实时校验，无可播源的条目不展示",
+ "sections": [
+  {
+   "id": "cn_movie",
+   "title": "年度高分华语",
+   "items": [
+    "njzp",
+    "nezha2",
+    "lh2",
+    "lls",
+    "cfzy",
+    "xt",
+    "cadd",
+    "gcdz"
+   ]
+  },
+  {
+   "id": "foreign",
+   "title": "年度高分外语",
+   "items": [
+    "f1",
+    "zootopia2",
+    "dragon",
+    "firstkiss",
+    "obaa",
+    "dating",
+    "mi8",
+    "sinners",
+    "badguys2",
+    "knives3"
+   ]
+  },
+  {
+   "id": "cn_series",
+   "title": "年度高分剧集",
+   "items": [
+    "frylsx",
+    "wjdt",
+    "yrzx2",
+    "恶2",
+    "wljdl",
+    "qdm2",
+    "scb",
+    "tcgl",
+    "cmry",
+    "gsfh",
+    "jzz"
+   ]
+  },
+  {
+   "id": "short",
+   "title": "年度微短剧",
+   "items": [
+    "jljw",
+    "jrbgjsy",
+    "mxly",
+    "sxfd",
+    "ytzr"
+   ]
+  },
+  {
+   "id": "top",
+   "title": "口碑总榜",
+   "items": [
+    "njzp",
+    "lh2",
+    "f1",
+    "frylsx",
+    "lls",
+    "wjdt",
+    "nezha2",
+    "zootopia2",
+    "yrzx2",
+    "恶2",
+    "dragon",
+    "wljdl",
+    "qdm2",
+    "cfzy",
+    "obaa",
+    "dating",
+    "scb",
+    "firstkiss",
+    "tcgl",
+    "cmry",
+    "mxly",
+    "xt",
+    "jljw",
+    "jrbgjsy",
+    "gsfh",
+    "jzz",
+    "gcdz",
+    "mi8",
+    "sinners",
+    "badguys2",
+    "knives3",
+    "cadd",
+    "sxfd",
+    "ytzr"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "njzp",
+   "title": "南京照相馆",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "历史/战争",
+   "area": "中国",
+   "rating": "8.8",
+   "director": "申奥",
+   "intro": "申奥执导，刘昊然、王传君主演，抗战胜利 80 周年献礼片，2025 年度豆瓣评分最高华语电影"
+  },
+  {
+   "id": "nezha2",
+   "title": "哪吒之魔童闹海",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/奇幻",
+   "area": "中国",
+   "rating": "8.4",
+   "director": "饺子",
+   "intro": "饺子执导的国产动画续作，2025 年度华语票房纪录保持者"
+  },
+  {
+   "id": "lh2",
+   "title": "罗小黑战记2",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/奇幻",
+   "area": "中国",
+   "rating": "8.7",
+   "director": "木头 / 顾杰",
+   "intro": "国产动画系列第二部，豆瓣 2025 年度榜第三"
+  },
+  {
+   "id": "lls",
+   "title": "浪浪山小妖怪",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/喜剧",
+   "area": "中国",
+   "rating": "8.5",
+   "director": "於水",
+   "intro": "国产动画，2025 年度榜第四"
+  },
+  {
+   "id": "cfzy",
+   "title": "捕风追影",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动作/犯罪",
+   "area": "中国",
+   "rating": "8.1",
+   "director": "杨子",
+   "intro": "动作犯罪片，2025 年度榜第五"
+  },
+  {
+   "id": "xt",
+   "title": "戏台",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "喜剧/剧情",
+   "area": "中国",
+   "rating": "7.9",
+   "director": "陈佩斯",
+   "intro": "陈佩斯执导的喜剧，2025 年度评分最高喜剧片"
+  },
+  {
+   "id": "cadd",
+   "title": "长安的荔枝",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "剧情/历史",
+   "area": "中国",
+   "rating": "7.5",
+   "director": "大鹏",
+   "intro": "大鹏执导的古装剧情片"
+  },
+  {
+   "id": "gcdz",
+   "title": "诡才之道",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "喜剧/恐怖",
+   "area": "中国台湾",
+   "rating": "7.6",
+   "director": "徐汉强",
+   "intro": "台湾喜剧恐怖片"
+  },
+  {
+   "id": "f1",
+   "title": "F1：狂飙飞车",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "运动/剧情",
+   "area": "美国",
+   "rating": "8.7",
+   "director": "约瑟夫·科辛斯基",
+   "intro": "布拉德·皮特主演的赛车题材大片，2025 年度评分最高外语电影"
+  },
+  {
+   "id": "zootopia2",
+   "title": "疯狂动物城2",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/冒险",
+   "area": "美国",
+   "rating": "8.4",
+   "director": "杰拉德·布什 / 拜伦·霍华德",
+   "intro": "迪士尼动画续作，2025 年全球票房亚军"
+  },
+  {
+   "id": "dragon",
+   "title": "新·驯龙高手",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/冒险",
+   "area": "美国",
+   "rating": "8.3",
+   "director": "迪恩·戴布洛伊",
+   "intro": "真人版改编，2025 年度外语片第三"
+  },
+  {
+   "id": "firstkiss",
+   "title": "初吻",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "爱情/剧情",
+   "area": "日本",
+   "rating": "8.0",
+   "director": "冢原亚由子",
+   "intro": "日本爱情片"
+  },
+  {
+   "id": "obaa",
+   "title": "一战再战",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "剧情/动作",
+   "area": "美国",
+   "rating": "8.1",
+   "director": "保罗·托马斯·安德森",
+   "intro": "PTA 新作，2025 年度外语片第五"
+  },
+  {
+   "id": "dating",
+   "title": "关于约会的一切",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "喜剧/爱情",
+   "area": "意大利",
+   "rating": "8.1",
+   "director": "保罗·杰诺维塞",
+   "intro": "意大利爱情喜剧"
+  },
+  {
+   "id": "mi8",
+   "title": "碟中谍8：最终清算",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动作/冒险",
+   "area": "美国",
+   "rating": "7.6",
+   "director": "克里斯托弗·麦奎里",
+   "intro": "系列终章"
+  },
+  {
+   "id": "sinners",
+   "title": "罪人",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "剧情/惊悚",
+   "area": "美国",
+   "rating": "7.6",
+   "director": "瑞恩·库格勒",
+   "intro": "吸血鬼题材剧情片"
+  },
+  {
+   "id": "badguys2",
+   "title": "坏蛋联盟2",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "动画/喜剧",
+   "area": "美国",
+   "rating": "7.6",
+   "director": "皮埃尔·佩里费尔 / J·P·桑斯",
+   "intro": "动画续作"
+  },
+  {
+   "id": "knives3",
+   "title": "利刃出鞘3",
+   "year": 2025,
+   "kind": "电影",
+   "genres": "悬疑/犯罪",
+   "area": "美国",
+   "rating": "7.6",
+   "director": "莱恩·约翰逊",
+   "intro": "悬疑系列第三部"
+  },
+  {
+   "id": "frylsx",
+   "title": "反人类暴行",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "历史/悬疑",
+   "area": "中国",
+   "rating": "8.7",
+   "director": "算（牟芯岑）",
+   "intro": "优酷、江苏卫视 12 月 13 日播出，取材 731 部队罪证史料，2025 年度评分最高国产剧"
+  },
+  {
+   "id": "wjdt",
+   "title": "无尽的尽头",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "剧情/犯罪",
+   "area": "中国",
+   "rating": "8.5",
+   "director": "臧溪川",
+   "intro": "任素汐、高伟光主演，聚焦未成年人司法保护，豆瓣 2025 年度华语剧集第一"
+  },
+  {
+   "id": "yrzx2",
+   "title": "异人之下之决战！碧游村",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "奇幻/冒险",
+   "area": "中国",
+   "rating": "8.4",
+   "director": "许宏宇",
+   "intro": "彭昱畅、王影璐主演，2025 年 1 月优酷播出"
+  },
+  {
+   "id": "恶2",
+   "title": "我们与恶的距离2",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "剧情/社会",
+   "area": "中国台湾",
+   "rating": "8.4",
+   "director": "林君阳",
+   "intro": "台剧续作"
+  },
+  {
+   "id": "wljdl",
+   "title": "忘了我记得",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "剧情/家庭",
+   "area": "中国台湾",
+   "rating": "8.3",
+   "director": "刘若英",
+   "intro": "刘若英执导的台剧"
+  },
+  {
+   "id": "qdm2",
+   "title": "鹊刀门传奇 第二季",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "喜剧/古装",
+   "area": "中国",
+   "rating": "8.2",
+   "director": "唐铁军 / 吴迪",
+   "intro": "武侠喜剧续作"
+  },
+  {
+   "id": "scb",
+   "title": "沙尘暴",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "悬疑/犯罪",
+   "area": "中国",
+   "rating": "8.1",
+   "director": "谭嘉言",
+   "intro": "悬疑剧"
+  },
+  {
+   "id": "tcgl",
+   "title": "唐朝诡事录之长安",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "古装/悬疑",
+   "area": "中国",
+   "rating": "8.0",
+   "director": "巨兴茂",
+   "intro": "系列第三部，2025 年爱奇艺播出"
+  },
+  {
+   "id": "cmry",
+   "title": "沉默的荣耀",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "谍战/历史",
+   "area": "中国",
+   "rating": "8.0",
+   "director": "杨亚洲 / 于晗 / 赵文赫",
+   "intro": "谍战剧"
+  },
+  {
+   "id": "gsfh",
+   "title": "国色芳华",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "古装/爱情",
+   "area": "中国",
+   "rating": "7.8",
+   "director": "丁梓光",
+   "intro": "古装传奇剧"
+  },
+  {
+   "id": "jzz",
+   "title": "九重紫",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "古装/爱情",
+   "area": "中国",
+   "rating": "7.8",
+   "director": "曾庆杰",
+   "intro": "古装剧"
+  },
+  {
+   "id": "jljw",
+   "title": "家里家外",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "家庭/剧情",
+   "area": "中国",
+   "rating": "7.9",
+   "director": "—",
+   "intro": "2025 年度评分最高大陆微短剧"
+  },
+  {
+   "id": "jrbgjsy",
+   "title": "今人不见古时玥",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "奇幻/古装",
+   "area": "中国",
+   "rating": "7.9",
+   "director": "—",
+   "intro": "微短剧，2025 年度榜第二"
+  },
+  {
+   "id": "mxly",
+   "title": "冒姓琅琊",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "古装/权谋",
+   "area": "中国",
+   "rating": "8.0",
+   "director": "—",
+   "intro": "微短剧，唯一 8 分以上国产短剧"
+  },
+  {
+   "id": "sxfd",
+   "title": "盛夏芬德拉",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "爱情/剧情",
+   "area": "中国",
+   "rating": "7.5",
+   "director": "—",
+   "intro": "微短剧"
+  },
+  {
+   "id": "ytzr",
+   "title": "以她之韧",
+   "year": 2025,
+   "kind": "剧集",
+   "genres": "剧情/女性",
+   "area": "中国",
+   "rating": "7.5",
+   "director": "—",
+   "intro": "微短剧"
+  }
+ ]
+}
