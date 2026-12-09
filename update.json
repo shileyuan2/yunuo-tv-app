@@ -1,19 +1,18 @@
 {
-  "versionCode": 149,
-  "versionName": "1.7.2",
+  "versionCode": 150,
+  "versionName": "1.7.3",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "e7a596c21104d4655bf4d8e6e353f8893cb5cbb601e385620891ebe13a60b2fa",
+  "apkSha256": "92e13f78093694fbce46572c799e144bd15a4d3666014da8a92ae55b5b2af5d9",
   "apkSize": 6001259,
   "force": false,
-  "notes": "片库最上面加「源站」一行，把首页那条源的分类片库搬进片库页，可一直往下翻。",
+  "notes": "修源站分类只有一两部片的问题：父分类带上名下子分类一起拉。",
   "changelog": [
-    "片库筛选栏最上面新增「源站」一行，chip 就是首页那条源自己的分类（电影/电视剧/综艺/动漫/纪录片…）",
-    "点分类直接从源拉该分类目录，沿用同一套海报表样式，卡片左上角标「源」",
-    "海报墙翻到底自动按同一分类续下一页，能一直翻到源里到底，不再是几十部就到头",
-    "源里的漫剧 / 短剧 / AI 漫剧不进片库"
+    "源站「电影片 / 连续剧 / 综艺片 / 动漫片」这类父分类，以前只按父分类 ID 请求，源里这些父分类本身只有一两条片",
+    "现在一个 chip 会带上它名下所有子分类（动作片/喜剧片/国产剧/韩剧…）的 typeId，同一页合并，片量和源里看到的一样",
+    "翻到底续页也按这组 typeId 继续拉，能一直往下翻"
   ]
 }
