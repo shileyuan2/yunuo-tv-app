@@ -1,20 +1,18 @@
 {
-  "versionCode": 153,
-  "versionName": "1.7.6",
+  "versionCode": 154,
+  "versionName": "1.7.7",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "bbeb555148ecec245db4110aacbfb063c6d0b95f5cf134f555e84c07ae9198bc",
-  "apkSize": 6017639,
+  "apkSha256": "bdc790acf03c6bc2d9765d75bcd8bff38d4bfe7d8d7030d9345a4c2bfee4d97a",
+  "apkSize": 6017643,
   "force": false,
-  "notes": "源站预热扩到所有大分类和细分各 3 页，并落盘 6 小时；详情页去掉 AI 速览。",
+  "notes": "首页数据源列表现在包含 Conflux 扩展源，扩展源置顶并标「扩展」。",
   "changelog": [
-    "开屏预热不再只热第一个大分类：所有大分类、所有细分都预热 3 页（约 36 部），随便切哪颗都有两屏以上的墙",
-    "预热顺序改成先大分类第 1 页 → 再所有细分第 1 页 → 最后补第 2、3 页，保证先有墙再有厚度",
-    "预热结果存到本地 douban_source_prewarm.json，6 小时内再开 App 直接读盘，连网络都不用等",
-    "进程被杀或隔天重开，超过 6 小时就自动作废重拉，不会让你看到过期的老片单",
-    "详情页的「AI 速览」整块去掉，不再每次进详情都白等一下、也不再花 AI 额度"
+    "视频接口 → 首页数据源的弹窗里，现在能看到你装的 Conflux 扩展源（例如「我的关注」），可以直接选成首页数据源",
+    "扩展源排在列表最前面，右侧标一个「扩展」小标签，跟 CMS 源一眼区分",
+    "每次打开这个弹窗都重新拼一次源列表，刚装完的扩展不用重启 App 也能立刻出现"
   ]
 }
