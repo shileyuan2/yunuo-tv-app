@@ -1,18 +1,18 @@
 {
-  "versionCode": 142,
-  "versionName": "1.6.5",
+  "versionCode": 143,
+  "versionName": "1.6.6",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "43baf7f90f012edf994f332836ed77266a363b0b8e58a1866d3d42f8ee86bcc9",
-  "apkSize": 5934339,
+  "apkSha256": "6e0654129af471de6ba4d0be7455748961890bb57bc31aeb3317ce0d1f8250cf",
+  "apkSize": 5934335,
   "force": false,
-  "notes": "片库按键改到最前面统一接管：上下左右/OK/返回都能用，返回直接回首页。",
+  "notes": "片库只调豆瓣榜单和剧照，不再逐条校验可播源；点进详情时才搜一次源，翻页秒响应。",
   "changelog": [
-    "片库页按键提到最前处理，防止被首页/历史等分支吃掉",
-    "返回键在片库页固定回首页",
-    "海报墙按格子移动，不再跳过未校验条目"
+    "去掉片库整页自动搜源校验（原来每条约 9 秒、4 并发）",
+    "海报角标改为榜单序号，不再标注可播源数",
+    "按 OK 进详情时才在自有源里搜一次"
   ]
 }
