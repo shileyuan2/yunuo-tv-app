@@ -1,19 +1,18 @@
 {
-  "versionCode": 139,
-  "versionName": "1.6.2",
+  "versionCode": 140,
+  "versionName": "1.6.3",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "27ec9698ddcedb486b01e8203e3bd0d04c2c6ebe9ccea6ae9009b6f67048e16f",
-  "apkSize": 5934339,
+  "apkSha256": "3e54471618b2810abb976a8eedd9ac42fbbe2da20f4a39150b07777bc3485eea",
+  "apkSize": 5950723,
   "force": false,
-  "notes": "片库首页改为豆瓣热门：内容/评分/海报来自每日更新的豆瓣热门榜，按热播排序，只展示有本地源可播的条目。",
+  "notes": "首页恢复原方案；豆瓣榜单改到「片库」页内；修复上一版设置页进不去的问题。",
   "changelog": [
-    "片库首页接入豆瓣热门（每日更新，含海报/评分/一周口碑榜/地区分榜）",
-    "A 版左大图+右热播榜，菜单键切 B 版海报墙",
-    "修复扩展源管理页返回直接退首页",
-    "默认倍速改为 1x"
+    "首页恢复原来的整屏剧照方案，不动首页任何逻辑",
+    "豆瓣榜单只放在「片库」页里，其余页面保持原样",
+    "修复 1.6.2 设置页无法进入"
   ]
 }
