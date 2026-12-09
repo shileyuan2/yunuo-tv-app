@@ -1,19 +1,19 @@
 {
-  "versionCode": 148,
-  "versionName": "1.7.1",
+  "versionCode": 149,
+  "versionName": "1.7.2",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "79330e956e0c2bf45b197d5d12b8277cd01e5e84aa2403a10e7ea2fe96825cbb",
-  "apkSize": 5984875,
+  "apkSha256": "e7a596c21104d4655bf4d8e6e353f8893cb5cbb601e385620891ebe13a60b2fa",
+  "apkSize": 6001259,
   "force": false,
-  "notes": "修历史播放报 Source error：点历史秒开详情，后台自动找有效线路并从断点续播。",
+  "notes": "片库最上面加「源站」一行，把首页那条源的分类片库搬进片库页，可一直往下翻。",
   "changelog": [
-    "修掉点历史播放必然出现的「Source error」：不再拿历史里那条已过期的临时播放链起播",
-    "点历史记录改为秒开详情页，后台安静地找当前有效线路，找到后自动从上次的断点续播",
-    "切线路不再弹「没用，换一个」的提示，改成自动往下找可播的线路",
-    "源站确实没有可用地址时，提示「这部片的源可能已经失效」，不再甩英文报错"
+    "片库筛选栏最上面新增「源站」一行，chip 就是首页那条源自己的分类（电影/电视剧/综艺/动漫/纪录片…）",
+    "点分类直接从源拉该分类目录，沿用同一套海报表样式，卡片左上角标「源」",
+    "海报墙翻到底自动按同一分类续下一页，能一直翻到源里到底，不再是几十部就到头",
+    "源里的漫剧 / 短剧 / AI 漫剧不进片库"
   ]
 }
