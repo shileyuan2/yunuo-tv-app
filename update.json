@@ -1,18 +1,20 @@
 {
-  "versionCode": 150,
-  "versionName": "1.7.3",
+  "versionCode": 151,
+  "versionName": "1.7.4",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "92e13f78093694fbce46572c799e144bd15a4d3666014da8a92ae55b5b2af5d9",
+  "apkSha256": "2032a1a6a44eb9e2eecf49c94883a553de92b1884cf42ab3e9e713bd75ea9609",
   "apkSize": 6001259,
   "force": false,
-  "notes": "修源站分类只有一两部片的问题：父分类带上名下子分类一起拉。",
+  "notes": "片库顶部加了「源站 / 豆瓣站」切换开关，同一时间只显示一套分类。",
   "changelog": [
-    "源站「电影片 / 连续剧 / 综艺片 / 动漫片」这类父分类，以前只按父分类 ID 请求，源里这些父分类本身只有一两条片",
-    "现在一个 chip 会带上它名下所有子分类（动作片/喜剧片/国产剧/韩剧…）的 typeId，同一页合并，片量和源里看到的一样",
-    "翻到底续页也按这组 typeId 继续拉，能一直往下翻"
+    "片库页「片库」标题右边新增源站 / 豆瓣站分段开关，左右键就能换站，一屏只摆一套分类，不再上下堆两层",
+    "源站分类改成两级：第一行是大分类（电影片 / 连续剧 / 综艺片 / 动漫片 / 体育），第二行是它下面的细分（动作片 / 喜剧片 / 韩剧…），细分最前面是「全部」",
+    "豆瓣站里「综艺」和「动漫」并成同一行，一个靠左一个靠右，中间留白，省掉一行",
+    "分类区块里不再出现源站 / 豆瓣站文字标签，只在页头开关上显示",
+    "两站各自记住停在哪颗分类、翻到第几页，来回切不丢位置"
   ]
 }
