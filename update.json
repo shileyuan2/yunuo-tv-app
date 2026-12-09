@@ -1,18 +1,19 @@
 {
-  "versionCode": 154,
-  "versionName": "1.7.7",
+  "versionCode": 155,
+  "versionName": "1.7.8",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "bdc790acf03c6bc2d9765d75bcd8bff38d4bfe7d8d7030d9345a4c2bfee4d97a",
+  "apkSha256": "17c80aa1a11885c240cd7cd5309c589b2361164c1b880da2be50d59fb6224b77",
   "apkSize": 6017643,
   "force": false,
-  "notes": "首页数据源列表现在包含 Conflux 扩展源，扩展源置顶并标「扩展」。",
+  "notes": "Conflux 扩展源新增「刷新扩展」按钮，点一下回订阅地址重新拉 JSON。",
   "changelog": [
-    "视频接口 → 首页数据源的弹窗里，现在能看到你装的 Conflux 扩展源（例如「我的关注」），可以直接选成首页数据源",
-    "扩展源排在列表最前面，右侧标一个「扩展」小标签，跟 CMS 源一眼区分",
-    "每次打开这个弹窗都重新拼一次源列表，刚装完的扩展不用重启 App 也能立刻出现"
+    "Conflux 扩展源页右上角新增「刷新扩展」：按你填过的订阅地址把 JSON 重新拉一遍，上游升了版本、改了脚本这边就跟着更新",
+    "装包时会记住每个扩展来自哪个订阅地址；粘贴 JSON / 从文件装的没有地址，就按它自己的脚本地址单独更新",
+    "刷新会保留你的开关状态（开着的还是开着），刷新后源列表自动重排，不用重启 App",
+    "刷新完会提示「已刷新 N 个扩展、版本有更新 X 个」，能看清到底有没有变"
   ]
 }
