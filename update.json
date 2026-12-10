@@ -1,22 +1,20 @@
 {
-  "versionCode": 162,
-  "versionName": "1.8.5",
+  "versionCode": 163,
+  "versionName": "1.8.6",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "1ab42f2ea4a526834461c8d63fa3198a714533c4308fb981f071b26e2197211b",
+  "apkSha256": "16383360163f7dbcf1d25802043d1d276963fa4b6bb7c0f0f8ff5ad9a8f0f5dc",
   "apkSize": 6050411,
   "force": false,
-  "notes": "快进按住时不再打断播放；字幕修语言参数并自动兜底换文件。",
+  "notes": "修长按快进松手后继续狂奔的 bug；字幕下载统一 https 并显示具体错误原因。",
   "changelog": [
-    "快进/快退按住时不再发跳转：画面照常播放不停，只有松手那一刻才跳到读数位置并开始缓冲",
-    "按住滑动期间不再弹「缓冲中」提示，也不会盖住中间的进度读数",
-    "字幕搜索修掉语言参数问题：原来一次传三个中文语言被站方判断为非法参数、中文优先一直没生效，现在改成单个 chi",
-    "选中一条字幕会从这个位置往后自动试最多 8 条，个别文件坏了自动跳过，不用手动一条条换",
-    "字幕失败会显示具体原因（下载被拒绝 / 解压失败 / 解不开时间轴 / 网络出错），便于定位是哪一步有问题",
-    "下载请求补了 Referer，减少被下载服务器挡掉的可能",
-    "字幕保持默认关闭；快进读数仍是画面正中的小黑块"
+    "修掉「长按右键快进、松手后停不下来一路刷到本集末尾」：新增松手兜底，1.2 秒内没再收到按键就自动执行松手动作并停下",
+    "快速到达片头/片尾时读数 1.2 秒后自动隐藏，不会一直挂在屏幕上",
+    "字幕下载链接统一升级成 https（安卓默认禁止明文 http，部分条目给的是 http 链接会直接失败）",
+    "字幕失败不再笼统显示「网络请求出错」，改成显示具体异常类型和说明，例如 SSL 握手失败、连接超时、HTTP 403",
+    "字幕仍然默认关闭，要用再从控制条上的「字幕」打开"
   ]
 }
