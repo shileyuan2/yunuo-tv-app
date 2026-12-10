@@ -1,17 +1,19 @@
 {
-  "versionCode": 157,
-  "versionName": "1.8.0",
+  "versionCode": 158,
+  "versionName": "1.8.1",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "c0a87a3790d3d262894b9e28b506d8fa5e03fa907c1833f35e7d67b11962a51c",
+  "apkSha256": "f69253d35b521bdf4a072c8e5f3d5dae702b9c277705cd1dd492b8e03bf74260",
   "apkSize": 6017643,
   "force": false,
-  "notes": "豆瓣站去掉「综艺」「动漫」两行，只留电影、电视剧。",
+  "notes": "播放页长按左右键改成连续滑动快进；片库看完简介返回不再跳回第一部。",
   "changelog": [
-    "片库切到豆瓣站时，分类栏只剩「电影」「电视剧」两行，综艺和动漫不再占位置",
-    "去掉这两行后，上下换行更短，光标从分类进海报墙少走两格"
+    "播放页左右键：按一下仍是 10 秒，按住不放就沿时间轴连续加速滑过去（20→60→150→300 倍），松手停在当前位置",
+    "快进时底部多一条进度预览条，时间跟着一起走，不再是一下一下跳",
+    "拖动期间开启播放器的交互拖动模式，画面跟着刷，不会一直卡在原帧",
+    "片库翻到后面看简介，按返回后光标和海报墙都停在原来那一部，不再跳回第一部"
   ]
 }
