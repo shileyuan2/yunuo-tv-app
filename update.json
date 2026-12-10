@@ -1,21 +1,22 @@
 {
-  "versionCode": 161,
-  "versionName": "1.8.4",
+  "versionCode": 162,
+  "versionName": "1.8.5",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "a0ced9a313ee6bfdceda94bac781ba3a3dcdf4241982f889e3a4625b69a21a0c",
+  "apkSha256": "1ab42f2ea4a526834461c8d63fa3198a714533c4308fb981f071b26e2197211b",
   "apkSize": 6050411,
   "force": false,
-  "notes": "字幕加载完会提示条数，对不上画面可调时间轴；快进读数改成电视那样的小黑块。",
+  "notes": "快进按住时不再打断播放；字幕修语言参数并自动兜底换文件。",
   "changelog": [
-    "字幕：选中一条后会亮一句「字幕已加载 N 条」，确认真的挂上了",
-    "对不上画面时，到「播放设置 → 字幕」里有「字幕提前 5 秒 / 延后 5 秒 / 时间轴归零」，网络源带片头错位几秒到几十秒都能对上",
-    "字幕时间轴重叠的情况也不会漏掉，命中前几条也会兜住",
-    "字幕仍然默认关闭，不开就不联网",
-    "快进/快退的读数改成电视自带那种小方块：▶ 08:05 / 46:07，只占画面中间一小条，不再是一大行「快进 ▶▶ +00:10」加深色长条",
-    "按住一秒一秒连续往前滑的手感保留不变"
+    "快进/快退按住时不再发跳转：画面照常播放不停，只有松手那一刻才跳到读数位置并开始缓冲",
+    "按住滑动期间不再弹「缓冲中」提示，也不会盖住中间的进度读数",
+    "字幕搜索修掉语言参数问题：原来一次传三个中文语言被站方判断为非法参数、中文优先一直没生效，现在改成单个 chi",
+    "选中一条字幕会从这个位置往后自动试最多 8 条，个别文件坏了自动跳过，不用手动一条条换",
+    "字幕失败会显示具体原因（下载被拒绝 / 解压失败 / 解不开时间轴 / 网络出错），便于定位是哪一步有问题",
+    "下载请求补了 Referer，减少被下载服务器挡掉的可能",
+    "字幕保持默认关闭；快进读数仍是画面正中的小黑块"
   ]
 }
