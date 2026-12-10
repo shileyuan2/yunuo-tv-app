@@ -1,19 +1,20 @@
 {
-  "versionCode": 164,
-  "versionName": "1.8.7",
+  "versionCode": 165,
+  "versionName": "1.8.8",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "0b2c5f9dc1f4af502c87c546756af539cbae7c04849eee8aebc880315974ddd3",
+  "apkSha256": "4ad5e53f5ca777a6b10ec6a1952b13f6e685e14ba71e1175d6652a20add59f3b",
   "apkSize": 6050411,
   "force": false,
-  "notes": "字幕打不开的真正原因找到并修掉了：安卓的正则引擎不认解析时间轴用的那两段表达式。",
+  "notes": "弹幕全部默认关闭；字幕挪到画面最底部；网上搜字幕加片名+片长双过滤，对不上的片子不再硬套字幕。",
   "changelog": [
-    "定位到字幕一直打不开的真正原因：解析 SRT/ASS 时间轴用的正则，在 PC 的 JDK 上能跑，到了安卓的 java.util.regex 直接抛 PatternSyntaxException，整条字幕就这样被判成失败",
-    "把 SRT 和 ASS 的时间轴解析、样式标签清理全部改成不用正则的手写解析，彻底绕开两个平台的正则语法差异",
-    "1.8.6 的其它改动都保留：下载链接强制 https、失败显示真实异常类型、松手兜底防快进狂奔",
-    "字幕仍然默认关闭"
+    "弹幕全局默认关闭，需要时在播放页自己打开；同时换了设置项存储键，老版本写进去的“开”一并作废，装完就是关的",
+    "字幕位置从画面中部改到画面最底部，加了半透明底衬，字号调到 24sp，控制条出现时也不会被完全盖住",
+    "网上搜字幕加片名相关性过滤：中文片要求片名里至少对上两个汉字，完全不相干的条目直接筛掉（之前搜《四渡》返回全是 Clayface 那种情况不会再出现在列表里）",
+    "加片长校验：字幕总时长和本集时长差超过 1/4 就判定不对版，不加载；全部候选都不对版时明确提示，不再把别的片子字幕盖到画面上",
+    "字幕候选列表改为显示“语言 + 片长 + 影片名”，能一眼看出是不是这部"
   ]
 }
