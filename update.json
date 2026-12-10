@@ -1,20 +1,19 @@
 {
-  "versionCode": 163,
-  "versionName": "1.8.6",
+  "versionCode": 164,
+  "versionName": "1.8.7",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "16383360163f7dbcf1d25802043d1d276963fa4b6bb7c0f0f8ff5ad9a8f0f5dc",
+  "apkSha256": "0b2c5f9dc1f4af502c87c546756af539cbae7c04849eee8aebc880315974ddd3",
   "apkSize": 6050411,
   "force": false,
-  "notes": "修长按快进松手后继续狂奔的 bug；字幕下载统一 https 并显示具体错误原因。",
+  "notes": "字幕打不开的真正原因找到并修掉了：安卓的正则引擎不认解析时间轴用的那两段表达式。",
   "changelog": [
-    "修掉「长按右键快进、松手后停不下来一路刷到本集末尾」：新增松手兜底，1.2 秒内没再收到按键就自动执行松手动作并停下",
-    "快速到达片头/片尾时读数 1.2 秒后自动隐藏，不会一直挂在屏幕上",
-    "字幕下载链接统一升级成 https（安卓默认禁止明文 http，部分条目给的是 http 链接会直接失败）",
-    "字幕失败不再笼统显示「网络请求出错」，改成显示具体异常类型和说明，例如 SSL 握手失败、连接超时、HTTP 403",
-    "字幕仍然默认关闭，要用再从控制条上的「字幕」打开"
+    "定位到字幕一直打不开的真正原因：解析 SRT/ASS 时间轴用的正则，在 PC 的 JDK 上能跑，到了安卓的 java.util.regex 直接抛 PatternSyntaxException，整条字幕就这样被判成失败",
+    "把 SRT 和 ASS 的时间轴解析、样式标签清理全部改成不用正则的手写解析，彻底绕开两个平台的正则语法差异",
+    "1.8.6 的其它改动都保留：下载链接强制 https、失败显示真实异常类型、松手兜底防快进狂奔",
+    "字幕仍然默认关闭"
   ]
 }
