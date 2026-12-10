@@ -1,21 +1,21 @@
 {
-  "versionCode": 159,
-  "versionName": "1.8.2",
+  "versionCode": 161,
+  "versionName": "1.8.4",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "cc3b0288b2b38dddd9ec8e164a9d33b357d7e5dd7055d826edd94be363598b9c",
-  "apkSize": 6034027,
+  "apkSha256": "a0ced9a313ee6bfdceda94bac781ba3a3dcdf4241982f889e3a4625b69a21a0c",
+  "apkSize": 6050411,
   "force": false,
-  "notes": "快进改回一下一下跳的手感；片库抓过的海报存硬盘，7 天内开 App 直接摆出来。",
+  "notes": "字幕加载完会提示条数，对不上画面可调时间轴；快进读数改成电视那样的小黑块。",
   "changelog": [
-    "左右键快进换回「一下一下跳」：单击 3 秒，600 毫秒内连按会一档档放大到 30 秒",
-    "按住不放超过 0.5 秒转成加速播放（4 倍起、1.2 秒后 8 倍），画面真的是在往前走，松手就停在当前位置；按住时自动静音，松手恢复",
-    "快退不再用负倍速（很多盒子不支持），改成按住每 160 毫秒往回退一小步，越按步子越大",
-    "片库抓过的海报全部落盘存盘里，保留 7 天：这一周内开 App 直接摆出来，不再每次重新抓",
-    "7 天内只核对各大分类首页有没有上新（比对前几条片名），没上新就一页都不重拉；有新片只换首页，已经翻过的后页不丢",
-    "超过 7 天自动整份重抓一次"
+    "字幕：选中一条后会亮一句「字幕已加载 N 条」，确认真的挂上了",
+    "对不上画面时，到「播放设置 → 字幕」里有「字幕提前 5 秒 / 延后 5 秒 / 时间轴归零」，网络源带片头错位几秒到几十秒都能对上",
+    "字幕时间轴重叠的情况也不会漏掉，命中前几条也会兜住",
+    "字幕仍然默认关闭，不开就不联网",
+    "快进/快退的读数改成电视自带那种小方块：▶ 08:05 / 46:07，只占画面中间一小条，不再是一大行「快进 ▶▶ +00:10」加深色长条",
+    "按住一秒一秒连续往前滑的手感保留不变"
   ]
 }
