@@ -1,19 +1,21 @@
 {
-  "versionCode": 158,
-  "versionName": "1.8.1",
+  "versionCode": 159,
+  "versionName": "1.8.2",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "f69253d35b521bdf4a072c8e5f3d5dae702b9c277705cd1dd492b8e03bf74260",
-  "apkSize": 6017643,
+  "apkSha256": "cc3b0288b2b38dddd9ec8e164a9d33b357d7e5dd7055d826edd94be363598b9c",
+  "apkSize": 6034027,
   "force": false,
-  "notes": "播放页长按左右键改成连续滑动快进；片库看完简介返回不再跳回第一部。",
+  "notes": "快进改回一下一下跳的手感；片库抓过的海报存硬盘，7 天内开 App 直接摆出来。",
   "changelog": [
-    "播放页左右键：按一下仍是 10 秒，按住不放就沿时间轴连续加速滑过去（20→60→150→300 倍），松手停在当前位置",
-    "快进时底部多一条进度预览条，时间跟着一起走，不再是一下一下跳",
-    "拖动期间开启播放器的交互拖动模式，画面跟着刷，不会一直卡在原帧",
-    "片库翻到后面看简介，按返回后光标和海报墙都停在原来那一部，不再跳回第一部"
+    "左右键快进换回「一下一下跳」：单击 3 秒，600 毫秒内连按会一档档放大到 30 秒",
+    "按住不放超过 0.5 秒转成加速播放（4 倍起、1.2 秒后 8 倍），画面真的是在往前走，松手就停在当前位置；按住时自动静音，松手恢复",
+    "快退不再用负倍速（很多盒子不支持），改成按住每 160 毫秒往回退一小步，越按步子越大",
+    "片库抓过的海报全部落盘存盘里，保留 7 天：这一周内开 App 直接摆出来，不再每次重新抓",
+    "7 天内只核对各大分类首页有没有上新（比对前几条片名），没上新就一页都不重拉；有新片只换首页，已经翻过的后页不丢",
+    "超过 7 天自动整份重抓一次"
   ]
 }
