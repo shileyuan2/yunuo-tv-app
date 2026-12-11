@@ -1,20 +1,20 @@
 {
-  "versionCode": 175,
-  "versionName": "1.9.8",
+  "versionCode": 176,
+  "versionName": "1.9.9",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "175a2e69877c563a4a2207a6db00b46f9b690e9212c6757b1cf43a7c2cc50e28",
-  "apkSize": 6355101,
+  "apkSha256": "f7b6091858b096934d36451728e55d9666b931b068c70368ded2d318a2610bd8",
+  "apkSize": 6371641,
   "force": false,
-  "notes": "加远程取证通道：每条门铃的处理结果发到 yototv/diag，可远程回传日志。",
+  "notes": "门铃横幅改独立半透明窗口，压得住播放器画面；音量低于60%自动临时抬高，播完恢复。",
   "changelog": [
-    "新增 yototv/diag 取证通道：每条消息的抵达、解析结果、弹窗、出声决策都会发出去，PC 侧可直接读",
-    "新增 yototv/cmd 指令通道：支持 dump 回传最近日志、ping、test 注入测试报文",
-    "30 秒心跳携带版本号/连接状态/前台状态，可确认电视上实际运行的是哪个版本",
-    "解析失败额外打印原始字节十六进制，能区分编码问题与格式问题",
-    "messageArrived 里 payload 解码仍统一用 UTF-8，并记录报文首 24 字节"
+    "横幅改成独立半透明 Activity 窗口（不抢焦点、不挡按键），真正压在视频画面上；旧版横幅被播放器 SurfaceView 遮挡，日志说已弹窗但屏幕上什么都没有",
+    "播放门铃前检测 STREAM_MUSIC 音量，低于 60% 自动临时抬高，播完恢复用户原音量（实测电视 music 仅 11~13/100，等于无声）",
+    "新增 MODIFY_AUDIO_SETTINGS 权限",
+    "横幅窗口拉起失败时回退 Toast，并在日志里记录失败原因",
+    "Compose 内横幅保留（前台首页仍可见），日志同时记录窗口拉起结果"
   ]
 }
