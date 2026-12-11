@@ -1,19 +1,19 @@
 {
-  "versionCode": 172,
-  "versionName": "1.9.5",
+  "versionCode": 173,
+  "versionName": "1.9.6",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "39fd412c1d79768b64d8108a431cf297385840bf1559740b4759945d8cfdc22c",
-  "apkSize": 6355105,
+  "apkSha256": "6907d59e88ea332e2aeb8ded76662487c7f041d676997bc0a160046e448a3e70",
+  "apkSize": 6355101,
   "force": false,
-  "notes": "修复门铃没声音：音频流改走 STREAM_MUSIC 并申请 duck 焦点，优先播 NAS 上的 /local/doorbell.mp3，拉不到再用内置音频。",
+  "notes": "修好「测试门铃」连点第二次没声：那是 60 秒节流的正确行为，但测试按钮不该受它限制。现在测试点一次响一次，真实门铃仍守 60 秒规则，横幅会标注没出声的原因。",
   "changelog": [
-    "修复门铃无声：音频不再走 USAGE_ALARM（电视闹铃流常被静音，且与遥控器音量不是一条流），改 USAGE_MEDIA/STREAM_MUSIC，与看视频同一条音量流",
-    "播放前申请 AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK，正在播放视频时门铃也能盖上去，且不打断播放",
-    "音频来源改为优先 NAS 的 /local/doorbell.mp3（服务启动即预下载缓存），拉不到退回内置 assets，仍失败才用系统提示音；改文案只需换服务器文件，App 不用重装",
-    "设置页新增「重新拉音频」（清缓存重下）；最近日志从 2 行升到 3 行，会打印 music/alarm 音量、音频焦点结果、isPlaying 与时长，便于现场定位"
+    "「测试门铃」按钮绕过节流与免打扰：点一次响一次，不用再等 60 秒（之前第二次只剩文字，是被「60 秒内只响一声」挡住）",
+    "真实门铃事件仍然守约定：60 秒内多条只响第一声，同 ts 60 秒内重发算重复",
+    "横幅底部标注本条未出声的原因：播报开关已关 / 免打扰时段 / 60 秒内已响过（剩几秒），便于现场判断是配置还是故障",
+    "最近日志同步打印该原因，排查不用再猜"
   ]
 }
