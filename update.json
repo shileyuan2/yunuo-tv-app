@@ -1,19 +1,19 @@
 {
-  "versionCode": 171,
-  "versionName": "1.9.4",
+  "versionCode": 172,
+  "versionName": "1.9.5",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "568d13adae5c83ba501b0df5dfb97e199dac8e809b440fe91c56a9c668c04de7",
+  "apkSha256": "39fd412c1d79768b64d8108a431cf297385840bf1559740b4759945d8cfdc22c",
   "apkSize": 6355105,
   "force": false,
-  "notes": "修复门铃收到消息不弹窗、不播报：去重只在 60 秒内算重发，横幅不再受界面生命周期影响，音频加兜底；设置页新增「测试门铃」与「最近日志」。",
+  "notes": "修复门铃没声音：音频流改走 STREAM_MUSIC 并申请 duck 焦点，优先播 NAS 上的 /local/doorbell.mp3，拉不到再用内置音频。",
   "changelog": [
-    "修复：同一 ts 只在 60 秒内算重发，超过就按新事件处理——联调时复制同一条测试命令反复发，不会再被静默吞掉",
-    "修复：门铃横幅改用普通状态收集，不再因界面生命周期暂停而漏画；前台同时补一条静音通知做双保险，电视通知权限没批也能在横幅上看到",
-    "修复：门铃音频改为先拷到缓存目录再用 MediaPlayer 播放，播放失败会回退系统提示音，不再静默失败",
-    "新增：设置页「测试门铃」按钮，本地走和真实消息完全相同的链路，不用 broker 也能验；新增「最近日志」两行，直接显示 messageArrived/解析/去重/播报到哪一步"
+    "修复门铃无声：音频不再走 USAGE_ALARM（电视闹铃流常被静音，且与遥控器音量不是一条流），改 USAGE_MEDIA/STREAM_MUSIC，与看视频同一条音量流",
+    "播放前申请 AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK，正在播放视频时门铃也能盖上去，且不打断播放",
+    "音频来源改为优先 NAS 的 /local/doorbell.mp3（服务启动即预下载缓存），拉不到退回内置 assets，仍失败才用系统提示音；改文案只需换服务器文件，App 不用重装",
+    "设置页新增「重新拉音频」（清缓存重下）；最近日志从 2 行升到 3 行，会打印 music/alarm 音量、音频焦点结果、isPlaying 与时长，便于现场定位"
   ]
 }
