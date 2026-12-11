@@ -1,20 +1,20 @@
 {
-  "versionCode": 176,
-  "versionName": "1.9.9",
+  "versionCode": 177,
+  "versionName": "1.9.10",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "f7b6091858b096934d36451728e55d9666b931b068c70368ded2d318a2610bd8",
-  "apkSize": 6371641,
+  "apkSha256": "25dd3102ed9c555b7b8a2df1dea0173b375a01922056313725f1efd72fde0cd5",
+  "apkSize": 6371645,
   "force": false,
-  "notes": "门铃横幅改独立半透明窗口，压得住播放器画面；音量低于60%自动临时抬高，播完恢复。",
+  "notes": "去掉 App 端 60 秒节流：服务器已按 15 秒去重，App 收到即弹窗出声。",
   "changelog": [
-    "横幅改成独立半透明 Activity 窗口（不抢焦点、不挡按键），真正压在视频画面上；旧版横幅被播放器 SurfaceView 遮挡，日志说已弹窗但屏幕上什么都没有",
-    "播放门铃前检测 STREAM_MUSIC 音量，低于 60% 自动临时抬高，播完恢复用户原音量（实测电视 music 仅 11~13/100，等于无声）",
-    "新增 MODIFY_AUDIO_SETTINGS 权限",
-    "横幅窗口拉起失败时回退 Toast，并在日志里记录失败原因",
-    "Compose 内横幅保留（前台首页仍可见），日志同时记录窗口拉起结果"
+    "移除 App 内「60 秒内事件合并、只响一声」逻辑：真实门铃不再被 App 节流，每条消息都完整弹窗 + 出声",
+    "去重统一交给服务器端 15 秒窗口，避免两层节奏错位",
+    "同 ts 防 QoS1 重投窗口由 60 秒缩短为 15 秒，与服务器窗口对齐",
+    "横幅不再显示「60 秒内第 N 次」，只标设备名与未出声原因",
+    "保留免打扰时段与播报总开关，二者仍可静音（测试门铃按钮无视它们）"
   ]
 }
