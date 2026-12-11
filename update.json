@@ -1,19 +1,20 @@
 {
-  "versionCode": 173,
-  "versionName": "1.9.6",
+  "versionCode": 174,
+  "versionName": "1.9.7",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "6907d59e88ea332e2aeb8ded76662487c7f041d676997bc0a160046e448a3e70",
+  "apkSha256": "9aaf8fb7341087b72d4e7659faa6c2fb756d1d882577a0c461fe48b6b05af37c",
   "apkSize": 6355101,
   "force": false,
-  "notes": "修好「测试门铃」连点第二次没声：那是 60 秒节流的正确行为，但测试按钮不该受它限制。现在测试点一次响一次，真实门铃仍守 60 秒规则，横幅会标注没出声的原因。",
+  "notes": "修复真实门铃不弹窗：messageArrived 全程留痕 + 统一切主线程处理 + 测试按钮改走 broker 回环，解析失败也弹原文兜底。",
   "changelog": [
-    "「测试门铃」按钮绕过节流与免打扰：点一次响一次，不用再等 60 秒（之前第二次只剩文字，是被「60 秒内只响一声」挡住）",
-    "真实门铃事件仍然守约定：60 秒内多条只响第一声，同 ts 60 秒内重发算重复",
-    "横幅底部标注本条未出声的原因：播报开关已关 / 免打扰时段 / 60 秒内已响过（剩几秒），便于现场判断是配置还是故障",
-    "最近日志同步打印该原因，排查不用再猜"
+    "messageArrived 第一行就写日志（字节数、QoS、线程名、原文），并写入设置页「最近日志」",
+    "收到消息统一切到主线程处理，Paho 回调只做记录+转交，异常一律 try-catch 记日志，不再静默失败",
+    "「测试门铃」改为真发一条到 broker、再从 messageArrived 回来，测试链路=真实链路；4 秒没回来自动本地兜底",
+    "报文解析失败也弹窗（按原文展示），避免后端改格式就整条静默丢弃",
+    "ts 兼容毫秒时间戳，去重与日志不再错乱；最近日志显示行数从 3 行增到 6 行"
   ]
 }
