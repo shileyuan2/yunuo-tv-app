@@ -1,20 +1,20 @@
 {
-  "versionCode": 174,
-  "versionName": "1.9.7",
+  "versionCode": 175,
+  "versionName": "1.9.8",
   "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
   "apkUrlMirrors": [
     "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
     "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
   ],
-  "apkSha256": "9aaf8fb7341087b72d4e7659faa6c2fb756d1d882577a0c461fe48b6b05af37c",
+  "apkSha256": "175a2e69877c563a4a2207a6db00b46f9b690e9212c6757b1cf43a7c2cc50e28",
   "apkSize": 6355101,
   "force": false,
-  "notes": "修复真实门铃不弹窗：messageArrived 全程留痕 + 统一切主线程处理 + 测试按钮改走 broker 回环，解析失败也弹原文兜底。",
+  "notes": "加远程取证通道：每条门铃的处理结果发到 yototv/diag，可远程回传日志。",
   "changelog": [
-    "messageArrived 第一行就写日志（字节数、QoS、线程名、原文），并写入设置页「最近日志」",
-    "收到消息统一切到主线程处理，Paho 回调只做记录+转交，异常一律 try-catch 记日志，不再静默失败",
-    "「测试门铃」改为真发一条到 broker、再从 messageArrived 回来，测试链路=真实链路；4 秒没回来自动本地兜底",
-    "报文解析失败也弹窗（按原文展示），避免后端改格式就整条静默丢弃",
-    "ts 兼容毫秒时间戳，去重与日志不再错乱；最近日志显示行数从 3 行增到 6 行"
+    "新增 yototv/diag 取证通道：每条消息的抵达、解析结果、弹窗、出声决策都会发出去，PC 侧可直接读",
+    "新增 yototv/cmd 指令通道：支持 dump 回传最近日志、ping、test 注入测试报文",
+    "30 秒心跳携带版本号/连接状态/前台状态，可确认电视上实际运行的是哪个版本",
+    "解析失败额外打印原始字节十六进制，能区分编码问题与格式问题",
+    "messageArrived 里 payload 解码仍统一用 UTF-8，并记录报文首 24 字节"
   ]
 }
