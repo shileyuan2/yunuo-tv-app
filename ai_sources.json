@@ -1,33 +1,6 @@
 {
- "revision": 2026121311,
+ "revision": 2026121411,
  "sources": [
-  {
-   "id": "hhzyapi_com",
-   "name": "🎥┃豪华┃资源",
-   "baseUrls": [
-    "https://hhzyapi.com/api.php/provide/vod/"
-   ],
-   "score": 28,
-   "note": "945ms · 可播"
-  },
-  {
-   "id": "www_huyaapi_com",
-   "name": "🐯虎牙采集",
-   "baseUrls": [
-    "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8/"
-   ],
-   "score": 27,
-   "note": "950ms · 可播"
-  },
-  {
-   "id": "api_guangsuapi_com",
-   "name": "❤光速资源",
-   "baseUrls": [
-    "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/"
-   ],
-   "score": 27,
-   "note": "957ms · 可播"
-  },
   {
    "id": "api_ukuapi88_com",
    "name": "优酷资源",
@@ -35,7 +8,16 @@
     "https://api.ukuapi88.com/api.php/provide/vod/at/json/"
    ],
    "score": 27,
-   "note": "948ms · 可播"
+   "note": "957ms · 可播"
+  },
+  {
+   "id": "jyzyapi_com",
+   "name": "💠┃金鹰┃采集",
+   "baseUrls": [
+    "https://jyzyapi.com/provide/vod/"
+   ],
+   "score": 26,
+   "note": "967ms · 可播"
   },
   {
    "id": "api_wujinapi_me",
@@ -44,43 +26,16 @@
     "https://api.wujinapi.me/api.php/provide/vod/from/wjm3u8/"
    ],
    "score": 26,
-   "note": "970ms · 可播"
+   "note": "969ms · 可播"
   },
   {
-   "id": "subocj_com",
-   "name": "速播┃资源",
+   "id": "hhzyapi_com",
+   "name": "🦊火狐采集",
    "baseUrls": [
-    "https://subocj.com/api.php/provide/vod/"
-   ],
-   "score": 26,
-   "note": "961ms · 可播"
-  },
-  {
-   "id": "155api_com",
-   "name": "155 | 采集",
-   "baseUrls": [
-    "https://155api.com/api.php/provide/vod/"
+    "https://hhzyapi.com/api.php/provide/vod/"
    ],
    "score": 24,
-   "note": "991ms · 可播"
-  },
-  {
-   "id": "jyzyapi_com",
-   "name": "金鹰资源",
-   "baseUrls": [
-    "https://jyzyapi.com/api.php/provide/vod/"
-   ],
-   "score": 24,
-   "note": "984ms · 可播"
-  },
-  {
-   "id": "www_hongniuzy2_com",
-   "name": "🎥┃红牛┃资源",
-   "baseUrls": [
-    "https://www.hongniuzy2.com/api.php/provide/vod/"
-   ],
-   "score": 23,
-   "note": "1005ms · 可播"
+   "note": "988ms · 可播"
   },
   {
    "id": "api_zuidapi_com",
@@ -88,17 +43,17 @@
    "baseUrls": [
     "https://api.zuidapi.com/api.php/provide/vod/"
    ],
-   "score": 23,
-   "note": "999ms · 可播"
+   "score": 24,
+   "note": "988ms · 可播"
   },
   {
-   "id": "jkunzyapi_com",
-   "name": "鸡坤 | 采集",
+   "id": "subocj_com",
+   "name": "速播┃资源",
    "baseUrls": [
-    "https://jkunzyapi.com/api.php/provide/vod/"
+    "https://subocj.com/api.php/provide/vod/"
    ],
-   "score": 20,
-   "note": "1035ms · 可播"
+   "score": 24,
+   "note": "995ms · 可播"
   },
   {
    "id": "api_wujinapi_cc",
@@ -106,17 +61,8 @@
    "baseUrls": [
     "https://api.wujinapi.cc/api.php/provide/vod/"
    ],
-   "score": 20,
-   "note": "1034ms · 可播"
-  },
-  {
-   "id": "api_souavzy_vip",
-   "name": "souav | 采集",
-   "baseUrls": [
-    "https://api.souavzy.vip/api.php/provide/vod/"
-   ],
-   "score": 20,
-   "note": "1039ms · 可播"
+   "score": 22,
+   "note": "1016ms · 可播"
   },
   {
    "id": "ckzy_me",
@@ -124,8 +70,35 @@
    "baseUrls": [
     "https://ckzy.me/api.php/provide/vod/"
    ],
+   "score": 21,
+   "note": "1029ms · 可播"
+  },
+  {
+   "id": "www_huyaapi_com",
+   "name": "🐯虎牙采集",
+   "baseUrls": [
+    "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8/"
+   ],
+   "score": 20,
+   "note": "1041ms · 可播"
+  },
+  {
+   "id": "jkunzyapi_com",
+   "name": "鸡坤资源",
+   "baseUrls": [
+    "https://jkunzyapi.com/api.php/provide/vod/"
+   ],
    "score": 19,
-   "note": "1045ms · 可播"
+   "note": "1050ms · 可播"
+  },
+  {
+   "id": "api_souavzy_vip",
+   "name": "AV | 采集",
+   "baseUrls": [
+    "https://api.souavzy.vip/api.php/provide/vod/at/json/"
+   ],
+   "score": 19,
+   "note": "1050ms · 可播"
   },
   {
    "id": "jinyingzy_com",
@@ -133,17 +106,8 @@
    "baseUrls": [
     "https://jinyingzy.com/api.php/provide/vod/"
    ],
-   "score": 19,
-   "note": "1054ms · 可播"
-  },
-  {
-   "id": "cdn_dzzyapi_com",
-   "name": "大众影视",
-   "baseUrls": [
-    "https://cdn.dzzyapi.com/api.php/provide/vod/"
-   ],
-   "score": 19,
-   "note": "1051ms · 可播"
+   "score": 18,
+   "note": "1064ms · 可播"
   },
   {
    "id": "api_apibdzy_com",
@@ -151,8 +115,8 @@
    "baseUrls": [
     "https://api.apibdzy.com/api.php/provide/vod/"
    ],
-   "score": 18,
-   "note": "1064ms · 可播"
+   "score": 17,
+   "note": "1071ms · 可播"
   },
   {
    "id": "cj_yayazy_net",
@@ -160,8 +124,8 @@
    "baseUrls": [
     "https://cj.yayazy.net/api.php/provide/vod/"
    ],
-   "score": 17,
-   "note": "1077ms · 可播"
+   "score": 16,
+   "note": "1087ms · 可播"
   },
   {
    "id": "api_wujinapi_net",
@@ -169,26 +133,8 @@
    "baseUrls": [
     "https://api.wujinapi.net/api.php/provide/vod/"
    ],
-   "score": 17,
-   "note": "1074ms · 可播"
-  },
-  {
-   "id": "www_mdzyapi_com",
-   "name": "魔都资源",
-   "baseUrls": [
-    "https://www.mdzyapi.com/api.php/provide/vod/"
-   ],
    "score": 15,
-   "note": "1102ms · 可播"
-  },
-  {
-   "id": "tyyszy_com",
-   "name": "天涯资源",
-   "baseUrls": [
-    "https://tyyszy.com/api.php/provide/vod/"
-   ],
-   "score": 15,
-   "note": "1098ms · 可播"
+   "note": "1092ms · 可播"
   },
   {
    "id": "api_niuniuzy_me",
@@ -196,17 +142,17 @@
    "baseUrls": [
     "https://api.niuniuzy.me/api.php/provide/vod/"
    ],
-   "score": 15,
-   "note": "1092ms · 可播"
+   "score": 14,
+   "note": "1114ms · 可播"
   },
   {
-   "id": "sdzyapi_com",
-   "name": "闪电资源",
+   "id": "tyyszy_com",
+   "name": "天涯资源",
    "baseUrls": [
-    "https://sdzyapi.com/api.php/provide/vod/"
+    "https://tyyszy.com/api.php/provide/vod/"
    ],
-   "score": 14,
-   "note": "1105ms · 可播"
+   "score": 12,
+   "note": "1129ms · 可播"
   },
   {
    "id": "tyyszyapi_com",
@@ -214,35 +160,8 @@
    "baseUrls": [
     "https://tyyszyapi.com/api.php/provide/vod/"
    ],
-   "score": 13,
-   "note": "1127ms · 可播"
-  },
-  {
-   "id": "api_wujinapi_com",
-   "name": "♾️┃无尽┃采集",
-   "baseUrls": [
-    "https://api.wujinapi.com/api.php/provide/vod/"
-   ],
    "score": 12,
-   "note": "1129ms · 可播"
-  },
-  {
-   "id": "api_ddapi_cc",
-   "name": "滴滴 | 采集",
-   "baseUrls": [
-    "https://api.ddapi.cc/api.php/provide/vod/"
-   ],
-   "score": 11,
-   "note": "1143ms · 可播"
-  },
-  {
-   "id": "www_hongniuzy3_com",
-   "name": "红牛资源3",
-   "baseUrls": [
-    "https://www.hongniuzy3.com/api.php/provide/vod/"
-   ],
-   "score": 10,
-   "note": "1162ms · 可播"
+   "note": "1131ms · 可播"
   },
   {
    "id": "api_huosuapi_cc",
@@ -250,17 +169,26 @@
    "baseUrls": [
     "https://api.huosuapi.cc/api.php/provide/vod/"
    ],
-   "score": 8,
-   "note": "1180ms · 可播"
+   "score": 12,
+   "note": "1131ms · 可播"
   },
   {
-   "id": "api_ffzyapi_com",
-   "name": "非凡资源",
+   "id": "155api_com",
+   "name": "155",
    "baseUrls": [
-    "https://api.ffzyapi.com/api.php/provide/vod/"
+    "https://155api.com/api.php/provide/vod/"
    ],
-   "score": 6,
-   "note": "9000ms · 可播"
+   "score": 11,
+   "note": "1147ms · 可播"
+  },
+  {
+   "id": "api_guangsuapi_com",
+   "name": "❤光速资源",
+   "baseUrls": [
+    "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/"
+   ],
+   "score": 11,
+   "note": "1149ms · 可播"
   },
   {
    "id": "caiji_moduapi_cc",
@@ -268,8 +196,44 @@
    "baseUrls": [
     "https://caiji.moduapi.cc/api.php/provide/vod/"
    ],
+   "score": 10,
+   "note": "1158ms · 可播"
+  },
+  {
+   "id": "www_hongniuzy2_com",
+   "name": "🎥┃红牛┃资源",
+   "baseUrls": [
+    "https://www.hongniuzy2.com/api.php/provide/vod/"
+   ],
    "score": 6,
-   "note": "1246ms · 可播"
+   "note": "1314ms · 可播"
+  },
+  {
+   "id": "www_mdzyapi_com",
+   "name": "魔都资源",
+   "baseUrls": [
+    "https://www.mdzyapi.com/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1299ms · 可播"
+  },
+  {
+   "id": "api_wujinapi_com",
+   "name": "♾️┃无尽┃采集",
+   "baseUrls": [
+    "https://api.wujinapi.com/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1235ms · 可播"
+  },
+  {
+   "id": "sdzyapi_com",
+   "name": "闪电资源",
+   "baseUrls": [
+    "https://sdzyapi.com/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1253ms · 可播"
   },
   {
    "id": "lovedan_net",
@@ -278,7 +242,16 @@
     "https://lovedan.net/api.php/provide/vod/"
    ],
    "score": 6,
-   "note": "2398ms · 可播"
+   "note": "2090ms · 可播"
+  },
+  {
+   "id": "api_ddapi_cc",
+   "name": "滴滴资源",
+   "baseUrls": [
+    "https://api.ddapi.cc/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1291ms · 可播"
   },
   {
    "id": "apidanaizi_com",
@@ -287,7 +260,16 @@
     "https://apidanaizi.com/api.php/provide/vod/"
    ],
    "score": 6,
-   "note": "1909ms · 可播"
+   "note": "1331ms · 可播"
+  },
+  {
+   "id": "www_hongniuzy3_com",
+   "name": "红牛资源3",
+   "baseUrls": [
+    "https://www.hongniuzy3.com/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1260ms · 可播"
   },
   {
    "id": "api_heiapi_cc",
@@ -296,7 +278,16 @@
     "https://api.heiapi.cc/api.php/provide/vod/"
    ],
    "score": 6,
-   "note": "1444ms · 可播"
+   "note": "1513ms · 可播"
+  },
+  {
+   "id": "cdn_dzzyapi_com",
+   "name": "大众影视",
+   "baseUrls": [
+    "https://cdn.dzzyapi.com/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1201ms · 可播"
   }
  ]
 }
