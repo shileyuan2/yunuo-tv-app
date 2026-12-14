@@ -1,0 +1,23 @@
+[17:58:53.438] 开始计时，窗口 180 秒（请现在去按门铃）
+[17:58:54.411] NAS  watcher: 2026-12-11_17:44:36 REAL EVENT up=2671 down=706 -> firing webhook
+[17:58:54.413] NAS  watcher: 2026-12-11_17:44:41 big traffic up=227 down=176 (cooldown)
+[17:58:54.413] NAS  watcher: 2026-12-11_17:44:45 big traffic up=203 down=432 (cooldown)
+[17:58:54.414] NAS  watcher: 2026-12-11_17:49:45 REAL EVENT up=203 down=430 -> firing webhook
+[17:58:54.414] NAS  watcher: 2026-12-11_17:49:50 big traffic up=296 down=296 (cooldown)
+[17:58:54.414] NAS  watcher: 2026-12-11_17:49:55 big traffic up=389 down=122 (cooldown)
+[17:58:54.415] NAS  watcher: 2026-12-11_17:54:35 REAL EVENT up=236 down=145 -> firing webhook
+[17:58:54.417] NAS  watcher: 2026-12-11_17:54:45 big traffic up=203 down=489 (cooldown)
+[17:59:16.241] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983156312,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:59:44.179] BROKER 收到门铃 {"event":"doorbell","ts":1796983185,"title":"门铃","message":"有客人来了","device":"凯迪仕门锁"} bytes=108
+[17:59:44.180] 报文 ts=1796983185  与本地时钟差 +821 ms
+[17:59:44.184] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983184256,"step":"arrived","topic":"yototv\/doorbell","bytes":108,"qos":1,"raw":"{\"event\":\"doorbell\",\"ts\":1796983185,\"title\":\"门铃\",\"message\":\"有客人来
+[17:59:44.230] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983184258,"step":"parsed","source":"mqtt","ok":true,"ts":1796983185}
+[17:59:44.231] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983184297,"step":"banner","source":"mqtt","muted":"","overlay":true}
+[17:59:44.276] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983184312,"step":"sound","source":"mqtt","decision":"play"}
+[17:59:44.314] NAS  watcher: 2026-12-11_17:59:45 REAL EVENT up=203 down=438 -> firing webhook
+[17:59:46.298] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983186312,"step":"hb","connect":true,"fg":false,"lastEvent":1796983184257}
+[18:00:16.242] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983216313,"step":"hb","connect":true,"fg":true,"lastEvent":1796983184257}
+[18:00:46.241] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983246314,"step":"hb","connect":true,"fg":true,"lastEvent":1796983184257}
+[18:01:16.244] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983276314,"step":"hb","connect":true,"fg":true,"lastEvent":1796983184257}
+[18:01:46.240] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983306314,"step":"hb","connect":true,"fg":true,"lastEvent":1796983184257}
+[18:01:55.281] 计时结束

@@ -1,5 +1,7 @@
 ﻿package com.tvbox.app.ui.components
 
+import com.tvbox.app.data.CustomCovers
+
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,13 +35,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -70,8 +81,6 @@ fun AppHeader(
     onHistory: () -> Unit,
     onSearch: () -> Unit,
     onAiRecommend: () -> Unit = {},
-    onLive: () -> Unit = {},
-    onPlatformLive: () -> Unit = {},
     onSettings: () -> Unit = {},
     showShortcutActions: Boolean = false,
     firstActionModifier: Modifier = Modifier,
@@ -115,8 +124,6 @@ fun AppHeader(
                 HeaderActionButton(text = "历史(1)", onClick = onHistory, legacyStyle = true, modifier = firstActionModifier)
                 HeaderActionButton(text = "搜索(2)", onClick = onSearch, legacyStyle = true)
                 HeaderActionButton(text = "推荐(3)", onClick = onAiRecommend, legacyStyle = true)
-                HeaderActionButton(text = "电视(4)", onClick = onLive, legacyStyle = true)
-                HeaderActionButton(text = "直播(5)", onClick = onPlatformLive, legacyStyle = true)
                 HeaderActionButton(text = "设置(6)", onClick = onSettings, legacyStyle = true)
             } else {
                 HeaderActionButton(text = "搜索", onClick = onSearch, modifier = firstActionModifier)
@@ -131,8 +138,6 @@ fun AppNavigationRail(
     screen: TvScreen,
     onHome: () -> Unit,
     onAiRecommend: () -> Unit,
-    onLive: () -> Unit,
-    onPlatformLive: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -165,9 +170,7 @@ fun AppNavigationRail(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 TvNavigationItem("首页", NavigationIcon.Home, screen.isHomeDestination(), onHome)
-                TvNavigationItem("AI 找片", NavigationIcon.Recommend, screen == TvScreen.AiRecommend, onAiRecommend)
-                TvNavigationItem("电视", NavigationIcon.Live, screen == TvScreen.Live, onLive)
-                TvNavigationItem("直播", NavigationIcon.PlatformLive, screen == TvScreen.PlatformLive, onPlatformLive)
+                TvNavigationItem("推荐", NavigationIcon.Recommend, screen == TvScreen.AiRecommend, onAiRecommend)
                 Spacer(modifier = Modifier.weight(1f))
                 TvNavigationItem("设置", NavigationIcon.Settings, screen == TvScreen.Settings, onSettings)
             }
@@ -417,9 +420,12 @@ fun MoviePosterCard(
                 .aspectRatio(posterAspectRatio)
                 .background(TvColors.SurfaceRaised),
         ) {
-            if (movie.posterUrl.isNotBlank()) {
+            val revision = CustomCovers.revision.intValue
+            val custom = remember(movie.name, revision) { CustomCovers.fileFor(movie.name) }
+            val model: Any? = custom ?: movie.posterUrl.takeIf { it.isNotBlank() }
+            if (model != null) {
                 AsyncImage(
-                    model = movie.posterUrl,
+                    model = model,
                     contentDescription = movie.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -594,11 +600,44 @@ fun HistoryItemCard(
     item: WatchHistoryItem,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(8.dp)
     var focused by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var holdJob by remember { mutableStateOf<Job?>(null) }
+    var longFired by remember { mutableStateOf(false) }
+    // 长按 OK 删除：电视遥控器长按会连发 DOWN，只有计时器在跑时才不理它
+    val deleteModifier = if (onDelete == null) Modifier else Modifier.onPreviewKeyEvent { event ->
+        val isOk = event.key == Key.DirectionCenter || event.key == Key.Enter ||
+            event.key == Key.NumPadEnter
+        if (!isOk) return@onPreviewKeyEvent false
+        when (event.type) {
+            KeyEventType.KeyDown -> {
+                if (holdJob?.isActive != true) {
+                    longFired = false
+                    holdJob = scope.launch {
+                        delay(700)
+                        longFired = true
+                        onDelete()
+                    }
+                }
+                true
+            }
+            KeyEventType.KeyUp -> {
+                val fired = longFired
+                holdJob?.cancel()
+                holdJob = null
+                longFired = false
+                if (!fired) onClick()
+                true
+            }
+            else -> false
+        }
+    }
     Column(
         modifier = modifier
+            .then(deleteModifier)
             .tvFocusScale(shape = shape)
             .clip(shape)
             .onFocusChanged { focused = it.isFocused || it.hasFocus }
@@ -669,15 +708,19 @@ fun HistoryItemCard(
 @Composable
 fun PosterImage(movie: Movie, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(8.dp)
+    // 观察封面变更计数：用户换完封面后，全站同名海报自动刷新
+    val revision = CustomCovers.revision.intValue
+    val customCover = remember(movie.name, revision) { CustomCovers.fileFor(movie.name) }
     Box(
         modifier = modifier
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        if (movie.posterUrl.isNotBlank()) {
+        val model: Any? = customCover ?: movie.posterUrl.takeIf { it.isNotBlank() }
+        if (model != null) {
             AsyncImage(
-                model = movie.posterUrl,
+                model = model,
                 contentDescription = movie.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

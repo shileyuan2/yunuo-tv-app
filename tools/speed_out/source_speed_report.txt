@@ -1,0 +1,14 @@
+生成时间：2026-12-10 09:36:19
+候选 414，实测 100，兼容 17，可出播放地址 17，首段测速 11
+
+排名  站名  延迟  列表吞吐  首段吞吐  码率  分辨率  接口
+01. 🥑┃量子┃资源 | 1490ms | 0.02 MiB/s | 2.36 MiB/s | 800kbps | 608p | https://lzizy1.com/api.php/provide/vod/
+02. 🕹️淘片┃采集 | 1263ms | 0.15 MiB/s | 0.84 MiB/s | 0kbps | 0p | https://taopianapi.com/cjapi/mc/vod/json.html
+03. 🐯虎牙采集 | 916ms | 0.08 MiB/s | 0.43 MiB/s | 0kbps | 0p | https://www.huyaapi.com/api.php/provide/vod/from/hym3u8
+04. 🎏百度┃采集 | 1346ms | 0.09 MiB/s | 0.27 MiB/s | 0kbps | 0p | https://api.apibdzy.com/api.php/provide/vod/
+05. 360资源 | 1531ms | 0.04 MiB/s | 0.19 MiB/s | 1204kbps | 816p | https://360zy.com/api.php/provide/vod
+06. 百度┃采集 | 917ms | 0.13 MiB/s | 0.18 MiB/s | 0kbps | 0p | https://api.apibdzy.com/api.php/provide/vod
+07. Ck资源 | 813ms | 0.05 MiB/s | 0.14 MiB/s | 0kbps | 0p | https://ckzy.me/api.php/provide/vod/
+08. 🦊火狐采集 | 764ms | 0.11 MiB/s | 0.0 MiB/s | 0kbps | 0p | https://hhzyapi.com/api.php/provide/vod/
+09. 🎥┃光速┃资源 | 860ms | 0.1 MiB/s | 0.0 MiB/s | 0kbps | 0p | https://api.guangsuapi.com/api.php/provide/vod/
+10. 影视 • 天涯 | 1500ms | 0.07 MiB/s | 0.0 MiB/s | 0kbps | 0p | https://tyyszy.com/api.php/provide/vod/

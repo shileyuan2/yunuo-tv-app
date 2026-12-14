@@ -1,21 +1,54 @@
-﻿package com.tvbox.app.domain
+package com.tvbox.app.domain
 
 import kotlinx.serialization.Serializable
 
 data class AppSettings(
     val homeApiLineId: String = "liangzi",
     val homeSourcePromptHandled: Boolean = false,
+    /** Conflux 扩展源总开关：和内置/自定义源互不影响，可以同时开、同时关。 */
+    val confluxSourcesEnabled: Boolean = true,
+    /** 片库页数据来源：true = 豆瓣榜单（默认），false = 老的内置接口片库。首页不受影响。 */
+    val doubanLibraryEnabled: Boolean = true,
     val customVideoApiLines: List<CustomVideoApiLine> = emptyList(),
-    val theme: TvTheme = TvTheme.Cinema,
+    val theme: TvTheme = TvTheme.Default,
     val fontScale: TvFontScale = TvFontScale.Normal,
     val aiProviderId: String = AiProviders.default.id,
     val aiModelConfigs: Map<String, AiModelConfig> = emptyMap(),
     val customAiConfig: CustomAiConfig? = null,
     val checkUpdatesOnStartup: Boolean = true,
-    val playbackAgentAutoSwitchEnabled: Boolean = true,
+    /** 开机自动进入：靠无障碍服务在开机后一小段时间内自己把主界面拉起来，不抢系统桌面。 */
+    val autoLaunchOnBoot: Boolean = true,
+    val playbackAgentAutoSwitchEnabled: Boolean = false,
     val videoScaleMode: VideoScaleMode = VideoScaleMode.Fit,
     val deviceMode: DeviceMode = DeviceMode.Television,
     val defaultIntroSkipSeconds: Int = 0,
+    /** 智能跳过：同剧记忆 + 按分类给默认时长（动漫 90s / 剧集 75s）。 */
+    val smartIntroSkip: Boolean = true,
+    /** 智能跳过片尾：按分类给默认片尾长度（剧集/动漫 90s），电影不跳。 */
+    val smartOutroSkip: Boolean = true,
+    /** 到片尾自动进下一集，不用等人按。 */
+    val autoPlayNextEpisode: Boolean = true,
+    val outroSkipOverrides: Map<String, Int> = emptyMap(),
+    /** 过滤源内贴片广告：播放时改写 m3u8，剔掉注入的广告分片。 */
+    val adFilterEnabled: Boolean = true,
+    /** 顶部遮蔽：盖掉采集站烧进画面顶端的跑马灯广告（8% 高度）。 */
+    val topAdMaskEnabled: Boolean = false,
+    /** 弹幕默认开关：只在某部剧还没单独设过时生效。 */
+    val danmakuEnabled: Boolean = false,
+    /**
+     * 按剧记忆的弹幕开关（key 用 seriesSkipKey(剧名)）。
+     * 播放页控制条上那一下写的是这里，不是全局默认——换部剧互不影响。
+     */
+    val danmakuOverrides: Map<String, Boolean> = emptyMap(),
+    /** 首页 / 播放页右下角 LED 行情：用户自选股票代码，最多 4 只。 */
+    val ledStocks: List<String> = emptyList(),
+    val ledStocksVisible: Boolean = true,
+    /** 首页 / 播放页右下角那个 LED 时钟的开关（和股票行情分开控）。 */
+    val ledClockVisible: Boolean = true,
+    /** AI 请求是否允许联网搜索（仅 DeepSeek 模型支持，消耗额度更大）。 */
+    val aiWebSearch: Boolean = true,
+    /** 口味严格模式：true 只推符合口味的，false 只是排前面。 */
+    val aiTasteStrict: Boolean = false,
     val introSkipOverrides: Map<String, Int> = emptyMap(),
     val tvSources: TvSourceSettings = TvSourceSettings(),
 )
@@ -94,12 +127,15 @@ data class CustomVideoApiLine(
     val id: String,
     val name: String,
     val baseUrl: String,
+    /** 设置页「已添加的接口」里的搜索开关，默认参与搜索 */
+    val searchEnabled: Boolean = true,
 ) {
     fun toApiLine(): ApiLine {
         return ApiLine(
             id = id,
             name = name,
             baseUrls = listOf(baseUrl),
+            searchEnabled = searchEnabled,
         )
     }
 }
@@ -136,17 +172,13 @@ object AiProviders {
     val custom = AiProvider("custom", "自定义", "", "", isCustom = true)
 
     val all = listOf(
-        AiProvider(
-            id = "agnes",
-            name = "Agnes",
-            apiBaseUrl = "https://apihub.agnes-ai.com/v1/chat/completions",
-            defaultModel = "agnes-2.5-flash",
-        ),
+        // DeepSeek 排第一位并作为默认：模型名必须是官方真实的
+        // deepseek-chat / deepseek-reasoner，之前写的 deepseek-v4-flash 官方并不存在，填了必然报错。
         AiProvider(
             id = "deepseek",
             name = "DeepSeek",
-            apiBaseUrl = "https://api.deepseek.com",
-            defaultModel = "deepseek-v4-flash",
+            apiBaseUrl = "https://api.deepseek.com/v1",
+            defaultModel = "deepseek-chat",
         ),
         AiProvider(
             id = "siliconflow",
@@ -160,6 +192,12 @@ object AiProviders {
             apiBaseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
             defaultModel = "qwen-plus",
         ),
+        AiProvider(
+            id = "agnes",
+            name = "Agnes",
+            apiBaseUrl = "https://apihub.agnes-ai.com/v1",
+            defaultModel = "agnes-2.5-flash",
+        ),
         custom,
     )
 
@@ -167,3 +205,4 @@ object AiProviders {
 
     fun find(id: String): AiProvider = all.firstOrNull { it.id == id } ?: default
 }
+

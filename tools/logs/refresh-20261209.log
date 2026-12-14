@@ -1,0 +1,11 @@
+[11:35:39] 开始；基线 38，池子 存在
+[11:35:39] $ /opt/python3.12/bin/python3 ai_source_scout.py --limit 40 --probe-limit 400 -o /tmp/ai_sources_daily.json
+[11:40:10]   池子 237 个 → 候选 793 个
+[11:40:10]   候选 793 个，实测前 400 个
+[11:40:10]   可用 40 个 → /tmp/ai_sources_daily.json
+[11:40:10]   原始 40 个 → 过滤后 38 个
+[11:40:10] $ git -C /home/user/.doubao/agent_mode/workspace/yunuo-repo add ai_sources.json
+[11:40:10] $ git -C /home/user/.doubao/agent_mode/workspace/yunuo-repo commit -q -m 源每日刷新 2026-12-09 11:40（38 个）
+[11:40:11] $ git -C /home/user/.doubao/agent_mode/workspace/yunuo-repo push -q origin main
+[11:40:13]   已推送 38 个源
+[11:40:13] 完成：38 个，基线更新为 38

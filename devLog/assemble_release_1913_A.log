@@ -1,0 +1,99 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs UP-TO-DATE
+> Task :app:stripReleaseDebugSymbols UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:generateReleaseRFile UP-TO-DATE
+> Task :app:javaPreCompileRelease UP-TO-DATE
+> Task :app:mergeReleaseArtProfile UP-TO-DATE
+> Task :app:checkReleaseAarMetadata UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :app:compileReleaseNavigationResources UP-TO-DATE
+> Task :app:mergeReleaseResources UP-TO-DATE
+> Task :app:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksRelease UP-TO-DATE
+> Task :app:processReleaseMainManifest UP-TO-DATE
+> Task :app:processReleaseManifest UP-TO-DATE
+> Task :app:processReleaseManifestForPackage UP-TO-DATE
+> Task :app:processReleaseResources UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets UP-TO-DATE
+> Task :app:compressReleaseAssets UP-TO-DATE
+> Task :app:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :app:collectReleaseDependencies UP-TO-DATE
+> Task :app:sdkReleaseDependencyData UP-TO-DATE
+> Task :app:validateSigningRelease UP-TO-DATE
+> Task :app:writeReleaseAppMetadata UP-TO-DATE
+> Task :app:writeReleaseSigningConfigVersions UP-TO-DATE
+> Task :app:compileReleaseKotlin
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/conflux/ConfluxEngine.kt:299:52 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/conflux/ConfluxStore.kt:311:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/AdFilter.kt:349:38 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/CoverTransferServer.kt:178:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/CustomCovers.kt:122:34 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DanmakuRepository.kt:315:26 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DanmakuRepository.kt:377:26 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DiagUploader.kt:38:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DohDns.kt:91:38 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/HomeBackdrops.kt:261:45 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/HomeBackdrops.kt:274:38 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/IndexQuotes.kt:75:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/M3uPlaylist.kt:21:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/M3uPlaylist.kt:48:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/MacCmsApi.kt:42:115 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:199:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:210:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:226:43 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SiteCache.kt:173:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SourceProbe.kt:91:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SubtitleRepository.kt:145:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SubtitleRepository.kt:199:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/doorbell/DoorbellAlertActivity.kt:46:44 'static field FLAG_SHOW_WHEN_LOCKED: Int' is deprecated. Deprecated in Java.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/ConfluxManager.kt:68:25 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:399:29 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:488:87 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:493:83 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:506:87 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:512:79 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:780:24 Unnecessary safe call on a non-null receiver of type 'Movie'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:780:69 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:3677:89 Unnecessary safe call on a non-null receiver of type 'Movie'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:3687:61 Unnecessary safe call on a non-null receiver of type 'Movie'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:5685:60 Unnecessary safe call on a non-null receiver of type 'ConfluxSource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:5728:48 Unnecessary safe call on a non-null receiver of type 'ConfluxSource'.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+[Incubating] Problems report is available at: file:///C:/AndroidDev/yono/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7m 17s
+52 actionable tasks: 16 executed, 36 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html

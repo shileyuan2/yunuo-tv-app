@@ -1,0 +1,17 @@
+[17:54:54.704] 开始计时，窗口 150 秒（请现在去按门铃）
+[17:54:55.937] NAS  watcher: 2026-12-11_17:39:45 REAL EVENT up=202 down=428 -> firing webhook
+[17:54:55.937] NAS  watcher: 2026-12-11_17:44:36 REAL EVENT up=2671 down=706 -> firing webhook
+[17:54:55.938] NAS  watcher: 2026-12-11_17:44:41 big traffic up=227 down=176 (cooldown)
+[17:54:55.938] NAS  watcher: 2026-12-11_17:44:45 big traffic up=203 down=432 (cooldown)
+[17:54:55.938] NAS  watcher: 2026-12-11_17:49:45 REAL EVENT up=203 down=430 -> firing webhook
+[17:54:55.939] NAS  watcher: 2026-12-11_17:49:50 big traffic up=296 down=296 (cooldown)
+[17:54:55.939] NAS  watcher: 2026-12-11_17:49:55 big traffic up=389 down=122 (cooldown)
+[17:54:55.941] NAS  watcher: 2026-12-11_17:54:35 REAL EVENT up=236 down=145 -> firing webhook
+[17:54:55.942] NAS  watcher: 2026-12-11_17:54:45 big traffic up=203 down=489 (cooldown)
+[17:55:16.242] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796982916304,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:55:46.246] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796982946305,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:56:16.238] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796982976306,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:56:46.297] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983006307,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:56:52.822] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983012886,"step":"log","lines":120,"text":"12-11 17:21:44 D [mqtt] 横幅已推送（第 1 次）\n12-11 17:21:44 D 音量状态 music=11\/100 alarm=11\/100\n12-11 17:21:44 D 音频焦点=true
+[17:57:16.238] APP   diag {"src":"app","ver":"1.9.10\/177","at":1796983036308,"step":"hb","connect":true,"fg":true,"lastEvent":1796982874233}
+[17:57:26.269] 计时结束

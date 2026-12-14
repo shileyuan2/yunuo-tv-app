@@ -121,7 +121,7 @@ data class VodDto(
                 vodRemarks,
                 vodContent,
                 vodBlurb,
-            )
+            ) || com.tvbox.app.domain.isBlockedDescription(vodContent.ifBlank { vodBlurb })
         ) {
             return null
         }

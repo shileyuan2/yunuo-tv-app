@@ -1,0 +1,68 @@
+{
+  "app": "yunuo",
+  "kind": "cms-subscription",
+  "revision": 2026121009,
+  "note": "速度实测推荐清单；仅包含 yono 可识别的 MacCMS HTTP 接口。",
+  "sites": [
+    {
+      "id": "lzizy1_com",
+      "name": "🥑┃量子┃资源",
+      "type": "1",
+      "api": "https://lzizy1.com/api.php/provide/vod/"
+    },
+    {
+      "id": "taopianapi_com",
+      "name": "🕹️淘片┃采集",
+      "type": "1",
+      "api": "https://taopianapi.com/cjapi/mc/vod/json.html"
+    },
+    {
+      "id": "www_huyaapi_com",
+      "name": "🐯虎牙采集",
+      "type": "1",
+      "api": "https://www.huyaapi.com/api.php/provide/vod/from/hym3u8"
+    },
+    {
+      "id": "api_apibdzy_com",
+      "name": "🎏百度┃采集",
+      "type": "1",
+      "api": "https://api.apibdzy.com/api.php/provide/vod/"
+    },
+    {
+      "id": "360zy_com",
+      "name": "360资源",
+      "type": "1",
+      "api": "https://360zy.com/api.php/provide/vod"
+    },
+    {
+      "id": "api_apibdzy_com",
+      "name": "百度┃采集",
+      "type": "1",
+      "api": "https://api.apibdzy.com/api.php/provide/vod"
+    },
+    {
+      "id": "ckzy_me",
+      "name": "Ck资源",
+      "type": "1",
+      "api": "https://ckzy.me/api.php/provide/vod/"
+    },
+    {
+      "id": "hhzyapi_com",
+      "name": "🦊火狐采集",
+      "type": "1",
+      "api": "https://hhzyapi.com/api.php/provide/vod/"
+    },
+    {
+      "id": "api_guangsuapi_com",
+      "name": "🎥┃光速┃资源",
+      "type": "1",
+      "api": "https://api.guangsuapi.com/api.php/provide/vod/"
+    },
+    {
+      "id": "tyyszy_com",
+      "name": "影视 • 天涯",
+      "type": "1",
+      "api": "https://tyyszy.com/api.php/provide/vod/"
+    }
+  ]
+}

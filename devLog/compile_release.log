@@ -1,0 +1,47 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseBuildConfig UP-TO-DATE
+> Task :app:generateReleaseResources UP-TO-DATE
+> Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:processReleaseNavigationResources UP-TO-DATE
+> Task :app:parseReleaseLocalResources UP-TO-DATE
+> Task :app:generateReleaseRFile UP-TO-DATE
+> Task :app:compileReleaseKotlin
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/conflux/ConfluxEngine.kt:299:52 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/conflux/ConfluxStore.kt:311:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/AdFilter.kt:349:38 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/CoverTransferServer.kt:178:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/CustomCovers.kt:122:34 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DanmakuRepository.kt:315:26 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DanmakuRepository.kt:377:26 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DiagUploader.kt:38:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/DohDns.kt:91:38 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/HomeBackdrops.kt:261:45 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/HomeBackdrops.kt:274:38 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/IndexQuotes.kt:75:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/M3uPlaylist.kt:21:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/M3uPlaylist.kt:48:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/MacCmsApi.kt:42:115 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:199:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:210:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/ProfileBackup.kt:226:43 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SiteCache.kt:173:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SourceProbe.kt:91:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SubtitleRepository.kt:145:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/data/SubtitleRepository.kt:199:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/ConfluxManager.kt:68:25 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:396:29 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:485:87 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:490:83 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:503:87 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/PlayerScreen.kt:509:79 Unnecessary safe call on a non-null receiver of type 'PlaySource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:3671:89 Unnecessary safe call on a non-null receiver of type 'Movie'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:3681:61 Unnecessary safe call on a non-null receiver of type 'Movie'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:5679:60 Unnecessary safe call on a non-null receiver of type 'ConfluxSource'.
+w: file:///C:/AndroidDev/yono/app/src/main/java/com/tvbox/app/ui/TvBoxViewModel.kt:5722:48 Unnecessary safe call on a non-null receiver of type 'ConfluxSource'.
+
+[Incubating] Problems report is available at: file:///C:/AndroidDev/yono/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 9s
+7 actionable tasks: 1 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html

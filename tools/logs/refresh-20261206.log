@@ -1,0 +1,7 @@
+[20:45:21] 开始；基线 38，池子 存在
+[20:45:21] $ /opt/python3.12/bin/python3 ai_source_scout.py --limit 40 --probe-limit 400 -o /tmp/ai_sources_daily.json
+[20:50:15]   池子 237 个 → 候选 801 个
+[20:50:15]   候选 801 个，实测前 400 个
+[20:50:15]   可用 40 个 → /tmp/ai_sources_daily.json
+[20:50:15]   原始 40 个 → 过滤后 38 个
+[20:50:15] 完成：38 个，基线更新为 38

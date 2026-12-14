@@ -2,7 +2,7 @@
 
 import kotlin.math.abs
 
-private val playbackSpeeds = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+private val playbackSpeeds = listOf(0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
 
 internal fun nextPlaybackSpeed(currentSpeed: Float): Float {
     val currentIndex = playbackSpeeds.indexOfFirst { abs(it - currentSpeed) < 0.01f }

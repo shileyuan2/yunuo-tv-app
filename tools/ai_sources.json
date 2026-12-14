@@ -1,0 +1,23 @@
+{
+ "revision": 2026120619,
+ "sources": [
+  {
+   "id": "tyyszy_com",
+   "name": "影视 • 天涯",
+   "baseUrls": [
+    "https://tyyszy.com/api.php/provide/vod/"
+   ],
+   "score": 14,
+   "note": "1107ms · 可播"
+  },
+  {
+   "id": "ffzy_tv",
+   "name": "影视 • 非凡[直连]",
+   "baseUrls": [
+    "https://ffzy.tv/api.php/provide/vod/"
+   ],
+   "score": 6,
+   "note": "1236ms · 可播"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">YONOTV</string>
+    <string name="auto_launch_service_desc">开机后自动进入 YONOTV；并读取当前前台应用、按需截屏上报给家里的 NAS 面板。不替换电视桌面，不采集输入内容。</string>
 </resources>
-

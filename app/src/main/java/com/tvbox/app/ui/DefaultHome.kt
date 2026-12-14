@@ -125,8 +125,6 @@ private fun HomeShortcuts(actions: TvBoxViewModel, firstActionModifier: Modifier
         HomeShortcut("历史", 1, HomeIcon.History, actions::openHistory, firstActionModifier)
         HomeShortcut("搜索", 2, HomeIcon.Search, actions::openSearch)
         HomeShortcut("AI 推荐", 3, HomeIcon.Recommend, actions::openAiRecommend)
-        HomeShortcut("电视", 4, HomeIcon.Tv, actions::openLive)
-        HomeShortcut("直播", 5, HomeIcon.Live, actions::openPlatformLive)
         HomeShortcut("设置", 6, HomeIcon.Settings, actions::openSettings)
     }
 }
@@ -202,9 +200,11 @@ internal fun DefaultHomeSectionTitle(title: String, modifier: Modifier = Modifie
 @Composable
 internal fun DefaultHomeMovieCard(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val subtitle = listOf(movie.year, movie.area).filter(String::isNotBlank).joinToString(" · ")
+    val revision = com.tvbox.app.data.CustomCovers.revision.intValue
+    val custom = remember(movie.name, revision) { com.tvbox.app.data.CustomCovers.fileFor(movie.name) }
     HomeCard(
         title = movie.name,
-        image = movie.posterUrl,
+        image = custom ?: movie.posterUrl,
         modifier = modifier,
         onClick = onClick,
         subtitle = subtitle.ifBlank { movie.typeName },
@@ -275,6 +275,27 @@ internal fun DefaultHomeResumeCard(item: WatchHistoryItem, onClick: () -> Unit, 
                 Box(Modifier.fillMaxWidth(progress).height(4.dp).background(TvColors.Accent, HomePillShape))
             }
         }
+    }
+}
+
+@Composable
+internal fun DefaultHomeFavoriteCard(
+    item: com.tvbox.app.data.FavoriteItem,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val revision = com.tvbox.app.data.CustomCovers.revision.intValue
+    val custom = remember(item.name, revision) { com.tvbox.app.data.CustomCovers.fileFor(item.name) }
+    val subtitle = if (item.episodeCount > 0) "共 ${item.episodeCount} 集" else "追剧中"
+    HomeCard(
+        title = item.name,
+        image = custom ?: item.posterUrl,
+        modifier = modifier,
+        aspectRatio = 438f / 220f,
+        onClick = onClick,
+        subtitle = subtitle,
+    ) {
+        if (item.remarks.isNotBlank()) HomeBadge(item.remarks, accent = true)
     }
 }
 

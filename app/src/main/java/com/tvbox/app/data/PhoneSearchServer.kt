@@ -17,7 +17,7 @@ class PhoneSearchServer(
         parentScope = parentScope,
         submitPath = "/search",
         renderForm = { token, _, error -> page(token, error) },
-        savedPage = {
+        savedPage = { _ ->
             phoneFormDocument(
                 "<main class=panel><h1>已发送</h1><p>请在电视上查看搜索结果。</p>" +
                     "<p>再次搜索请在电视上重新打开二维码。</p></main>",
@@ -28,7 +28,7 @@ class PhoneSearchServer(
             if (query.isBlank() || query.codePointCount(0, query.length) > 100) {
                 PhoneFormSubmission.Invalid("请输入 1–100 个字的影片名称。")
             } else {
-                onSubmit(query)?.let { PhoneFormSubmission.Inactive(it) } ?: PhoneFormSubmission.Accepted
+                onSubmit(query)?.let { PhoneFormSubmission.Inactive(it) } ?: PhoneFormSubmission.Accepted()
             }
         },
         onDelivered = onDelivered,

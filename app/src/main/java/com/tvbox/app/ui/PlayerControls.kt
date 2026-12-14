@@ -1,4 +1,4 @@
-﻿package com.tvbox.app.ui
+package com.tvbox.app.ui
 
 import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.foundation.background
@@ -46,6 +46,10 @@ internal fun PlayerControls(
     defaultIntroSeconds: Int,
     introSecondsOverride: Int?,
     onIntroSeconds: (Int?) -> Unit,
+    outroSecondsOverride: Int? = null,
+    onMarkIntro: () -> Unit = {},
+    onMarkOutro: () -> Unit = {},
+    onNotInterested: () -> Unit = {},
     onPanel: (PlayerPanel) -> Unit,
     onToggle: () -> Unit,
     onEpisode: (Int) -> Unit,
@@ -55,6 +59,19 @@ internal fun PlayerControls(
     onSeek: (Long) -> Unit,
     onInteraction: () -> Unit,
     onScrubbing: (Boolean) -> Unit,
+    danmakuEnabled: Boolean = false,
+    onToggleDanmaku: () -> Unit = {},
+    subtitleLabel: String = "字幕",
+    subtitleActive: Boolean = false,
+    subtitleTracks: List<com.tvbox.app.data.SubtitleTrack> = emptyList(),
+    subtitleStatus: String? = null,
+    subtitleSelected: String? = null,
+    onPickSubtitle: (com.tvbox.app.data.SubtitleTrack?) -> Unit = {},
+    onRescanSubtitle: () -> Unit = {},
+    subtitleOffsetMs: Long = 0L,
+    onShiftSubtitle: (Long) -> Unit = {},
+    favorited: Boolean = false,
+    onToggleFavorite: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val source = sources[sourceIndex]
@@ -83,7 +100,7 @@ internal fun PlayerControls(
             color = Color.Transparent, contentColor = Color.White,
         ) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("$title · ${source.episodes.getOrNull(episodeIndex)?.title.orEmpty()}",
+                Text("$title · ${source.episodes.getOrNull(episodeIndex)?.title.orEmpty()} · 线路 ${sourceIndex + 1}/${sources.size}  ↑换源",
                     style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = 0.9f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,14 +160,46 @@ internal fun PlayerControls(
                         Modifier.focusRequester(playFocus).then(barFocus), primary = true)
                     ControlButton(
                         "上一集", { onEpisode(episodeIndex - 1) }, barFocus,
-                        enabled = episodeIndex > 0, shortcutKey = 1,
+                        dimmed = episodeIndex <= 0, shortcutKey = 1,
                     )
                     ControlButton(
                         "下一集", { onEpisode(episodeIndex + 1) }, barFocus,
-                        enabled = episodeIndex < source.episodes.lastIndex, shortcutKey = 3,
+                        dimmed = episodeIndex >= source.episodes.lastIndex, shortcutKey = 3,
+                    )
+                    // 手动标注：片头结束处点一下记本剧片头长度，片尾开始处点一下记片尾长度，
+                    // 之后就靠这两个点自动跳，不再靠猜默认值。
+                    ControlButton(
+                        if (introSecondsOverride != null) "片头 ${introSecondsOverride} 秒" else "设片头",
+                        { onMarkIntro(); onInteraction() },
+                        barFocus,
+                        primary = introSecondsOverride != null,
+                    )
+                    ControlButton(
+                        if (outroSecondsOverride != null) "片尾 ${outroSecondsOverride} 秒" else "设片尾",
+                        { onMarkOutro(); onInteraction() },
+                        barFocus,
+                        primary = outroSecondsOverride != null,
                     )
                     if (!compact) Spacer(Modifier.weight(1f))
+                    // 弹幕开关放在这儿：人就在播放页，按一下开、再按一下关，不用退回设置
+                    ControlButton(
+                        if (danmakuEnabled) "弹幕 开" else "弹幕 关",
+                        { onToggleDanmaku(); onInteraction() },
+                        barFocus,
+                    )
+                    // 字幕：点开就是「网上找字幕」的列表，加载过的这里会显示成亮着的状态
+                    ControlButton(
+                        subtitleLabel,
+                        { onPanel(PlayerPanel.Subtitles); onInteraction() },
+                        barFocus,
+                        primary = subtitleActive,
+                    )
                     ControlButton(formatPlaybackSpeed(speed), onCycleSpeed, barFocus)
+                    // 不感兴趣：不是删片，是告诉画像"这类别推了"，按一次这个类型就降权
+                    ControlButton("不感兴趣", { onNotInterested(); onInteraction() }, barFocus)
+                    ControlButton(if (favorited) "已追剧" else "追剧", {
+                        onToggleFavorite(); onInteraction()
+                    }, barFocus, primary = favorited)
                     if (!sidebarOpen) {
                         ControlButton("设置", {
                             settingsOpened = true
@@ -174,6 +223,14 @@ internal fun PlayerControls(
                 onIntroSeconds = onIntroSeconds,
                 onEpisode = onEpisode,
                 onSource = onSource,
+                subtitleTracks = subtitleTracks,
+                subtitleStatus = subtitleStatus,
+                subtitleSelected = subtitleSelected,
+                onPickSubtitle = onPickSubtitle,
+                onRescanSubtitle = onRescanSubtitle,
+                subtitleOffsetMs = subtitleOffsetMs,
+                onShiftSubtitle = onShiftSubtitle,
+                subtitleLabel = subtitleLabel,
                 modifier = Modifier.align(Alignment.TopEnd).width(sidebarWidth).fillMaxHeight(),
             )
         }
@@ -187,18 +244,29 @@ internal fun ControlButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     primary: Boolean = false,
+    dimmed: Boolean = false,
     shortcutKey: Int? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(if (primary) 24.dp else 10.dp)
+    // 注意：这里不用 Button 的 enabled=false。Compose 会把禁用按钮直接踢出焦点遍历，
+    // 遥控器从「暂停」往右就会一口气跳过整排按钮。禁用只做视觉变暗，焦点仍然要能停在上面。
     Button(
         onClick = onClick, enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
-            .border(2.dp, if (focused && enabled) Color(0xFF7AE2BA) else Color.Transparent, shape),
+            .border(2.dp, if (focused) Color(0xFF7AE2BA) else Color.Transparent, shape),
         shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = when { primary -> Color.White; focused -> Color.White.copy(alpha = 0.18f); else -> Color.Transparent },
-            contentColor = if (primary) Color(0xFF101614) else Color.White.copy(alpha = 0.9f),
+            containerColor = when {
+                primary -> Color.White
+                focused -> Color.White.copy(alpha = 0.18f)
+                else -> if (dimmed) Color.White.copy(alpha = 0.04f) else Color.Transparent
+            },
+            contentColor = when {
+                primary -> Color(0xFF101614)
+                dimmed -> Color.White.copy(alpha = if (focused) 0.72f else 0.42f)
+                else -> Color.White.copy(alpha = 0.9f)
+            },
             disabledContainerColor = Color.Transparent, disabledContentColor = Color.White.copy(alpha = 0.3f),
         ),
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
@@ -206,7 +274,7 @@ internal fun ControlButton(
         Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
         if (shortcutKey != null) {
             Spacer(Modifier.width(6.dp))
-            ShortcutKeyLabel(shortcutKey, enabled)
+            ShortcutKeyLabel(shortcutKey, true)
         }
     }
 }

@@ -6,3 +6,8 @@
 -keepclassmembers class com.tvbox.app.data.** {
     public static ** Companion;
 }
+
+# MQTT（Paho）：反射加载 ssl / websocket 的可选实现，R8 一旦裁掉会在运行时抛
+# ClassNotFoundException；整包保留最省心。
+-keep class org.eclipse.paho.client.mqttv3.** { *; }
+-dontwarn org.eclipse.paho.**

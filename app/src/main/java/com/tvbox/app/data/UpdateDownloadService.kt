@@ -16,7 +16,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,41 +77,23 @@ class UpdateDownloadService : Service() {
                     val partial = File("$path.part")
                     val directory = target.parentFile ?: throw IOException("下载目录不可用")
                     if (!directory.isDirectory && !directory.mkdirs()) throw IOException("无法创建下载目录")
-                    val request = Request.Builder().url(url).header("User-Agent", "TVBox-Android").build()
-                    val call = client.newCall(request)
-                    val cancellation = coroutineContext[Job]?.invokeOnCompletion { if (it != null) call.cancel() }
-                    try {
-                        call.execute().use { response ->
-                            if (!response.isSuccessful) throw IOException("更新下载失败：HTTP ${response.code}")
-                            val total = response.body.contentLength().takeIf { it > 0 } ?: size
-                            var received = 0L
-                            var notifiedAt = 0L
-                            response.body.byteStream().use { input ->
-                                partial.outputStream().use { output ->
-                                    val buffer = ByteArray(32 * 1024)
-                                    while (true) {
-                                        coroutineContext.ensureActive()
-                                        val count = input.read(buffer)
-                                        if (count < 0) break
-                                        output.write(buffer, 0, count)
-                                        received += count
-                                        states[path] = AppDownloadStatus(received, total)
-                                        val now = android.os.SystemClock.elapsedRealtime()
-                                        if (now - notifiedAt >= 1_000) {
-                                            getSystemService(NotificationManager::class.java)
-                                                .notify(NOTIFICATION_ID, notification(received, total))
-                                            notifiedAt = now
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } finally { cancellation?.dispose() }
+                    // 优先 4 段并发：CDN 与镜像通常支持 Range，单线程 250KB/s 的线
+                    // 并发后能到 1MB/s 上下，5MB 的包从 20 秒压到 5 秒左右。
+                    var ok = false
+                    if (size > 0) {
+                        ok = runCatching { downloadParallel(url, partial, size, path) }
+                            .onFailure { Log.w("TVBoxUpdate", "parallel failed, fallback: ${it.message}") }
+                            .getOrDefault(false)
+                    }
+                    if (!ok) {
+                        partial.delete()
+                        downloadSingle(url, partial, path, size)
+                    }
                     verifyUpdateApk(partial, size, sha)
                     if (!partial.renameTo(target)) throw IOException("无法保存已下载的安装包")
                 }
                 states[path] = AppDownloadStatus(target.length(), target.length(), complete = true)
-                Log.i("TVBoxUpdate", "Fallback download completed and verified")
+                Log.i("TVBoxUpdate", "download completed and verified")
             } catch (cancelled: CancellationException) {
                 if (states[path]?.error == null) states[path] = AppDownloadStatus(error = "下载已中断，请重试")
                 throw cancelled
@@ -125,6 +110,93 @@ class UpdateDownloadService : Service() {
             }
         }
         return START_REDELIVER_INTENT
+    }
+
+
+    /** 4 段并发下载；服务器不支持 Range 或任何一段失败就返回 false，由调用方回退单线程。 */
+    private suspend fun downloadParallel(url: String, partial: File, total: Long, path: String): Boolean =
+        coroutineScope {
+            val segments = 4
+            val segSize = (total + segments - 1) / segments
+            val raf = java.io.RandomAccessFile(partial, "rw")
+            try {
+                raf.setLength(total)
+                val received = java.util.concurrent.atomic.AtomicLong(0)
+                val lastNotify = java.util.concurrent.atomic.AtomicLong(0)
+                (0 until segments).map { index ->
+                    async {
+                        val start = index * segSize
+                        val end = minOf(total - 1, start + segSize - 1)
+                        if (start > end) return@async
+                        val request = Request.Builder().url(url)
+                            .header("User-Agent", "TVBox-Android")
+                            .header("Range", "bytes=$start-$end")
+                            .build()
+                        client.newCall(request).execute().use { response ->
+                            if (response.code != 206) throw IOException("分段下载不支持：HTTP ${response.code}")
+                            response.body.byteStream().use { input ->
+                                val buffer = ByteArray(64 * 1024)
+                                var pos = start
+                                while (true) {
+                                    coroutineContext.ensureActive()
+                                    val count = input.read(buffer)
+                                    if (count < 0) break
+                                    synchronized(raf) {
+                                        raf.seek(pos)
+                                        raf.write(buffer, 0, count)
+                                    }
+                                    pos += count
+                                    val now = received.addAndGet(count.toLong())
+                                    states[path] = AppDownloadStatus(now, total)
+                                    val clock = android.os.SystemClock.elapsedRealtime()
+                                    if (clock - lastNotify.get() >= 1_000 &&
+                                        lastNotify.compareAndSet(lastNotify.get(), clock)
+                                    ) {
+                                        runCatching {
+                                            getSystemService(NotificationManager::class.java)
+                                                .notify(NOTIFICATION_ID, notification(now, total))
+                                        }
+                                    }
+                                }
+                                if (pos != end + 1) throw IOException("分段长度不符")
+                            }
+                        }
+                    }
+                }.awaitAll()
+                true
+            } finally {
+                runCatching { raf.close() }
+            }
+        }
+
+    /** 单线程兜底，协议最保守。 */
+    private fun downloadSingle(url: String, partial: File, path: String, size: Long) {
+        val request = Request.Builder().url(url).header("User-Agent", "TVBox-Android").build()
+        val call = client.newCall(request)
+        call.execute().use { response ->
+            if (!response.isSuccessful) throw IOException("更新下载失败：HTTP ${response.code}")
+            val total = response.body.contentLength().takeIf { it > 0 } ?: size
+            var received = 0L
+            var notifiedAt = 0L
+            response.body.byteStream().use { input ->
+                partial.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                        received += count
+                        states[path] = AppDownloadStatus(received, total)
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        if (now - notifiedAt >= 1_000) {
+                            getSystemService(NotificationManager::class.java)
+                                .notify(NOTIFICATION_ID, notification(received, total))
+                            notifiedAt = now
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {

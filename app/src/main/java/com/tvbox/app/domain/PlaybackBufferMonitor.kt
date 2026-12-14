@@ -19,6 +19,7 @@ data class PlaybackBufferReadyResult(
 )
 
 class PlaybackBufferMonitor(
+    private val startupBufferThresholdMs: Long = DEFAULT_STARTUP_BUFFER_THRESHOLD_MS,
     private val continuousBufferThresholdMs: Long = DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS,
     private val seekGraceMs: Long = DEFAULT_SEEK_GRACE_MS,
     private val frequentBufferWindowMs: Long = DEFAULT_FREQUENT_BUFFER_WINDOW_MS,
@@ -81,9 +82,10 @@ class PlaybackBufferMonitor(
         if (currentBufferIssueReported) return null
         pruneCompletedBuffers(nowMs)
         val reason = when {
-            durationMs >= continuousBufferThresholdMs -> if (currentBufferIsStartup) {
-                SlowBufferReason.StartupTooLong
-            } else SlowBufferReason.ContinuousBufferTooLong
+            // 起播阈值 5 秒：晚上线路本来就慢，2.5/3.5 秒都会把整排源全跳光，最后一条都播不了。
+            // 宁可多等两秒，也别把慢线误杀。
+            currentBufferIsStartup && durationMs >= startupBufferThresholdMs -> SlowBufferReason.StartupTooLong
+            !currentBufferIsStartup && durationMs >= continuousBufferThresholdMs -> SlowBufferReason.ContinuousBufferTooLong
             !currentBufferFromSeek && completedBuffers.size >= frequentBufferCount -> SlowBufferReason.FrequentBuffering
             !currentBufferFromSeek && completedBuffers.sumOf { it.durationMs } >= cumulativeBufferThresholdMs ->
                 SlowBufferReason.CumulativeBufferTooLong
@@ -150,7 +152,8 @@ class PlaybackBufferMonitor(
     )
 
     companion object {
-        const val DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS = 5_000L
+        const val DEFAULT_STARTUP_BUFFER_THRESHOLD_MS = 10_000L
+        const val DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS = 8_000L
         const val DEFAULT_SEEK_GRACE_MS = 3_000L
         const val DEFAULT_FREQUENT_BUFFER_WINDOW_MS = 60_000L
         const val DEFAULT_FREQUENT_BUFFER_COUNT = 3

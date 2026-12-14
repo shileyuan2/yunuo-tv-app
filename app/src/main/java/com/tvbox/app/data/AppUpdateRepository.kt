@@ -107,9 +107,12 @@ class DefaultAppUpdateRepository(
 
     override suspend fun downloadUpdate(update: AppUpdate, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         // 下载前对候选镜像做首字节测速，挑最快的，避免"能连但极慢"
-        val update = update.copy(
-            apkUrl = UpdateMirrors.pickFastest(UpdateMirrors.apkCandidates(update.apkUrl), client),
+        // 拿到排好序的全部候选：镜像会在下载途中失效，只留一个最快的话失败就彻底没法救
+        val candidates = UpdateMirrors.rankCandidates(
+            UpdateMirrors.apkCandidates(update.apkUrl),
+            client,
         )
+        val update = update.copy(apkUrl = candidates.firstOrNull() ?: update.apkUrl)
         val manager = downloadManager
         var task = downloadMutex.withLock {
             val existing = readTask()
@@ -143,6 +146,10 @@ class DefaultAppUpdateRepository(
         try {
             if (task.appDownloader) return@withContext downloadInApp(task, onProgress)
             var lastProgress = Int.MIN_VALUE
+            // 卡住保护：有的镜像能建连但一个字节也不给，DownloadManager 会一直 PENDING，
+            // 界面上就是永远 0%。超过 45 秒没进展就换下一个候选地址重下。
+            var lastReceivedBytes = -1L
+            var lastMovedAt = System.currentTimeMillis()
             while (true) {
                 var status = DownloadManager.STATUS_PENDING
                 var reason = 0
@@ -165,8 +172,45 @@ class DefaultAppUpdateRepository(
                     return@withContext downloadInApp(task, onProgress)
                 }
                 if (status == DownloadManager.STATUS_FAILED) {
-                    throw IOException(if (reason == DownloadManager.ERROR_INSUFFICIENT_SPACE) "设备存储空间不足，请清理后重试"
-                        else "更新下载失败（系统错误 $reason），请重试")
+                    // 空间不足是硬错误，换镜像也没用，直接告诉用户
+                    if (reason == DownloadManager.ERROR_INSUFFICIENT_SPACE) {
+                        throw IOException("设备存储空间不足，请清理后重试")
+                    }
+                    // 其余情况多半是这个镜像对这份安装包返回了 404：换下一个镜像，
+                    // 同时换成应用内下载器，避免再排进系统下载队列里继续失败。
+                    val nextUrl = nextCandidate(candidates, update.apkUrl)
+                    if (nextUrl != null) {
+                        android.util.Log.w(
+                            "TVBoxUpdate",
+                            "mirror failed reason=$reason url=${update.apkUrl}; retry with $nextUrl",
+                        )
+                        task = task.copy(
+                            id = 0,
+                            appDownloader = true,
+                            filePath = "${task.filePath}.retry.apk",
+                            manifest = task.manifest.copy(apkUrl = nextUrl),
+                        )
+                        downloadMutex.withLock { saveTask(task) }
+                        return@withContext downloadInApp(task, onProgress)
+                    }
+                    throw IOException(describeDownloadFailure(reason))
+                }
+                if (received != lastReceivedBytes) {
+                    lastReceivedBytes = received
+                    lastMovedAt = System.currentTimeMillis()
+                } else if (!task.appDownloader && System.currentTimeMillis() - lastMovedAt > 45_000L) {
+                    val nextUrl = nextCandidate(candidates, update.apkUrl)
+                    if (nextUrl != null) {
+                        android.util.Log.w("TVBoxUpdate", "download stalled at $received; retry with $nextUrl")
+                        task = task.copy(
+                            id = 0,
+                            appDownloader = true,
+                            filePath = "${task.filePath}.slow.apk",
+                            manifest = task.manifest.copy(apkUrl = nextUrl),
+                        )
+                        downloadMutex.withLock { saveTask(task) }
+                        return@withContext downloadInApp(task, onProgress)
+                    }
                 }
                 val progress = if (total > 0) ((received * 100) / total).toInt().coerceIn(0, 99) else -1
                 if (lastProgress != progress) { onProgress(progress); lastProgress = progress }
@@ -278,6 +322,24 @@ private data class UpdateManifestDto(
     @SerialName("force") val force: Boolean = false,
     @SerialName("changelog") val changelog: List<String> = emptyList(),
 )
+
+
+/** 取下一个还没试过的镜像地址，全部试过则返回 null。 */
+private fun nextCandidate(candidates: List<String>, current: String): String? {
+    val index = candidates.indexOf(current)
+    if (index < 0) return candidates.firstOrNull()
+    return candidates.getOrNull(index + 1)
+}
+
+/** 把 DownloadManager 的数字错误码翻成人话，别让用户只看到「系统错误 404」。 */
+private fun describeDownloadFailure(reason: Int): String = when (reason) {
+    DownloadManager.ERROR_INSUFFICIENT_SPACE -> "设备存储空间不足，请清理后重试"
+    DownloadManager.ERROR_UNHANDLED_HTTP_CODE, 404 -> "更新地址已失效（服务器返回 404），已尝试全部镜像，请稍后再试或手动安装"
+    DownloadManager.ERROR_HTTP_DATA_ERROR -> "下载过程中连接中断，请检查网络后重试"
+    DownloadManager.ERROR_TOO_MANY_REDIRECTS -> "下载地址跳转异常，已尝试全部镜像"
+    DownloadManager.ERROR_CANNOT_RESUME, DownloadManager.ERROR_FILE_ERROR -> "本地文件写入失败，请重启电视后重试"
+    else -> "更新下载失败（错误码 $reason），已尝试全部镜像"
+}
 
 private const val UPDATE_MANIFEST_URL = "https://gitee.com/zhen-xin/tv-box/raw/main/update.json"
 private const val USER_AGENT = "TVBox-Android"

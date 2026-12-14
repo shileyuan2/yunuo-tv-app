@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tvbox.app.data.userAiRequestConfigOrNull
 import com.tvbox.app.domain.Movie
 import com.tvbox.app.domain.PlayEpisode
 import com.tvbox.app.domain.PlaybackAgent
@@ -79,6 +80,7 @@ fun DetailScreen(
     state: TvBoxUiState,
     actions: TvBoxViewModel,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     PageSurface { padding ->
         when {
             state.detailLoading -> LoadingState(text = "正在加载详情", modifier = Modifier.padding(padding))
@@ -100,10 +102,12 @@ fun DetailScreen(
                         .padding(padding),
                 ) {
                     val compact = maxHeight < 560.dp
-                    val posterWidth = if (compact) 118.dp else 210.dp
+                    val posterWidth = if (compact) 132.dp else 210.dp
                     val horizontalGap = if (compact) 16.dp else 28.dp
-                    val headerMaxHeight = if (compact) 190.dp else 320.dp
-                    val descriptionLines = if (compact) 2 else 5
+                    // 简介以前被裁在 190dp 的头部里，电视上根本看不到第二行以后的字。
+                    // 头部整体加高，简介固定给 3 行，下面「播放线路」自然就被推下去了。
+                    val headerMaxHeight = if (compact) 268.dp else 360.dp
+                    val descriptionLines = if (compact) 3 else 6
                     val sectionGap = if (compact) 12.dp else 24.dp
                     val selectedSource = movie.playSources.getOrNull(state.selectedSourceIndex)
                     val canPlay = selectedSource?.episodes?.isNotEmpty() == true
@@ -146,39 +150,26 @@ fun DetailScreen(
                                         SmallMeta(movie.remarks)
                                     }
                                 }
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Button(
-                                        onClick = {
-                                            actions.openPlayer(
-                                                state.selectedSourceIndex,
-                                                state.selectedEpisodeIndex,
-                                            )
-                                        },
-                                        enabled = canPlay,
-                                    ) {
-                                        Text("立即播放")
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Button(onClick = actions::goBack) {
-                                        Text("返回")
-                                    }
-                                }
+                                // 详情页右上角不再放「立即播放 / 换海报 / 返回」：
+                                // 选集按确认就直接起播，返回键本来就能回，这三个按钮纯占位。
                             }
                             Spacer(modifier = Modifier.height(if (compact) 10.dp else 18.dp))
                             InfoLine(label = "主演", value = movie.actor)
                             InfoLine(label = "导演", value = movie.director)
                             InfoLine(label = "地区", value = movie.area)
                             InfoLine(label = "语言", value = movie.language)
-                            Spacer(modifier = Modifier.height(if (compact) 8.dp else 12.dp))
-                            Text(
-                                text = movie.description.ifBlank { "暂无简介" },
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = descriptionLines,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
+                    // 简介独立成一行铺满屏宽，不再挤在头部右栏里被 heightIn 裁掉。
+                    Spacer(modifier = Modifier.height(if (compact) 8.dp else 12.dp))
+                    Text(
+                        text = movie.description.ifBlank { "暂无简介" },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = descriptionLines,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Spacer(modifier = Modifier.height(sectionGap))
                     Text(
                         text = "播放线路",
@@ -201,6 +192,7 @@ fun DetailScreen(
                         selectedIndex = state.selectedSourceIndex,
                         selectedEpisodeIndex = state.selectedEpisodeIndex,
                         playbackHealth = state.playbackHealth,
+                        searchingHint = state.historyResume?.searching == true,
                         onSelect = actions::selectPlaySource,
                     )
                     Spacer(modifier = Modifier.height(if (compact) 10.dp else 16.dp))
@@ -224,10 +216,15 @@ private fun PlaySourceTabs(
     selectedEpisodeIndex: Int,
     playbackHealth: PlaybackHealthSnapshot,
     onSelect: (Int) -> Unit,
+    searchingHint: Boolean = false,
 ) {
     val sources = movie.playSources
     if (sources.isEmpty()) {
-        Text("暂无可播放源", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // 从历史秒开这几秒里：占位片子还没接上线路，别写「暂无可播放源」吓人。
+        Text(
+            text = if (searchingHint) "正在接上次的线路…马上从断点接着播" else "暂无可播放源",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         return
     }
     val playbackAgent = remember { PlaybackAgent() }

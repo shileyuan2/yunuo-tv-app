@@ -45,9 +45,11 @@ android {
         applicationId = "com.yunuo.tv"
         minSdk = 28
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.4.0"
+        versionCode = 187
+        versionName = "1.9.19"
         buildConfigField("String", "PLATFORM_LIVE_SERVICE_URL", platformLiveServiceUrl.toBuildConfigString())
+        buildConfigField("String", "PROFILE_GH_TOKEN", configProperty("PROFILE_GH_TOKEN").toBuildConfigString())
+        buildConfigField("String", "DIAG_TOKEN", "\"" + (project.findProperty("TVBOX_DIAG_TOKEN") as String? ?: "") + "\"")
     }
 
     signingConfigs {
@@ -78,6 +80,10 @@ android {
                 "proguard-rules.pro",
             )
         }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildFeatures {
@@ -116,18 +122,29 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.androidx.tv.foundation)
     implementation(libs.androidx.tv.material)
     implementation(libs.coil.compose)
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.zxing.core)
+    implementation(libs.paho.mqtt)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.tooling.preview)
 
     testImplementation(libs.junit)
 }
+
+
+
+
+

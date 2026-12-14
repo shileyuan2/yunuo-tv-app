@@ -24,7 +24,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal sealed interface PhoneFormSubmission {
-    data object Accepted : PhoneFormSubmission
+    /** summary 会显示在手机端的「已同步」页面，用来汇报这一批的明细 */
+    data class Accepted(val summary: String? = null) : PhoneFormSubmission
     data class Invalid(val message: String) : PhoneFormSubmission
     data class Inactive(val message: String) : PhoneFormSubmission
 }
@@ -39,7 +40,7 @@ internal class PhoneFormServer(
     parentScope: CoroutineScope,
     private val submitPath: String,
     private val renderForm: (token: String, values: Map<String, String>, error: String?) -> String,
-    private val savedPage: () -> String,
+    private val savedPage: (String?) -> String,
     private val onSubmit: suspend (Map<String, String>) -> PhoneFormSubmission,
     private val onDelivered: suspend () -> Unit = {},
     private val onExpired: suspend () -> Unit = {},
@@ -65,7 +66,10 @@ internal class PhoneFormServer(
         val socket = ServerSocket()
         try {
             val host = hostProvider()
-            socket.bind(InetSocketAddress(InetAddress.getByName(host), 0), 8)
+            // 绑所有网卡（0.0.0.0）：万一探测到的 IP 属于已断开的接口，绑具体 IP 会直接失败，
+            // 手机也就永远打不开。绑 0.0.0.0 保证同一局域网任一地址都能连进来。
+            socket.reuseAddress = true
+            socket.bind(InetSocketAddress(0), 8)
             synchronized(lock) {
                 check(scope.isActive && !closed.get() && listener == null) { EXPIRED_MESSAGE }
                 listener = socket
@@ -137,7 +141,7 @@ internal class PhoneFormServer(
                 method == "POST" && (path == submitPath || path == dataRoute?.path) -> {
                     if (headers["transfer-encoding"] != null) throw BadRequest()
                     val length = headers["content-length"]?.toIntOrNull() ?: throw BadRequest()
-                    if (length !in 0..4_096) {
+                    if (length !in 0..32_768) {
                         respondMessage(socket, 413, "输入内容过长。")
                         return
                     }
@@ -161,10 +165,10 @@ internal class PhoneFormServer(
                         return
                     }
                     when (val result = onSubmit(values)) {
-                        PhoneFormSubmission.Accepted -> {
+                        is PhoneFormSubmission.Accepted -> {
                             accepted.set(true)
                             delivered = true
-                            respond(socket, 200, savedPage())
+                            respond(socket, 200, savedPage(result.summary))
                         }
                         is PhoneFormSubmission.Invalid -> {
                             claimed.set(false)
@@ -278,19 +282,45 @@ internal class PhoneFormServer(
 internal fun phoneFormDocument(content: String): String = """
     <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>TVBox 手机输入</title><style>
-    body{margin:0;background:#101614;color:#f3f6f4;font:20px system-ui,sans-serif;padding:24px 16px} .panel{max-width:480px;margin:8vh auto;padding:24px;border:1px solid #496358;border-radius:18px;background:#1b2520}h1{font-size:26px}p{line-height:1.6}input,button{box-sizing:border-box;width:100%;padding:16px;font:inherit;border-radius:10px;margin-top:16px}input{border:1px solid #809b8e;background:#101614;color:white}button{background:#7ae2ba;border:0;color:#10251b;font-weight:bold}.error{color:#ffb4ab}
+    body{margin:0;background:#101614;color:#f3f6f4;font:20px system-ui,sans-serif;padding:24px 16px} .panel{max-width:480px;margin:8vh auto;padding:24px;border:1px solid #496358;border-radius:18px;background:#1b2520}h1{font-size:26px}p{line-height:1.6}input,textarea,button{box-sizing:border-box;width:100%;padding:16px;font:inherit;border-radius:10px;margin-top:16px}input,textarea{border:1px solid #809b8e;background:#101614;color:white}button{background:#7ae2ba;border:0;color:#10251b;font-weight:bold}.error{color:#ffb4ab}
     </style></head><body>$content</body></html>
 """.trimIndent()
 
 internal fun String.phoneFormEscape(): String = replace("&", "&amp;").replace("<", "&lt;")
     .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
-internal fun phoneFormLocalAddress(): String = NetworkInterface.getNetworkInterfaces().toList()
-    .filter { it.isUp && !it.isLoopback }
-    .flatMap { it.inetAddresses.toList() }
-    .filterIsInstance<Inet4Address>()
-    .firstOrNull { it.isSiteLocalAddress && !it.isLoopbackAddress }?.hostAddress
-    ?: error("未找到局域网地址。手机和盒子需要处于可互通的同一局域网。")
+/**
+ * 选出手机最可能连得上的那个局域网 IPv4。
+ *
+ * 电视上常有多个网卡（有线、WiFi、蓝牙、虚拟网卡），以前取「第一个」，
+ * 运气不好就取到一条手机根本到不了的地址，扫码直接连接失败。
+ * 这里按接口类型 + 网段可信度排序：WiFi 优先、192.168 段优先。
+ */
+internal fun phoneFormLocalAddress(): String {
+    val candidates = NetworkInterface.getNetworkInterfaces().toList()
+        .filter { it.isUp && !it.isLoopback }
+        .sortedByDescending { iface ->
+            val name = iface.name.lowercase()
+            when {
+                name.startsWith("wlan") -> 3
+                name.startsWith("ap") -> 2
+                name.startsWith("eth") -> 1
+                else -> 0
+            }
+        }
+        .flatMap { it.inetAddresses.toList() }
+        .filterIsInstance<Inet4Address>()
+        .filter { it.isSiteLocalAddress && !it.isLoopbackAddress }
+        .mapNotNull { it.hostAddress }
+        .distinct()
+    return candidates.minByOrNull { address ->
+        when {
+            address.startsWith("192.168.") -> 0
+            address.startsWith("10.") -> 1
+            else -> 2
+        }
+    } ?: error("未找到局域网地址。手机和电视需要连同一个 WiFi。")
+}
 
 private const val EXPIRED_MESSAGE = "二维码已失效，请回到电视重新打开。"
 internal const val PHONE_FORM_TTL_MILLIS = 5 * 60_000L

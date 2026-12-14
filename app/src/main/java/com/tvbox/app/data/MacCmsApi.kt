@@ -31,10 +31,31 @@ object MacCmsNetwork {
         explicitNulls = false
     }
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS)
+    internal val client = OkHttpClient.Builder()
+        .dns(com.tvbox.app.data.DohDns)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            val started = System.currentTimeMillis()
+            try {
+                val response = chain.proceed(request)
+                com.tvbox.app.data.DiagLog.add(
+                    "${response.code} ${request.url} ${System.currentTimeMillis() - started}ms len=${response.body?.contentLength() ?: -1}",
+                )
+                response
+            } catch (error: Exception) {
+                com.tvbox.app.data.DiagLog.add(
+                    "ERR ${request.url} ${System.currentTimeMillis() - started}ms " +
+                        "${error::class.java.simpleName}: ${error.message}",
+                )
+                throw error
+            }
+        }
+        // 采集源质量参差：慢源拖着不放会把片库的续拉卡死在「转圈」。
+        // 单次请求最多给它 14 秒，超了就当作这一页失败，交给上层跳页继续。
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .writeTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(14, TimeUnit.SECONDS)
         .build()
 
     private val apis = ConcurrentHashMap<String, MacCmsApi>()

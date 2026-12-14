@@ -14,6 +14,7 @@ interface HistoryRepository {
     suspend fun getHistory(): List<WatchHistoryItem>
     suspend fun saveProgress(item: WatchHistoryItem): List<WatchHistoryItem>
     suspend fun clearHistory(): List<WatchHistoryItem>
+    suspend fun removeEntry(apiLineId: String, movieId: Int): List<WatchHistoryItem>
 }
 
 class SharedHistoryRepository(context: Context) : HistoryRepository {
@@ -51,6 +52,17 @@ class SharedHistoryRepository(context: Context) : HistoryRepository {
             emptyList()
         }
     }
+
+    override suspend fun removeEntry(apiLineId: String, movieId: Int): List<WatchHistoryItem> =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                val left = readHistory().filterNot { it.apiLineId == apiLineId && it.movieId == movieId }
+                check(prefs.edit().putString(KEY_ITEMS, json.encodeToString(left)).commit()) {
+                    "Unable to save watch history"
+                }
+                left
+            }
+        }
 
     private fun readHistory(): List<WatchHistoryItem> {
         val raw = prefs.getString(KEY_ITEMS, null) ?: return emptyList()

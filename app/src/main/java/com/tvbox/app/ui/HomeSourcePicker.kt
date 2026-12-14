@@ -53,7 +53,12 @@ internal fun HomeSourcePicker(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sources = remember(lines, picker) { picker.order(lines.distinctBy { it.id }) }
+    // 扩展源（Conflux）排在最前面：它们是新装的、用户最想先看到的那几条。
+    val sources = remember(lines, picker) {
+        val ordered = lines.distinctBy { it.id }
+            .sortedBy { if (it.id.startsWith("conflux:")) 0 else 1 }
+        picker.order(ordered)
+    }
     val recommendation = picker.recommendation(sources)
     val focusId = when {
         picker.testing -> null
@@ -188,6 +193,9 @@ private fun HomeSourceRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(source.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (source.id.startsWith("conflux:")) {
+            Text("扩展", color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
+        }
         if (recommended) Text("推荐", color = colors.primary, style = MaterialTheme.typography.labelMedium)
         if (status.isNotEmpty()) {
             Text(status, color = when (probe?.status) {

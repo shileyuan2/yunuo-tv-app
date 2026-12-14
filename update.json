@@ -1,20 +1,13 @@
 {
-  "versionCode": 177,
-  "versionName": "1.9.10",
-  "apkUrl": "https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
-  "apkUrlMirrors": [
-    "https://gh-proxy.com/https://raw.githubusercontent.com/shileyuan2/yunuo-tv-app/main/apk/yunotv.apk",
-    "https://cdn.jsdelivr.net/gh/shileyuan2/yunuo-tv-app@main/apk/yunotv.apk"
-  ],
-  "apkSha256": "25dd3102ed9c555b7b8a2df1dea0173b375a01922056313725f1efd72fde0cd5",
-  "apkSize": 6371645,
+  "versionCode": 47,
+  "versionName": "1.5.10",
+  "apkUrl": "https://github.com/shileyuan2/yunuo-tv-app/releases/download/v1.5.10/yunotv.apk",
+  "apkSha256": "14960d4276f83686a1ebbb7ead87885e39f892b728133b956694099dd7fe733e",
+  "apkSize": 5376591,
   "force": false,
-  "notes": "去掉 App 端 60 秒节流：服务器已按 15 秒去重，App 收到即弹窗出声。",
   "changelog": [
-    "移除 App 内「60 秒内事件合并、只响一声」逻辑：真实门铃不再被 App 节流，每条消息都完整弹窗 + 出声",
-    "去重统一交给服务器端 15 秒窗口，避免两层节奏错位",
-    "同 ts 防 QoS1 重投窗口由 60 秒缩短为 15 秒，与服务器窗口对齐",
-    "横幅不再显示「60 秒内第 N 次」，只标设备名与未出声原因",
-    "保留免打扰时段与播报总开关，二者仍可静音（测试门铃按钮无视它们）"
+    "底部轮播条不再是固定 8 部：除主视觉外，本页拿到的推荐全部进列表，可以一直左右滑到底",
+    "遥控器左右移动到末尾会自动绕回第一张，形成循环轮播",
+    "大跨度绕回时直接跳转，不会慢慢滚一长串"
   ]
 }

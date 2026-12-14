@@ -1,0 +1,69 @@
+{
+  "app": "yunuo",
+  "kind": "source-archive-manifest",
+  "updatedAt": "2026-12-10T08:59:45",
+  "note": "仅存档备查；unsupported 条目不会被 yono 订阅识别器导入。",
+  "sources": [
+    {
+      "label": "DRPY线路",
+      "kind": "drpy-py",
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/UndCover/PyramidStore@main/py.json",
+      "note": "type=3 的 py 爬虫规则，yono 无 Python/DRPY 运行时，识别器不导入",
+      "fetchedOk": true,
+      "siteCount": 23,
+      "cmsExtracted": 0,
+      "fetchBytes": 11386
+    },
+    {
+      "label": "小米",
+      "kind": "tvbox-csp",
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/ggrrttyyiii/CatVodSpider@main/json/demo.json",
+      "note": "type=3 csp_* 爬虫，规则在 spider jar/JS 内，不是 MacCMS 接口",
+      "fetchedOk": true,
+      "siteCount": 47,
+      "cmsExtracted": 0,
+      "fetchBytes": 21281
+    },
+    {
+      "label": "肥猫",
+      "kind": "tvbox-csp",
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/Lightconer/tvbox-ysc-config@main/output/feimao.json",
+      "note": "type=3 csp_* 爬虫，yono 识别器不导入",
+      "fetchedOk": true,
+      "siteCount": 40,
+      "cmsExtracted": 0,
+      "fetchBytes": 18366
+    },
+    {
+      "label": "盒子迷",
+      "kind": "mixed",
+      "sourceUrl": "http://etaishun.com/m3u8/hzm.json",
+      "note": "混合配置：其中 MacCMS provide/vod 接口已抽取进 vip-cms.json，其余 type=3 爬虫未导入",
+      "fetchedOk": true,
+      "siteCount": 74,
+      "cmsExtracted": 17,
+      "fetchBytes": 41224
+    },
+    {
+      "label": "肥猫2",
+      "kind": "gif-hidden",
+      "sourceUrl": "https://6296.kstore.vip/fm.gif",
+      "note": "TVBox 把配置藏在 GIF 图片里，不是 JSON；yono 订阅识别器无法解析",
+      "fetchedOk": true,
+      "siteCount": 0,
+      "cmsExtracted": 0,
+      "fetchBytes": 380035,
+      "parseError": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+      "label": "王二小",
+      "kind": "tvbox-portal",
+      "sourceUrl": "http://tvbox.xn--4kq62z5rby2qupq9ub.top/",
+      "note": "TVBox 门户/爬虫类配置；普通请求常返回页面，未从中导入 MacCMS 接口",
+      "fetchedOk": true,
+      "siteCount": 97,
+      "cmsExtracted": 0,
+      "fetchBytes": 33620
+    }
+  ]
+}

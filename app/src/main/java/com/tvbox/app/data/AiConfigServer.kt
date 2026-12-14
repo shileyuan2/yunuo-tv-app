@@ -80,7 +80,7 @@ private fun configPage(
     """.trimIndent()
 }
 
-internal fun aiConfigSavedPage(): String {
+internal fun aiConfigSavedPage(summary: String? = null): String {
     return """
         <!doctype html>
         <html lang="zh-CN">

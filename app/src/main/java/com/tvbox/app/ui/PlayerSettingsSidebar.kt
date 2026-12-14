@@ -54,6 +54,14 @@ internal fun PlayerSettingsSidebar(
     onIntroSeconds: (Int?) -> Unit,
     onEpisode: (Int) -> Unit,
     onSource: (Int) -> Unit,
+    subtitleTracks: List<com.tvbox.app.data.SubtitleTrack> = emptyList(),
+    subtitleStatus: String? = null,
+    subtitleSelected: String? = null,
+    onPickSubtitle: (com.tvbox.app.data.SubtitleTrack?) -> Unit = {},
+    onRescanSubtitle: () -> Unit = {},
+    subtitleOffsetMs: Long = 0L,
+    onShiftSubtitle: (Long) -> Unit = {},
+    subtitleLabel: String = "字幕",
     modifier: Modifier = Modifier,
 ) {
     val source = sources[sourceIndex]
@@ -113,6 +121,7 @@ internal fun PlayerSettingsSidebar(
                                 PlayerPanel.Intro -> introSkipLabel(introSeconds)
                                 PlayerPanel.Episodes -> episodeTitle
                                 PlayerPanel.Sources -> source.name
+                                PlayerPanel.Subtitles -> subtitleLabel
                                 else -> error("Expected a playback settings entry")
                             }
                             PlaybackSettingsRow(
@@ -187,6 +196,82 @@ internal fun PlayerSettingsSidebar(
                                     onSource(index)
                                     backToSettings()
                                 },
+                            )
+                        }
+                    }
+                    PlayerPanel.Subtitles -> SidebarList(contentModifier) {
+                        PlaybackSettingsRow(
+                            title = "关闭字幕",
+                            value = if (subtitleSelected == null) "当前未加载" else "不显示字幕",
+                            selected = subtitleSelected == null,
+                            modifier = Modifier.initialFocusWhen(subtitleSelected == null, initialFocus),
+                            onClick = {
+                                onPickSubtitle(null)
+                                backToSettings()
+                            },
+                        )
+                        PlaybackSettingsRow(
+                            title = "重新搜索",
+                            value = subtitleStatus ?: "网上找字幕",
+                            selected = false,
+                            modifier = Modifier.initialFocusWhen(subtitleSelected != null, initialFocus),
+                            onClick = onRescanSubtitle,
+                        )
+                        if (subtitleSelected != null) {
+                            PlaybackSettingsRow(
+                                title = "字幕提前 5 秒",
+                                value = "画面出来了字还没出来，用这个",
+                                selected = false,
+                                onClick = { onShiftSubtitle(-SUBTITLE_OFFSET_STEP_MS) },
+                            )
+                            PlaybackSettingsRow(
+                                title = "字幕延后 5 秒",
+                                value = "字先出来了画面还没到，用这个",
+                                selected = false,
+                                onClick = { onShiftSubtitle(SUBTITLE_OFFSET_STEP_MS) },
+                            )
+                            if (subtitleOffsetMs != 0L) {
+                                PlaybackSettingsRow(
+                                    title = "时间轴归零",
+                                    value = "当前偏移 ${if (subtitleOffsetMs > 0L) "+" else ""}${subtitleOffsetMs / 1000} 秒",
+                                    selected = false,
+                                    onClick = { onShiftSubtitle(-subtitleOffsetMs) },
+                                )
+                            }
+                        }
+                        if (subtitleTracks.isNotEmpty()) {
+                            Text(
+                                "共 ${subtitleTracks.size} 条，按语言和下载量排",
+                                color = SidebarMuted,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                            )
+                        }
+                        subtitleTracks.forEach { track ->
+                            PlaybackSettingsRow(
+                                title = track.fileName,
+                                value = "${track.language} · 下载 ${track.downloads}",
+                                selected = subtitleSelected == track.fileName,
+                                trailingText = if (subtitleSelected == track.fileName) "✓" else "",
+                                onClick = {
+                                    onPickSubtitle(track)
+                                    backToSettings()
+                                },
+                            )
+                        }
+                        if (subtitleTracks.isEmpty() && subtitleStatus == null) {
+                            Text(
+                                "正在搜索…",
+                                color = SidebarMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                            )
+                        } else if (subtitleTracks.isEmpty() && subtitleStatus != null) {
+                            Text(
+                                subtitleStatus.orEmpty(),
+                                color = SidebarMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
                             )
                         }
                     }
@@ -325,7 +410,11 @@ private val PlayerPanel.settingsTitle: String
         PlayerPanel.Intro -> "片头"
         PlayerPanel.Episodes -> "选集"
         PlayerPanel.Sources -> "线路"
+        PlayerPanel.Subtitles -> "字幕"
     }
+
+/** 字幕时间轴微调一次挪多少：网络源常带片头，字幕整体错位几秒到几十秒，按 5 秒一档调最顺手。 */
+private const val SUBTITLE_OFFSET_STEP_MS = 5_000L
 
 private fun Modifier.initialFocusWhen(useRequester: Boolean, requester: FocusRequester) =
     if (useRequester) focusRequester(requester) else this

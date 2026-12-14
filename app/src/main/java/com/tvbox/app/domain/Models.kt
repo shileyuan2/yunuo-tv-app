@@ -2,6 +2,7 @@ package com.tvbox.app.domain
 
 import kotlinx.serialization.Serializable
 
+@Serializable
 data class Category(
     val id: Int,
     val parentId: Int,
@@ -13,8 +14,11 @@ data class ApiLine(
     val id: String,
     val name: String,
     val baseUrls: List<String>,
+    /** 是否参与搜索；关掉后这条源照样能当首页源浏览，但搜索时不发请求 */
+    val searchEnabled: Boolean = true,
 )
 
+@Serializable
 data class Movie(
     val id: Int,
     val apiLineId: String,
@@ -48,6 +52,7 @@ data class Movie(
     }
 }
 
+@Serializable
 data class PlaySource(
     val name: String,
     val episodes: List<PlayEpisode>,
@@ -57,11 +62,13 @@ data class PlaySource(
     val movieId: Int? = null,
 )
 
+@Serializable
 data class PlayEpisode(
     val title: String,
     val url: String,
 )
 
+@Serializable
 data class PagedMovies(
     val page: Int,
     val pageCount: Int,

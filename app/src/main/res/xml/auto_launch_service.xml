@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  一个无障碍服务干两件事：
+  1) 开机后自动进入 YONOTV（只在开机 90 秒窗口内判断一次，不抢电视桌面）；
+  2) 电视助手：识别当前前台应用、按需截屏给 NAS 面板。
+  截图走无障碍的 takeScreenshot（Android 11+），设置里授权一次即可，
+  不用 MediaProjection，重启后不会弹授权框。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:description="@string/auto_launch_service_desc"
+    android:notificationTimeout="100" />

@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import com.tvbox.app.doorbell.DoorbellAlertActivity
 import com.tvbox.app.domain.PlaybackInterruptionPolicy
 
 internal class PlaybackSession {
@@ -48,7 +49,16 @@ internal fun BindPlaybackSession(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> session.foreground()
-                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> {
+                // 门铃横幅是盖在播放页上的透明窗口，只会带来一次 onPause。
+                // 这种情况不能暂停：用户要的是"门铃弹出来，片子照播"。
+                Lifecycle.Event.ON_PAUSE -> if (DoorbellAlertActivity.isShowing()) {
+                    // 什么都不做：保持前台状态、不暂停播放
+                } else {
+                    session.background()
+                    latestPlayer?.pause()
+                    latestInterrupted()
+                }
+                Lifecycle.Event.ON_STOP -> {
                     session.background()
                     latestPlayer?.pause()
                     latestInterrupted()
@@ -69,11 +79,13 @@ internal fun BindPlaybackSession(
                 if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) interrupt()
             }
             private fun interrupt() {
-                if (!session.interrupted) {
-                    session.interrupt()
-                    player?.pause()
-                    latestInterrupted()
-                }
+                if (session.interrupted) return
+                // 门铃播报会短暂要一次音频焦点（MAY_DUCK）。这段时间内的焦点变化不当作"被打断"，
+                // 否则片子照样会被暂停——用户要的是"门铃响，片子继续"。
+                if (DoorbellAlertActivity.isShowing()) return
+                session.interrupt()
+                player?.pause()
+                latestInterrupted()
             }
         }
         player?.addListener(listener)
