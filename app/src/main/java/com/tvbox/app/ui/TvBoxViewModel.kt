@@ -521,8 +521,7 @@ internal fun doubanFilterRowsFor(sections: List<com.tvbox.app.data.DoubanSection
     val groups = linkedMapOf<String, MutableList<Int>>()
     sections.forEachIndexed { index, section ->
         val group = doubanRowLabelFor(section.id, section.title)
-        // 用户明确要求：豆瓣站只留电影、电视剧，综艺 / 动漫两行直接不要
-        if (group == "综艺" || group == "动漫") return@forEachIndexed
+        // 豆瓣榜单原样分行：电影、电视剧、综艺、动漫都按豆瓣给的行展示，不再砍类型
         groups.getOrPut(group) { mutableListOf() } += index
     }
     return groups.map { (label, indices) -> DoubanFilterRow(label, indices) }

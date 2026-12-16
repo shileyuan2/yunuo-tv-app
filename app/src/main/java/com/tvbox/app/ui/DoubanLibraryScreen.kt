@@ -79,7 +79,7 @@ internal fun DoubanLibraryHome(state: TvBoxUiState, actions: TvBoxViewModel) {
 
         Spacer(Modifier.height(14.dp))
 
-        // 当前站只有一套分类。豆瓣站只要电影、电视剧两行（综艺 / 动漫已按用户要求去掉）。
+        // 当前站只有一套分类。豆瓣站按上游榜单原样分行：电影、电视剧、综艺、动漫都显示。
         val filterRows = doubanFilterRowsFor(state.doubanSections)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             filterRows.forEach { filterRow ->
