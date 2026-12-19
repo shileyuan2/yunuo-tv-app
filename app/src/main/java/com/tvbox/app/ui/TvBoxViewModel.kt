@@ -718,6 +718,17 @@ class TvBoxViewModel(
     private var updateJob: Job? = null
     private var coverTransferServer: CoverTransferServer? = null
 
+    // 观看时间线上报（NAS 8091 /events）：只在「开始看/换集/退出」时各报一次
+    private var tvlogLastKey: String? = null
+    private var tvlogLastItem: WatchHistoryItem? = null
+    private var tvlogExitReported: Boolean = false
+    @Volatile private var tvlogLiveExporter: (() -> Unit)? = null
+
+    /** 播放页注册"退出前强制同步播放器真实集数/进度"的出口，避免退出记录停留在旧的一集。 */
+    fun setPlaybackLiveExporter(exporter: (() -> Unit)?) {
+        tvlogLiveExporter = exporter
+    }
+
     /**
      * 打开「换海报」。
      *
@@ -904,11 +915,20 @@ class TvBoxViewModel(
                     backupProfileNow()
                 }
             }
-            // 看片过程中也每隔 20 分钟摸一次版本，有新包就在后台悄悄拉下来
+            // 看片过程中也每隔 20 分钟摸一次版本，有新包就在后台悄悄拉下来；
+            // 顺手兜底画像云备份：超过 12 小时没传成功就补一次（失败了下轮继续重试）
             viewModelScope.launch {
                 while (true) {
                     kotlinx.coroutines.delay(20 * 60 * 1000L)
                     if (_state.value.appSettings.checkUpdatesOnStartup) checkForAppUpdateInBackground()
+                    runCatching {
+                        if (com.tvbox.app.data.ProfileBackup.token().isNotBlank() &&
+                            _state.value.profileBackupBusy.not()
+                        ) {
+                            val since = System.currentTimeMillis() - com.tvbox.app.data.ProfileBackup.lastBackupAt()
+                            if (since > 12 * 3600_000L) backupProfileNow()
+                        }
+                    }
                 }
             }
         }
@@ -2421,6 +2441,7 @@ class TvBoxViewModel(
         _state.update { it.copy(profileBackupBusy = true, profileBackupMessage = "正在备份…") }
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { com.tvbox.app.data.ProfileBackup.upload() }
+            result.exceptionOrNull()?.let { android.util.Log.w("YonoProfile", "画像备份失败", it) }
             _state.update {
                 it.copy(
                     profileBackupBusy = false,
@@ -2450,6 +2471,15 @@ class TvBoxViewModel(
     /** 画像有变动就标记，攒够一段时间再传，别每看一集就往云上写一次。 */
     private var profileDirtyAt = 0L
     private var profileUploadJob: kotlinx.coroutines.Job? = null
+
+    /** 看片进度也算画像变动：看了超过 1 分钟就标记一下。
+     *  内部限流——已有待传的变动就攒着，刚传成功不到 30 分钟也不再触发，避免边看边频繁上传。 */
+    private fun markProfileDirtyFromPlayback() {
+        if (profileDirtyAt > 0L) return
+        val sinceLast = System.currentTimeMillis() - com.tvbox.app.data.ProfileBackup.lastBackupAt()
+        if (sinceLast < 30 * 60 * 1000L) return
+        markProfileDirty()
+    }
 
     fun markProfileDirty() {
         profileDirtyAt = System.currentTimeMillis()
@@ -5134,6 +5164,18 @@ class TvBoxViewModel(
             playedMovieId = source.movieId ?: movie.id,
             movieYear = movie.year.ifBlank { history?.movieYear.orEmpty() },
         )
+        // 观看时间线上报：同一部剧同一集只报一次 play_start，换集报 episode_change
+        runCatching {
+            val key = "${item.apiLineId}:${item.movieId}:${item.episodeIndex}"
+            val prev = tvlogLastItem
+            if (key != tvlogLastKey) {
+                val episodeChanged = prev != null && prev.movieId == item.movieId && prev.episodeIndex != item.episodeIndex
+                tvlogLastKey = key
+                tvlogExitReported = false
+                com.tvbox.app.data.PlaybackEventReporter.reportPlayStart(item, episodeChanged)
+            }
+            tvlogLastItem = item
+        }
         // 行为信号：这一集看了一半以上，就说明这类片子不是误点，给它加一分（每集只加一次）
         runCatching {
             val typeName = movie.typeName.trim()
@@ -5145,6 +5187,8 @@ class TvBoxViewModel(
                 markProfileDirty()
             }
         }
+        // 画像云备份：看了超过 1 分钟就算真在看，标记画像变动（内部限流，攒 5 分钟后上传）
+        runCatching { if (positionMs > 60_000L) markProfileDirtyFromPlayback() }
         viewModelScope.launch {
             historyWriteMutex.withLock {
                 runCatching { historyRepository.saveProgress(item) }
@@ -5153,6 +5197,17 @@ class TvBoxViewModel(
                     }
             }
         }
+    }
+
+    /** 退出播放时上报 play_exit（带最后进度）；退出前先从播放器同步一次真实集数和进度。 */
+    fun reportPlayExitIfAny() {
+        runCatching { tvlogLiveExporter?.invoke() }
+        if (tvlogExitReported) return
+        val item = tvlogLastItem ?: return
+        if (tvlogLastKey == null) return
+        tvlogExitReported = true
+        tvlogLastKey = null
+        runCatching { com.tvbox.app.data.PlaybackEventReporter.reportPlayExit(item) }
     }
 
     /** 历史页长按 OK：删掉这一条记录。 */
@@ -5215,6 +5270,7 @@ class TvBoxViewModel(
         val current = _state.value
         val handled = when (current.screen) {
             TvScreen.Player -> {
+                reportPlayExitIfAny()
                 stopHistoryRecovery()
                 _state.update {
                     it.copy(

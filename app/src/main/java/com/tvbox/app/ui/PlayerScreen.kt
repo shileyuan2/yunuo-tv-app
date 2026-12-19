@@ -179,17 +179,27 @@ fun PlayerScreen(
     fun isCurrentPlayback(): Boolean = player.currentMediaItem?.mediaId?.let {
         it == actions.state.value.currentPlaybackKey()
     } == true
-    fun saveCurrentProgress(positionMs: Long, durationMs: Long) {
+    fun saveCurrentProgress(positionMs: Long, durationMs: Long, force: Boolean = false) {
         val snapshot = loadedState.copy(playerEpisodeIndex = player.currentMediaItemIndex)
         val mediaId = player.currentMediaItem?.mediaId ?: return
-        if (mediaId != readyHistoryMediaId || mediaId != snapshot.currentPlaybackKey()) return
+        if (mediaId != snapshot.currentPlaybackKey()) return
+        if (!force && mediaId != readyHistoryMediaId) return
         if (durationMs > 0L) readyHistoryDurationMs = durationMs
-        val position = if (player.playbackState == Player.STATE_READY) positionMs
+        val position = if (player.playbackState == Player.STATE_READY || force) positionMs
             else resumeAnchor.positionForFailure(positionMs)
         actions.savePlaybackProgress(position, readyHistoryDurationMs, snapshot)
     }
     BindPlaybackSession(session, player) {
         saveCurrentProgress(player.currentPosition, player.duration.takeIf { it > 0 } ?: 0)
+    }
+    DisposableEffect(player, actions) {
+        actions.setPlaybackLiveExporter {
+            runCatching {
+                val duration = player.duration.takeIf { it > 0L } ?: readyHistoryDurationMs
+                saveCurrentProgress(player.currentPosition, duration, force = true)
+            }
+        }
+        onDispose { actions.setPlaybackLiveExporter(null) }
     }
     val playerFocusRequester = remember { FocusRequester() }
     var controlsVisible by remember { mutableStateOf(false) }
@@ -542,7 +552,15 @@ fun PlayerScreen(
         if (outroCountdown > 0) outroCountdown -= 1
         if (outroCountdown == 0) {
             outroArmed = true
-            actions.playNextEpisode()
+            val nextIndex = player.currentMediaItemIndex + 1
+            if (nextIndex in source.episodes.indices) {
+                saveCurrentProgress(player.currentPosition, player.duration.takeIf { it > 0L } ?: 0L)
+                player.seekTo(nextIndex, 0L)
+                beginEpisodeIntro()
+                session.play(player)
+                seekGesturePrompt = "自动播放  ${source.episodes[nextIndex].title}"
+                seekGesturePromptNonce++
+            }
         }
     }
     LaunchedEffect(state.playerEpisodeIndex, state.playerSourceIndex) {

@@ -570,9 +570,19 @@ class MainActivity : ComponentActivity() {
             importConfluxFileLauncher.launch(arrayOf("application/json", "text/plain", "text/*", "application/octet-stream"))
         }
         viewModel.syncVideoSources()
+        val now = System.currentTimeMillis()
+        if (lastTvlogPauseAt == 0L || now - lastTvlogPauseAt > 5_000L) {
+            com.tvbox.app.data.PlaybackEventReporter.reportAppOpen()
+        }
     }
 
+    private var lastTvlogPauseAt = 0L
+
     override fun onPause() {
+        lastTvlogPauseAt = System.currentTimeMillis()
+        if (viewModel.state.value.screen == TvScreen.Player) {
+            viewModel.reportPlayExitIfAny()
+        }
         WakeLaunch.isForeground = false
         com.tvbox.app.doorbell.DoorbellBus.appForeground = false
         searchMenuShortcut.reset()
