@@ -360,10 +360,10 @@ private fun HotColumn(state: TvBoxUiState, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = when {
-                    !filtering -> "片库热榜 ${names.size} 部"
-                    state.searchSuggestLoading -> "全网搜索中…"
-                    state.searchSuggestOnline -> "全网 ${names.size} 部"
-                    else -> "${names.size} 部"
+                    !filtering -> if (state.searchHotFromRank) "360kan 热榜 ${names.size} 部" else "片库热榜 ${names.size} 部"
+                    state.searchSuggestLoading -> "联想中…"
+                    state.searchSuggestOnline -> "联想 ${names.size} 条"
+                    else -> "全网 ${names.size} 部"
                 },
                 color = TvColors.TextSecondary,
                 style = MaterialTheme.typography.labelMedium,
@@ -373,11 +373,11 @@ private fun HotColumn(state: TvBoxUiState, modifier: Modifier = Modifier) {
         if (names.isEmpty()) {
             Text(
                 text = if (filtering) {
-                    if (state.searchSuggestLoading) "本地没对上，正在全网找……" else "全网也没搜到，换个词试试。"
+                    if (state.searchSuggestLoading) "正在联想……" else "没联想到相关的，直接按「搜索」试试。"
                 } else if (state.searchHotPool.isEmpty()) {
-                    "正在从片源拉取热榜……回车即刷新"
+                    "正在取热榜……"
                 } else {
-                    "这个源暂时没返回热榜，换个源再进一次。"
+                    "热榜暂时没取到，稍后回车刷新。"
                 },
                 color = TvColors.TextSecondary,
                 style = MaterialTheme.typography.bodyMedium,

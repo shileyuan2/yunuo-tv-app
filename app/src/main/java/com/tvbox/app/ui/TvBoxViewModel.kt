@@ -245,12 +245,16 @@ data class TvBoxUiState(
     val searchHistory: List<String> = com.tvbox.app.data.SearchHistoryStore.load(),
     /** 是否处于结果墙视图（搜完自动进入，向上越界回键盘）。 */
     val searchShowResults: Boolean = false,
-    // 右栏在全网搜索时的结果（本地片单没对上就走这条）
+    // 右栏打字时的联想结果。来源是爱奇艺联想接口（见 SearchSuggestRepository），
+    // id <= 0 的条目表示「只有片名、当前源里还没有」，选中后拿片名去搜，不能直开详情。
     val searchSuggestLoading: Boolean = false,
     val searchSuggestOnline: Boolean = false,
     val searchSuggestResults: List<Movie> = emptyList(),
-    /** 右栏「热门推荐」榜单：独立于首页片单，进搜索页时从当前源拉并落盘。 */
+    /** 联想条目的副标题（片名 → 「电视剧 · 2026 · 成毅/林更新」），右栏展示用。 */
+    val searchSuggestSubtitles: Map<String, String> = emptyMap(),
+    /** 右栏「热门推荐」：360kan 实时热榜，失败才退回源片单。 */
     val searchHotPool: List<Movie> = emptyList(),
+    val searchHotFromRank: Boolean = false,
     val searchLoading: Boolean = false,
     val searchError: String? = null,
     // 模糊兜底：哪个写法真正搜出了结果；原词与它不同时用 note 告诉用户换了写法
@@ -622,16 +626,41 @@ internal fun searchHotWords(state: com.tvbox.app.ui.TvBoxUiState): List<String> 
     state.movies.asSequence().map { it.name }.filter { it.isNotBlank() }.distinct().take(18).toList()
 
 /**
- * 右栏实时结果：没输入时是热门推荐，一打字就换成模糊匹配（每按一个字母更精准）。
- * 纯字母按拼音首字母前缀匹配（TVBox 那套逻辑），汉字按片名包含匹配；
- * 命中越精确排越前：首字母全等 > 首字母前缀 > 片名以它开头 > 片名包含。
+ * 右栏实时结果：没输入时是热门推荐（360kan 热榜），一打字就换成「本地命中 + 爱奇艺联想」。
+ *
+ * 2026-12-20 改：以前本地片单一条都对不上就整个右栏靠全网搜索，但采集站只认片名原文，
+ * 错一个字就空。现在联想接口回来的标准片名一起并进来（id = -1，选中后拿片名去搜）。
  */
-/** 右栏最终展示的片子：本地片单命中优先，本地一条都没有就用全网搜回来的结果。 */
 internal fun searchRightMovies(state: com.tvbox.app.ui.TvBoxUiState): List<com.tvbox.app.domain.Movie> {
+    val q = state.searchQuery.trim()
+    if (q.isEmpty()) {
+        return state.searchHotPool.filter { it.name.isNotBlank() }.distinctBy { it.name }.take(18)
+    }
     val local = searchRightHits(state)
-    if (local.isNotEmpty()) return local
-    return state.searchSuggestResults
+    val suggested = state.searchSuggestResults.filter { it.name.isNotBlank() }
+    return (local + suggested).distinctBy { it.name }.take(18)
 }
+
+/** 联想/热榜条目包装成 Movie：id = -1 表示「当前源里还没这部」，只能拿片名去搜，不能直开详情。 */
+internal fun com.tvbox.app.data.SearchSuggestItem.toSearchOnlyMovie(): com.tvbox.app.domain.Movie =
+    com.tvbox.app.domain.Movie(
+        id = -1,
+        apiLineId = "",
+        apiLineName = "联想",
+        name = name,
+        typeId = 0,
+        typeName = category,
+        posterUrl = posterUrl,
+        remarks = actors.ifBlank { year },
+        year = year,
+        area = "",
+        language = "",
+        actor = actors,
+        director = director,
+        duration = "",
+        description = "",
+        playSources = emptyList(),
+    )
 
 internal fun searchRightHits(state: com.tvbox.app.ui.TvBoxUiState): List<com.tvbox.app.domain.Movie> {
     val q = state.searchQuery.trim()
@@ -677,6 +706,8 @@ class TvBoxViewModel(
     private val doubanSourcePrewarmStore: com.tvbox.app.data.DoubanSourcePrewarmStore? = null,
     private val videoSourceCatalogRepository: VideoSourceCatalogRepository? = null,
     private val playbackHealthRepository: PlaybackHealthRepository = DefaultPlaybackHealthRepositoryPlaceholder(),
+    private val searchSuggestRepository: com.tvbox.app.data.SearchSuggestRepository =
+        com.tvbox.app.data.DefaultSearchSuggestRepository(),
     private val historyRepository: HistoryRepository,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
@@ -861,7 +892,13 @@ class TvBoxViewModel(
             it.copy(
                 apiLines = repository.apiLines,
                 selectedApiLineId = defaultApiLineId,
-                searchHotPool = com.tvbox.app.data.SearchHotStore.load(),
+                searchHotPool = run {
+                    // 冷启动先秒出上次的热榜（360kan 那份，6 小时内有效），没有才用旧片单缓存
+                    val rank = com.tvbox.app.data.SearchRankCache.load()
+                    if (rank.isNotEmpty()) rank.map { it.toSearchOnlyMovie() }
+                    else com.tvbox.app.data.SearchHotStore.load()
+                },
+                searchHotFromRank = com.tvbox.app.data.SearchRankCache.load().isNotEmpty(),
             )
         }
         viewModelScope.launch {
@@ -2024,14 +2061,19 @@ class TvBoxViewModel(
             }
 
             2 -> searchRightMovies(s).getOrNull(s.searchHotCursor)?.let { hit ->
-                // 右栏已经是结果，直接进详情，不用再回去按「搜索」
-                _state.update {
-                    it.copy(
-                        searchQuery = hit.name,
-                        searchHistory = com.tvbox.app.data.SearchHistoryStore.remember(hit.name),
-                    )
+                // 联想/热榜条目（id = -1）片源里还没有这部，拿片名去搜；
+                // 已经是源里的片子（id > 0）直接进详情，不用再回去按「搜索」。
+                if (hit.id <= 0 || hit.apiLineId.isBlank()) {
+                    applySearchWord(hit.name)
+                } else {
+                    _state.update {
+                        it.copy(
+                            searchQuery = hit.name,
+                            searchHistory = com.tvbox.app.data.SearchHistoryStore.remember(hit.name),
+                        )
+                    }
+                    openDetail(hit.id, hit.apiLineId)
                 }
-                openDetail(hit.id, hit.apiLineId)
             }
 
             3 -> s.searchResults.getOrNull(s.searchResultCursor)?.let { openDetail(it.id, it.apiLineId) }
@@ -2294,11 +2336,25 @@ class TvBoxViewModel(
      * 右栏热门榜：豆瓣热播榜片名 → 回源按片名搜索匹配，取 36 条落盘；
      * 豆瓣不可用或一部都没匹配上时，才退回源的最新片单。
      */
+    /**
+     * 右栏「热门推荐」。
+     *
+     * 2026-12-20 改成先取 360kan 实时热榜（FongMi/TV 同款接口）——之前拿首页片单前 36 个
+     * 当热榜，源给什么就是什么，跟真正在火的片子完全不搭。
+     * 热榜取不到（断网/接口挂了）才退回原来的豆瓣选片 + 源片单，不能留空。
+     */
     private fun refreshSearchHot() {
         val lineId = _state.value.preferredHomeApiLine?.id ?: _state.value.selectedApiLineId
-        if (lineId.isBlank()) return
         searchHotJob?.cancel()
         searchHotJob = viewModelScope.launch {
+            val rank = runCatching { searchSuggestRepository.hotRank() }.getOrNull().orEmpty()
+            val rankMovies = rank.map { it.toSearchOnlyMovie() }
+            if (rankMovies.size >= 6) {
+                com.tvbox.app.data.SearchRankCache.save(rank)
+                _state.update { it.copy(searchHotPool = rankMovies, searchHotFromRank = true) }
+                return@launch
+            }
+            if (lineId.isBlank()) return@launch
             val fromDouban = runCatching { doubanDrivenPicks(lineId, 36) }.getOrNull()?.first.orEmpty()
             val fetched = if (fromDouban.size >= 6) {
                 fromDouban
@@ -2314,7 +2370,7 @@ class TvBoxViewModel(
             }
             if (fetched.isNotEmpty()) {
                 com.tvbox.app.data.SearchHotStore.save(fetched)
-                _state.update { it.copy(searchHotPool = fetched) }
+                _state.update { it.copy(searchHotPool = fetched, searchHotFromRank = false) }
             }
         }
     }
@@ -3079,28 +3135,46 @@ class TvBoxViewModel(
     private var suggestJob: Job? = null
 
     /**
-     * 右栏兜底：本地片单匹配不到时，直接拿这几个字去全网搜，把结果给到右栏。
-     * 每敲一个字都会重排，所以先等 650ms 停手再发，避免一个字一个请求把源打爆。
+     * 右栏实时联想。
+     *
+     * 旧做法：本地片名一个都没对上时，才把原样的几个字丢给全部片源去搜。两个硬伤：
+     * ① 采集站搜索基本是片名 LIKE，错一个字/漏一个字直接 0 结果；
+     * ② 电视遥控器打拼音（最常见）根本没救。
+     * 现在照 FongMi/TV 的做法：停手 300ms 就打爱奇艺联想接口，它自己认拼音、错字、别名，
+     * 回来的是能直接拿去搜源的「标准片名」。联想接口没结果时才退回原来的全网搜索兜底。
      */
     private fun scheduleSuggestSearch(rawQuery: String) {
         suggestJob?.cancel()
         val query = rawQuery.trim()
         if (query.isEmpty()) {
             _state.update {
-                it.copy(searchSuggestResults = emptyList(), searchSuggestLoading = false, searchSuggestOnline = false)
-            }
-            return
-        }
-        if (searchRightHits(_state.value).isNotEmpty()) {
-            // 本地已经对上了，不用联网
-            _state.update {
-                it.copy(searchSuggestResults = emptyList(), searchSuggestLoading = false, searchSuggestOnline = false)
+                it.copy(
+                    searchSuggestResults = emptyList(),
+                    searchSuggestSubtitles = emptyMap(),
+                    searchSuggestLoading = false,
+                    searchSuggestOnline = false,
+                )
             }
             return
         }
         suggestJob = viewModelScope.launch {
-            delay(650)
-            _state.update { it.copy(searchSuggestLoading = true, searchSuggestOnline = true) }
+            delay(300)
+            _state.update { it.copy(searchSuggestLoading = true) }
+            val suggestions = runCatching { searchSuggestRepository.suggest(query) }.getOrNull().orEmpty()
+            if (suggestions.isNotEmpty()) {
+                _state.update { s ->
+                    // 用户又改了字，这批联想已经过期，丢掉
+                    if (s.searchQuery.trim() != query) s
+                    else s.copy(
+                        searchSuggestResults = suggestions.map { it.toSearchOnlyMovie() },
+                        searchSuggestSubtitles = suggestions.associate { it.name to it.subtitle },
+                        searchSuggestLoading = false,
+                        searchSuggestOnline = true,
+                    )
+                }
+                return@launch
+            }
+            _state.update { it.copy(searchSuggestOnline = false) }
             try {
                 repository.searchProgressively(
                     apiLineId = _state.value.let { it.preferredHomeApiLine?.id ?: it.selectedApiLineId },
@@ -3413,7 +3487,16 @@ class TvBoxViewModel(
             }
             // 原词搜不到时自动换写法（去副标题 / 去括号 / 去「第N季」/ 拆词 / 去标点）再搜，
             // 很多片子在采集站里存的名字和用户输入差一个字就直接 0 结果。
-            val variants = runCatching { searchQueryVariants(rawQuery) }.getOrDefault(listOf(rawQuery))
+            val baseVariants = runCatching { searchQueryVariants(rawQuery) }.getOrDefault(listOf(rawQuery))
+            // 再把联想接口给的标准片名插到第二位（错字 / 拼音 / 简称全靠这一步救回来），
+            // 只在「长得像输入」的时候采纳，别把不相关的热门片硬塞进搜索队列。
+            val suggestVariants = runCatching {
+                searchSuggestRepository.suggest(rawQuery).map { it.name }
+                    .filter { it != rawQuery && it != baseVariants.firstOrNull() }
+                    .filter { similarToQuery(it, rawQuery) }
+                    .take(2)
+            }.getOrDefault(emptyList())
+            val variants = (listOf(baseVariants.first()) + suggestVariants + baseVariants.drop(1)).distinct().take(5)
             var lastError: String? = null
             for ((index, attempt) in variants.withIndex()) {
                 var attemptMovies: List<Movie> = emptyList()
@@ -7143,3 +7226,23 @@ private val TASTE_STOPWORDS = listOf(
     "我", "你", "他", "她", "的", "了", "着", "过", "都", "很", "最", "更",
     "和", "与", "看", "要", "不", "别", "些", "个", "点", "后", "前", "时",
 )
+
+/**
+ * 联想片名值不值得当备用搜索词。
+ *
+ * 联想接口经常把同类型的其它热片一起返回，全塞进搜索队列会搜出一堆不相干的。
+ * 判断口径：包含关系 → 收；纯字母输入按拼音首字母前缀对 → 收；
+ * 其它情况要求输入里七成以上的字在这部片名里出现过。
+ */
+internal fun similarToQuery(candidate: String, raw: String): Boolean {
+    val a = candidate.trim()
+    val b = raw.trim()
+    if (a.isEmpty() || b.isEmpty()) return false
+    if (b.all { it.code in 65..90 || it.code in 97..122 }) {
+        val initials = com.tvbox.app.domain.PinyinIndex.initialsOf(a).lowercase()
+        return initials.isNotEmpty() && (initials == b.lowercase() || initials.startsWith(b.lowercase()))
+    }
+    if (a.contains(b) || b.contains(a)) return true
+    val hits = b.count { it in a }
+    return hits >= 2 && hits.toFloat() / b.length >= 0.7f
+}

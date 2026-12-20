@@ -341,7 +341,7 @@ class DefaultMovieRepository(
                         completedMovies[line.id] = result
                         trySend(
                             MultiSourceSearchUpdate(
-                                movies = mergeMovies(lines, completedMovies),
+                                movies = mergeMovies(lines, completedMovies, keyword),
                                 completedSources = completedSources,
                                 totalSources = lines.size,
                                 successfulSources = successfulSources,
@@ -681,14 +681,36 @@ class DefaultMovieRepository(
         }
     }
 
-    private fun mergeMovies(lines: List<ApiLine>, moviesByLine: Map<String, List<Movie>>): List<Movie> {
+    private fun mergeMovies(
+        lines: List<ApiLine>,
+        moviesByLine: Map<String, List<Movie>>,
+        keyword: String? = null,
+    ): List<Movie> {
         val priorityById = lines.mapIndexed { index, line -> line.id to index }.toMap()
+        val wanted = keyword?.let { normalizeTitle(it) }.orEmpty()
         return moviesByLine
             .values
             .flatten()
-            // 2026-12-14 解除压制：短剧 / 漫剧 / 动漫不再沉底，只按源优先级排队
-            .sortedBy { priorityById[it.apiLineId] ?: Int.MAX_VALUE }
+            // 2026-12-20 排序先看「跟用户输入有多像」，同分才按源优先级：
+            // 片名全等 > 以它开头 > 包含它 > 其它。之前只按源优先级排，
+            // 结果里排第一的经常是一部片名里带这几个字的无关片子。
+            .sortedWith(
+                compareByDescending<Movie> { if (wanted.isBlank()) 0 else searchRelevance(it.name, wanted) }
+                    .thenBy { priorityById[it.apiLineId] ?: Int.MAX_VALUE },
+            )
             .distinctBy { "${normalizeTitle(it.name)}:${it.year.trim()}" }
+    }
+
+    /** 相关度：3 = 片名全等，2 = 片名以关键词开头，1 = 片名包含关键词，0 = 其它。 */
+    private fun searchRelevance(name: String, normalizedKeyword: String): Int {
+        val normalizedName = normalizeTitle(name)
+        return when {
+            normalizedName.isEmpty() -> 0
+            normalizedName == normalizedKeyword -> 3
+            normalizedName.startsWith(normalizedKeyword) -> 2
+            normalizedName.contains(normalizedKeyword) -> 1
+            else -> 0
+        }
     }
 
     private companion object {
