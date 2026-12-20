@@ -3485,18 +3485,49 @@ class TvBoxViewModel(
                     searchFallbackNote = null,
                 )
             }
+            // 先把联想拉一次（错字 / 拼音 / 简称都靠它）。
+            val suggestions = runCatching { searchSuggestRepository.suggest(rawQuery).map { it.name } }
+                .getOrDefault(emptyList())
+            val isAsciiInput = rawQuery.all { it.code in 65..90 || it.code in 97..122 }
+            // 纯字母输入 = 电视遥控器打的拼音首字母（xmg → 新迷宫）。
+            // 采集站不认识拉丁字母，把 "xmg" 丢过去它们会直接吐首页列表（足球 / 篮球那些）。
+            // 所以这里先把拼音还原成中文片名，只用中文名去搜，字母本身一条都不发出去。
+            val pinyinNames = if (isAsciiInput) {
+                val q = rawQuery.lowercase()
+                suggestions.filter { name ->
+                    val initials = com.tvbox.app.domain.PinyinIndex.initialsOf(name).lowercase()
+                    initials.isNotEmpty() && (initials == q || initials.startsWith(q))
+                }.take(3)
+            } else {
+                emptyList()
+            }
             // 原词搜不到时自动换写法（去副标题 / 去括号 / 去「第N季」/ 拆词 / 去标点）再搜，
             // 很多片子在采集站里存的名字和用户输入差一个字就直接 0 结果。
             val baseVariants = runCatching { searchQueryVariants(rawQuery) }.getOrDefault(listOf(rawQuery))
-            // 再把联想接口给的标准片名插到第二位（错字 / 拼音 / 简称全靠这一步救回来），
-            // 只在「长得像输入」的时候采纳，别把不相关的热门片硬塞进搜索队列。
-            val suggestVariants = runCatching {
-                searchSuggestRepository.suggest(rawQuery).map { it.name }
-                    .filter { it != rawQuery && it != baseVariants.firstOrNull() }
-                    .filter { similarToQuery(it, rawQuery) }
-                    .take(2)
-            }.getOrDefault(emptyList())
-            val variants = (listOf(baseVariants.first()) + suggestVariants + baseVariants.drop(1)).distinct().take(5)
+            val variants = when {
+                // 拼音还原成功：直接用中文片名搜，拉丁字母不参与
+                pinyinNames.isNotEmpty() -> pinyinNames
+                // 字母没还原出来：不再拿字母去喂采集站，直接提示用户
+                isAsciiInput -> emptyList()
+                else -> {
+                    val suggestVariants = suggestions
+                        .filter { it != rawQuery && similarToQuery(it, rawQuery) }
+                        .take(2)
+                    (listOf(baseVariants.first()) + suggestVariants + baseVariants.drop(1))
+                        .distinct().take(5)
+                }
+            }
+            if (variants.isEmpty()) {
+                _state.update {
+                    it.copy(
+                        searchLoading = false,
+                        searchResults = emptyList(),
+                        searchError = "「$rawQuery」没对上片名，打全拼（如 xinmigong）或直接打中文试试",
+                        searchFallbackNote = if (suggestions.isNotEmpty()) "右边联想里点一条，直接就能搜到" else null,
+                    )
+                }
+                return@launch
+            }
             var lastError: String? = null
             for ((index, attempt) in variants.withIndex()) {
                 var attemptMovies: List<Movie> = emptyList()
@@ -3512,23 +3543,27 @@ class TvBoxViewModel(
                         val finished = update.completedSources == update.totalSources
                         val failedSources = update.completedSources - update.successfulSources
                         attemptMovies = update.movies
+                        // 采集站偶尔会把首页列表当搜索结果吐回来（片名跟关键词一点关系都没有）。
+                        // 这里只认片名真含关键词的，一条都不沾就算这一轮没搜到，继续换写法。
+                        val relevant = relevantSearchHits(update.movies, attempt)
+                        val hasHit = relevant.isNotEmpty()
                         attemptError = when {
-                            !finished || update.movies.isNotEmpty() -> null
-                            update.successfulSources == 0 -> "暂时无法连接视频源，请重试"
-                            failedSources > 0 -> "可用视频源未找到相关影片，部分视频源请求失败"
+                            !finished -> null
+                            update.movies.isEmpty() && update.successfulSources == 0 -> "暂时无法连接视频源，请重试"
+                            failedSources > 0 && update.movies.isEmpty() -> "可用视频源未找到相关影片，部分视频源请求失败"
                             else -> "没有找到相关影片"
                         }
                         // 还有下一个写法要试时不能把 loading 关掉，否则界面会先闪一下「没找到」
-                        val keepLoading = !finished || (!isLast && update.movies.isEmpty())
+                        val keepLoading = !finished || (!isLast && !hasHit)
                         _state.update {
                             it.copy(
                                 searchLoading = keepLoading,
-                                searchResults = update.movies,
+                                searchResults = if (hasHit) relevant else emptyList(),
                                 searchCompletedSources = update.completedSources,
                                 searchTotalSources = update.totalSources,
                                 searchFailedSources = failedSources,
                                 searchError = if (keepLoading) null else attemptError,
-                                searchEffectiveQuery = if (update.movies.isNotEmpty()) attempt else it.searchEffectiveQuery,
+                                searchEffectiveQuery = if (hasHit) attempt else it.searchEffectiveQuery,
                             )
                         }
                     }
@@ -3541,15 +3576,19 @@ class TvBoxViewModel(
                     return@launch
                 }
                 lastError = attemptError
-                if (attemptMovies.isNotEmpty()) {
+                val relevant = relevantSearchHits(attemptMovies, attempt)
+                if (relevant.isNotEmpty()) {
                     _state.update {
                         it.copy(
                             searchLoading = false,
                             searchError = null,
-                            searchResults = attemptMovies,
+                            searchResults = relevant,
                             searchEffectiveQuery = attempt,
-                            searchFallbackNote = if (attempt == rawQuery) null
-                                else "「$rawQuery」没搜到，已自动改成「$attempt」再搜",
+                            searchFallbackNote = when {
+                                attempt == rawQuery -> null
+                                isAsciiInput -> "按拼音「${rawQuery}」对应到「$attempt」，已用中文片名搜"
+                                else -> "「$rawQuery」没搜到，已自动改成「$attempt」再搜"
+                            },
                         )
                     }
                     return@launch
@@ -3558,6 +3597,7 @@ class TvBoxViewModel(
             _state.update {
                 it.copy(
                     searchLoading = false,
+                    searchResults = emptyList(),
                     searchError = lastError ?: "没有找到相关影片",
                     searchFallbackNote = if (variants.size > 1) "换了 ${variants.size} 种写法都没搜到，换个片名试试" else null,
                 )
@@ -7245,4 +7285,24 @@ internal fun similarToQuery(candidate: String, raw: String): Boolean {
     if (a.contains(b) || b.contains(a)) return true
     val hits = b.count { it in a }
     return hits >= 2 && hits.toFloat() / b.length >= 0.7f
+}
+
+/**
+ * 只留片名真含关键词的结果。
+ *
+ * 采集站有个通病：关键词搜不到时它并不返回空，而是把首页/最新列表整段吐回来，
+ * 于是屏幕上出现一堆「12月19日 26-2… 足球」这种跟片名毫无关系的垃圾。
+ * 这里按「片名里有没有这几个字」过一遍，一条都不沾就当这轮没搜到。
+ * 关键词去掉标点后为空（比如纯符号）时不筛，原样返回。
+ */
+internal fun relevantSearchHits(
+    movies: List<com.tvbox.app.domain.Movie>,
+    keyword: String,
+): List<com.tvbox.app.domain.Movie> {
+    val key = keyword.lowercase().filter { it.isLetterOrDigit() }
+    if (key.isEmpty()) return movies
+    return movies.filter { movie ->
+        val name = movie.name.lowercase().filter { it.isLetterOrDigit() }
+        name.contains(key)
+    }
 }
