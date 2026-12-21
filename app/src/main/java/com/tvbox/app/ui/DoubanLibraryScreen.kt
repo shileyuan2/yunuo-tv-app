@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed as lazyItemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -50,15 +52,21 @@ private val DoubanMuted = Color(0xFF9AA0A6)
  */
 @Composable
 internal fun DoubanLibraryHome(state: TvBoxUiState, actions: TvBoxViewModel) {
+    Box(Modifier.fillMaxSize().background(TvColors.Background)) {
     Column(
-        Modifier.fillMaxSize().background(TvColors.Background).padding(horizontal = 40.dp, vertical = 20.dp),
+        Modifier.fillMaxSize().padding(horizontal = 40.dp, vertical = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("片库", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
             Spacer(Modifier.width(16.dp))
             DoubanStationSwitch(
                 station = state.doubanStation,
-                focused = state.doubanZone < 0,
+                headerSlot = state.doubanHeaderSlot,
+                sourceName = state.doubanSourceLineId.ifBlank {
+                    state.preferredHomeApiLine?.name ?: state.selectedApiLine?.name.orEmpty()
+                },
+                menuOpen = state.doubanSourceMenuOpen,
+                focused = state.doubanZone < 0 && !state.doubanSourceMenuOpen,
             )
             Spacer(Modifier.width(16.dp))
             state.doubanStatus?.let {
@@ -67,8 +75,9 @@ internal fun DoubanLibraryHome(state: TvBoxUiState, actions: TvBoxViewModel) {
             Spacer(Modifier.weight(1f))
             Text(
                 text = when {
+                    state.doubanSourceMenuOpen -> "↑ ↓ 选源站 · OK 确认 · 返回收起"
                     state.doubanItems.isEmpty() && state.doubanLoading -> "正在同步片库…"
-                    state.doubanZone < 0 -> "← → 切站 · ↓ 回到分类"
+                    state.doubanZone < 0 -> "← → 选按钮 · OK 确认 · ↓ 回到分类"
                     state.doubanZone == 0 -> "← → 选分类 · ↑ ↓ 换行 · ↓ 到底进海报墙"
                     else -> "← → ↑ ↓ 选片 · OK 进详情 · 返回回首页"
                 },
@@ -119,11 +128,21 @@ internal fun DoubanLibraryHome(state: TvBoxUiState, actions: TvBoxViewModel) {
             }
         }
     }
+    if (state.doubanSourceMenuOpen) {
+        DoubanSourceLineMenu(state, onSelect = { actions.selectDoubanSourceLine(it) })
+    }
+    }
 }
 
 /** 页头的「源站 / 豆瓣站」分段开关：选中那颗绿底黑字，光标停在页头时整组描白边。 */
 @Composable
-private fun DoubanStationSwitch(station: Int, focused: Boolean) {
+private fun DoubanStationSwitch(
+    station: Int,
+    headerSlot: Int,
+    sourceName: String,
+    menuOpen: Boolean,
+    focused: Boolean,
+) {
     Row(
         Modifier
             .clip(RoundedCornerShape(10.dp))
@@ -133,12 +152,15 @@ private fun DoubanStationSwitch(station: Int, focused: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        listOf("源站" to DOUBAN_STATION_SOURCE, "豆瓣站" to DOUBAN_STATION_DOUBAN).forEach { (label, value) ->
+        listOf("源站" to DOUBAN_STATION_SOURCE, "豆瓣站" to DOUBAN_STATION_DOUBAN).forEachIndexed { slot, pair ->
+            val (label, value) = pair
             val selected = station == value
+            val slotFocused = focused && headerSlot == slot
             Box(
                 Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (selected) DoubanAccent else Color.Transparent)
+                    .then(if (slotFocused) Modifier.border(1.dp, DoubanAccent, RoundedCornerShape(8.dp)) else Modifier)
                     .padding(horizontal = 14.dp, vertical = 5.dp),
             ) {
                 Text(
@@ -148,6 +170,87 @@ private fun DoubanStationSwitch(station: Int, focused: Boolean) {
                     color = if (selected) Color(0xFF121212) else DoubanMuted,
                     maxLines = 1,
                 )
+            }
+        }
+        // 第三颗：更换源站。只换片库这一页看哪个站的分类，不动全局选中的源站。
+        val slotFocused = focused && headerSlot == 2
+        Box(
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (menuOpen) DoubanAccent.copy(alpha = 0.22f) else Color.Transparent)
+                .then(
+                    if (slotFocused || menuOpen) Modifier.border(1.dp, DoubanAccent, RoundedCornerShape(8.dp))
+                    else Modifier,
+                )
+                .padding(horizontal = 12.dp, vertical = 5.dp),
+        ) {
+            Text(
+                text = if (sourceName.isBlank()) "更换源站 ▾" else "更换源站 · $sourceName ▾",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (menuOpen) DoubanAccent else DoubanMuted,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** 「更换源站」下拉：列出所有可用线路，遥控上下选、OK 确认。 */
+@Composable
+private fun DoubanSourceLineMenu(state: TvBoxUiState, onSelect: (String) -> Unit) {
+    val current = state.doubanSourceLineId.ifBlank {
+        state.preferredHomeApiLine?.id ?: state.selectedApiLineId
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(state.doubanSourceMenuIndex) {
+        runCatching { listState.animateScrollToItem(state.doubanSourceMenuIndex) }
+    }
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
+        contentAlignment = Alignment.TopStart,
+    ) {
+        Column(
+            Modifier
+                .padding(start = 200.dp, top = 84.dp)
+                .width(420.dp)
+                .heightIn(max = 420.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFF1F1F1F))
+                .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                .padding(vertical = 8.dp),
+        ) {
+            Text(
+                text = "只换片库分类的源站，不改当前播放线路",
+                fontSize = 12.sp,
+                color = DoubanMuted,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            LazyColumn(state = listState) {
+                lazyItemsIndexed(state.apiLines, key = { _, line -> line.id }) { index, line ->
+                    val focused = index == state.doubanSourceMenuIndex
+                    val isCurrent = line.id == current
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(if (focused) DoubanAccent.copy(alpha = 0.18f) else Color.Transparent)
+                            .then(if (focused) Modifier.border(1.dp, DoubanAccent, RoundedCornerShape(6.dp)) else Modifier)
+                            .padding(horizontal = 16.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = line.name.ifBlank { line.id },
+                            fontSize = 14.sp,
+                            color = if (focused) Color.White else DoubanMuted,
+                            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (isCurrent) {
+                            Text("当前", fontSize = 11.sp, color = DoubanAccent)
+                        }
+                    }
+                }
             }
         }
     }

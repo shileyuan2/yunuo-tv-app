@@ -225,6 +225,13 @@ data class TvBoxUiState(
     val doubanAppendEnded: Boolean = false,
     val doubanLoading: Boolean = false,
     val doubanStatus: String? = null,
+    /** 页头三颗按钮的光标位置：0 = 源站，1 = 豆瓣站，2 = 更换源站。 */
+    val doubanHeaderSlot: Int = 0,
+    /** 「更换源站」下拉菜单是否展开。 */
+    val doubanSourceMenuOpen: Boolean = false,
+    val doubanSourceMenuIndex: Int = 0,
+    /** 片库源站临时指定的线路；空 = 跟随首页线路（不动全局选中的源站）。 */
+    val doubanSourceLineId: String = "",
     val searchQuery: String = "",
     val searchResults: List<Movie> = emptyList(),
     /**
@@ -6038,7 +6045,7 @@ class TvBoxViewModel(
 
     /** 源站分类表：首页那条线路自己的分类，去掉 AI 漫剧 / 漫剧 / 短剧，并整理成大分类 + 细分两级。 */
     private fun ensureDoubanSourceRows() {
-        val line = _state.value.preferredHomeApiLine?.id ?: _state.value.selectedApiLineId
+        val line = doubanSourceLine()
         if (line.isBlank() || doubanSourceLoadedLine == line) return
         doubanSourceLoadedLine = line
         viewModelScope.launch {
@@ -6183,6 +6190,8 @@ class TvBoxViewModel(
         _state.update {
             it.copy(
                 doubanStation = station,
+                doubanHeaderSlot = if (station == DOUBAN_STATION_DOUBAN) 1 else 0,
+                doubanSourceMenuOpen = false,
                 doubanZone = 0,
                 doubanCursor = 0,
                 doubanItems = emptyList(),
@@ -6194,6 +6203,90 @@ class TvBoxViewModel(
         }
         composeDoubanSections()
         resolveDoubanSection(_state.value.doubanSectionIndex)
+    }
+
+    /**
+     * 片库「源站」用的线路：默认跟着首页线路走，
+     * 用户在下拉菜单里临时点了别的源站，就只在这个页面用那个站，不动全局选中的线路。
+     */
+    private fun doubanSourceLine(): String =
+        _state.value.doubanSourceLineId.ifBlank {
+            _state.value.preferredHomeApiLine?.id ?: _state.value.selectedApiLineId
+        }
+
+    /** 「更换源站」按钮：展开下拉，光标停到当前用的那颗上。 */
+    fun openDoubanSourceMenu() {
+        val lines = _state.value.apiLines
+        val current = doubanSourceLine()
+        val index = lines.indexOfFirst { it.id == current }.coerceAtLeast(0)
+        _state.update { it.copy(doubanSourceMenuOpen = true, doubanSourceMenuIndex = index) }
+    }
+
+    fun closeDoubanSourceMenu() {
+        _state.update { it.copy(doubanSourceMenuOpen = false) }
+    }
+
+    /** 下拉里上下走：绕圈，走到头回来。 */
+    fun moveDoubanSourceMenu(dy: Int) {
+        val lines = _state.value.apiLines
+        if (lines.isEmpty()) return
+        _state.update {
+            val next = (it.doubanSourceMenuIndex + dy).coerceIn(0, lines.lastIndex)
+            it.copy(doubanSourceMenuIndex = next)
+        }
+    }
+
+    /**
+     * 选中某个源站：只换片库这一页的分类来源，重新拉这个站的分类表，
+     * 摆回第一个大分类的第一页。全局「当前使用的源站」一点不动。
+     */
+    fun selectDoubanSourceLine(lineId: String) {
+        if (_state.value.apiLines.none { it.id == lineId }) return
+        if (lineId == doubanSourceLine()) {
+            _state.update { it.copy(doubanSourceMenuOpen = false) }
+            return
+        }
+        doubanSourceJob?.cancel()
+        doubanSourceLoadedLine = ""
+        doubanSourceGroups = emptyList()
+        doubanSourceParents = emptyList()
+        doubanSourceChildren = emptyList()
+        doubanSourceParentIndex = 0
+        doubanSourceChildIndex = 0
+        _state.update {
+            it.copy(
+                doubanSourceLineId = lineId,
+                doubanSourceMenuOpen = false,
+                doubanStation = DOUBAN_STATION_SOURCE,
+                doubanSectionIndex = 0,
+                doubanCursor = 0,
+                doubanZone = 0,
+                doubanItems = emptyList(),
+                doubanStatus = "正在读这个源的分类…",
+                doubanAppending = false,
+                doubanAppendPage = 0,
+                doubanAppendEnded = false,
+            )
+        }
+        viewModelScope.launch {
+            val line = doubanSourceLine()
+            if (line.isBlank()) return@launch
+            doubanSourceLoadedLine = line
+            buildDoubanSourceRows(line)
+            composeDoubanSections()
+            if (doubanSourceParents.isEmpty()) {
+                _state.update {
+                    it.copy(
+                        doubanStatus = "这个源没给出分类，换一个源站试试",
+                        doubanLoading = false,
+                    )
+                }
+                return@launch
+            }
+            val name = _state.value.apiLines.firstOrNull { it.id == line }?.name.orEmpty()
+            _state.update { it.copy(doubanStatus = "源站：${name.ifBlank { line }}") }
+            resolveDoubanSection(0)
+        }
     }
 
     fun setDoubanSection(index: Int) {
@@ -6286,10 +6379,17 @@ class TvBoxViewModel(
     fun moveDoubanCursor(dx: Int, dy: Int) {
         val s = _state.value
         if (s.doubanSections.isEmpty()) return
-        // 页头那一格（负一区）：只有「源站 / 豆瓣站」两颗按钮，左右换站，往下回到分类行。
+        // 页头那一格（负一区）：三颗按钮 —— 源站 / 豆瓣站 / 更换源站，左右移动光标。
+        // 「更换源站」展开下拉后，这几颗键就交给下拉列表用。
+        if (s.doubanSourceMenuOpen) {
+            if (dy != 0) moveDoubanSourceMenu(dy)
+            return
+        }
         if (s.doubanZone < 0) {
             when {
-                dx != 0 -> toggleDoubanStation()
+                dx != 0 -> _state.update {
+                    it.copy(doubanHeaderSlot = (it.doubanHeaderSlot + dx).coerceIn(0, 2))
+                }
                 dy > 0 -> _state.update { it.copy(doubanZone = 0) }
             }
             return
@@ -6363,8 +6463,18 @@ class TvBoxViewModel(
 
     fun runDoubanCursor(playNow: Boolean = false) {
         val s = _state.value
+        // 下拉展开时按 OK：选中的那个源站成为片库的视角
+        if (s.doubanSourceMenuOpen) {
+            val line = s.apiLines.getOrNull(s.doubanSourceMenuIndex)
+            if (line != null) selectDoubanSourceLine(line.id) else closeDoubanSourceMenu()
+            return
+        }
         if (s.doubanZone < 0) {
-            toggleDoubanStation()
+            when (s.doubanHeaderSlot) {
+                0 -> switchDoubanStation(DOUBAN_STATION_SOURCE)
+                1 -> switchDoubanStation(DOUBAN_STATION_DOUBAN)
+                else -> openDoubanSourceMenu()
+            }
             return
         }
         if (s.doubanZone == 0) {
@@ -6378,6 +6488,7 @@ class TvBoxViewModel(
     fun doubanBack() {
         val s = _state.value
         when {
+            s.doubanSourceMenuOpen -> closeDoubanSourceMenu()
             s.doubanZone == 1 -> _state.update { it.copy(doubanZone = 0) }
             s.doubanZone < 0 -> _state.update { it.copy(doubanZone = 0) }
             else -> goBack()
@@ -6451,6 +6562,8 @@ class TvBoxViewModel(
         if (doubanPrewarmJob?.isActive == true) return
         doubanPrewarmJob = viewModelScope.launch {
             kotlinx.coroutines.delay(400L)
+            // 用户在片库里临时换了别的源站时，预热别再拿首页线路的分类覆盖回去。
+            if (_state.value.doubanSourceLineId.isNotBlank()) return@launch
             val line = _state.value.preferredHomeApiLine?.id ?: _state.value.selectedApiLineId
             if (line.isBlank()) return@launch
             restoreDoubanSourcePrewarm(line)
@@ -6662,7 +6775,7 @@ class TvBoxViewModel(
      * 父分类 + 子分类一起拉，解决「父分类只有一两条片」的问题。
      */
     private fun loadDoubanSourcePage(typeIds: List<Int>, title: String, page: Int, replace: Boolean) {
-        val line = _state.value.preferredHomeApiLine?.id ?: _state.value.selectedApiLineId
+        val line = doubanSourceLine()
         if (line.isBlank() || typeIds.isEmpty()) return
         // 预热过（开屏时拉的第 1~3 页，或上次会话从盘里读回来的）：直接把缓存摆上去，不转圈。
         val cached = doubanSourcePageCache[doubanSourceCacheKey(line, typeIds, page)]
