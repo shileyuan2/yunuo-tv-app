@@ -128,7 +128,11 @@ fun PlayerScreen(
     val initialScreenBrightness = remember(activity) {
         activity?.window?.attributes?.screenBrightness ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
     }
-    val player = remember {
+    // 硬解偶发崩溃后的自愈：decodeMode 0=硬解优先（默认），1=视频只走软解。
+    // 用 remember(decodeMode) 换 key 重建整个 ExoPlayer，旧实例由 DisposableEffect 释放。
+    var decodeMode by remember { mutableStateOf(0) }
+    var decodeRetryPositionMs by remember { mutableLongStateOf(-1L) }
+    val player = remember(decodeMode) {
         // 播放也走自家 OkHttp：统一 DoH 解析、统一 UA、支持跨协议跳转。
         // 之前用的是 ExoPlayer 默认的 HttpURLConnection，DNS 交给运营商，
         // 有些宽带会把采集站 CDN 劫持到广告/空页面，表现就是每部片都报 HTTP 404。
@@ -140,6 +144,9 @@ fun PlayerScreen(
                 if (state.appSettings.adFilterEnabled) {
                     addInterceptor(com.tvbox.app.data.AdFilterInterceptor())
                 }
+                // 采集站 CDN 对浏览器 UA 限速（实测同分片差 8 倍），这里默认播放器 UA，
+                // 遇到只认浏览器的站点自动回退到浏览器 UA（见 MediaUaInterceptor）。
+                addInterceptor(com.tvbox.app.data.MediaUaInterceptor())
             }
             .followRedirects(true)
             .followSslRedirects(true)
@@ -153,13 +160,19 @@ fun PlayerScreen(
             .build()
         val dataSourceFactory = androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(playClient)
             .setDefaultRequestProperties(
-                mapOf("User-Agent" to com.tvbox.app.TvBoxApplication.BROWSER_UA),
+                mapOf("User-Agent" to com.tvbox.app.data.MediaUaInterceptor.PLAYER_UA),
             )
         // 电视上有采集站的片子是 HEVC 10bit / AC3 这类硬解不一定认的格式。
         // 默认渲染器在硬解失败时只会报错停住，这里开「解码回退」：换一个可用解码器继续播，
         // 不在半路甩一个播放失败出来让播放管家去换线。
+        // 兜底（decodeMode=1）：视频轨强制软解，用于硬解播到一半崩掉之后的重建。
         val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(context)
             .setEnableDecoderFallback(true)
+            .apply {
+                if (decodeMode == 1) {
+                    setMediaCodecSelector(com.tvbox.app.domain.PlayerDecoder.softwareVideoOnly)
+                }
+            }
         ExoPlayer.Builder(context)
             .setRenderersFactory(renderersFactory)
             .setMediaSourceFactory(
@@ -648,6 +661,24 @@ fun PlayerScreen(
                         "PLAYER_ERROR code=${error.errorCode} msg=${error.message} url=$uri",
                     )
                 }
+                // 解码器自己崩了：换线解决不了（同一台机器的硬解毛病），就地用软解重建，
+                // 同一条线路、同一个进度继续播；软解再崩才走老的换线流程。
+                if (decodeMode == 0 &&
+                    com.tvbox.app.domain.PlayerDecoder.isDecoderFault(error.errorCode)
+                ) {
+                    runCatching {
+                        com.tvbox.app.data.DiagLog.add(
+                            "DECODE_FALLBACK 硬解崩溃→软解重建 code=${error.errorCode} url=" +
+                                player.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty(),
+                        )
+                    }
+                    decodeRetryPositionMs = player.currentPosition.coerceAtLeast(0L)
+                    bufferingPlaybackKey = null
+                    playbackIssue = null
+                    playbackNotice = "硬解出错，已换成软解接着播（不换线路、不重头）"
+                    decodeMode = 1
+                    return
+                }
                 handlePlaybackIssue(
                     PlaybackIssueType.Error,
                     "播放管家：当前线路播放失败",
@@ -791,12 +822,17 @@ fun PlayerScreen(
         onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
     }
 
-    LaunchedEffect(state.playerSourceIndex, source.episodes) {
+    // key 里带上 player：硬解崩溃后用软解重建播放器时，这里会重新挂上同一批播放项，
+    // 并从 decodeRetryPositionMs 记录的断点继续播（不换线、不重头）。
+    LaunchedEffect(state.playerSourceIndex, source.episodes, player) {
         canSkipIntroSnapshot = state.playerCanSkipIntro
         loadedState = state
         readyHistoryMediaId = null
         readyHistoryDurationMs = 0L
-        resumeAnchor.update(state.playerStartPositionMs)
+        val retryPosition = decodeRetryPositionMs
+        val startPosition = if (retryPosition >= 0L) retryPosition else state.playerStartPositionMs
+        decodeRetryPositionMs = -1L
+        resumeAnchor.update(startPosition)
         introPending = true
         structureApplied = false
         introResolveStart = 0L
@@ -816,7 +852,7 @@ fun PlayerScreen(
                     .setMediaId(state.copy(playerEpisodeIndex = index).currentPlaybackKey().orEmpty()).build()
             },
             state.playerEpisodeIndex,
-            state.playerStartPositionMs,
+            if (retryPosition >= 0L) retryPosition else state.playerStartPositionMs,
         )
         player.prepare()
         player.setPlaybackSpeed(state.playerSpeed)
