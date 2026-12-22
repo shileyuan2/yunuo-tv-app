@@ -173,10 +173,30 @@ fun PlayerScreen(
                     setMediaCodecSelector(com.tvbox.app.domain.PlayerDecoder.softwareVideoOnly)
                 }
             }
+        // 分片落盘：回拖、重试、重看同一集、软解重建播放器，都直接从本地读，不再重新下载。
+        // 和影视仓同一思路（SimpleCache + LRU 淘汰），这是“秒开”的另一半。
+        val cachedFactory = androidx.media3.datasource.cache.CacheDataSource.Factory()
+            .setCache(com.tvbox.app.data.MediaCache.get(context))
+            .setUpstreamDataSourceFactory(dataSourceFactory)
+            .setEventListener(object : androidx.media3.datasource.cache.CacheDataSource.EventListener {
+                override fun onCachedBytesRead(cacheSizeBytes: Long, cachedBytesRead: Long) {
+                    if (cachedBytesRead > 512_000) {
+                        val msg = "CACHE_HIT 本地已缓存 ${cachedBytesRead / 1024}KB（缓存共 ${cacheSizeBytes / 1024 / 1024}MB）"
+                        android.util.Log.d("YonoPlay", msg)
+                        com.tvbox.app.data.DiagLog.add(msg)
+                    }
+                }
+
+                override fun onCacheIgnored(reason: Int) {
+                    val msg = "CACHE_SKIP reason=$reason"
+                    android.util.Log.d("YonoPlay", msg)
+                    com.tvbox.app.data.DiagLog.add(msg)
+                }
+            })
         ExoPlayer.Builder(context)
             .setRenderersFactory(renderersFactory)
             .setMediaSourceFactory(
-                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory),
+                androidx.media3.exoplayer.source.DefaultMediaSourceFactory(cachedFactory),
             )
             // 默认要攒够 2.5 秒才开播，比影视仓那种 1 秒多就出画面的慢一截。
             // 起播仍按 1.5 秒，储备改成 30 秒起、90 秒封顶：网络一波抖动不再立刻见底，
