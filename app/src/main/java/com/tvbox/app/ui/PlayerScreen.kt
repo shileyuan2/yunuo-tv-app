@@ -34,7 +34,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -132,7 +134,18 @@ fun PlayerScreen(
     // 用 remember(decodeMode) 换 key 重建整个 ExoPlayer，旧实例由 DisposableEffect 释放。
     var decodeMode by remember { mutableStateOf(0) }
     var decodeRetryPositionMs by remember { mutableLongStateOf(-1L) }
+    // 点卡时后台已经预热好的实例（同批集数、同集、已 prepare 到断点），这里直接接管。
+    val warmEpisodes = source.episodes.map { it.url }
+    var warmAdopted by remember { mutableStateOf(false) }
     val player = remember(decodeMode) {
+        if (decodeMode == 0) {
+            com.tvbox.app.data.PlayerPrewarm.take(warmEpisodes, state.playerEpisodeIndex)
+                ?.let { warm ->
+                    warmAdopted = true
+                    return@remember warm
+                }
+        }
+        warmAdopted = false
         // 播放也走自家 OkHttp：统一 DoH 解析、统一 UA、支持跨协议跳转。
         // 之前用的是 ExoPlayer 默认的 HttpURLConnection，DNS 交给运营商，
         // 有些宽带会把采集站 CDN 劫持到广告/空页面，表现就是每部片都报 HTTP 404。
@@ -234,9 +247,19 @@ fun PlayerScreen(
     } == true
     fun saveCurrentProgress(positionMs: Long, durationMs: Long, force: Boolean = false) {
         val snapshot = loadedState.copy(playerEpisodeIndex = player.currentMediaItemIndex)
-        val mediaId = player.currentMediaItem?.mediaId ?: return
-        if (mediaId != snapshot.currentPlaybackKey()) return
-        if (!force && mediaId != readyHistoryMediaId) return
+        val mediaId = player.currentMediaItem?.mediaId
+        val snapshotKey = snapshot.currentPlaybackKey()
+        val skip = when {
+            mediaId == null -> "无媒体项"
+            mediaId != snapshotKey -> "key不一致"
+            !force && mediaId != readyHistoryMediaId -> "未到READY"
+            else -> null
+        }
+        android.util.Log.d(
+            "YonoPlay",
+            "SAVE_PROGRESS pos=${positionMs}ms dur=${durationMs}ms force=$force readyId=$readyHistoryMediaId mediaId=$mediaId snapKey=$snapshotKey skip=${skip ?: "写入"}",
+        )
+        if (skip != null) return
         if (durationMs > 0L) readyHistoryDurationMs = durationMs
         val position = if (player.playbackState == Player.STATE_READY || force) positionMs
             else resumeAnchor.positionForFailure(positionMs)
@@ -449,6 +472,10 @@ fun PlayerScreen(
     val attemptTracker = remember { PlaybackAttemptTracker() }
     var uiBuffering by remember { mutableStateOf(false) }
     var bufferSpeedText by remember { mutableStateOf("") }
+    // 本集是否已经出过画面：没出过就是「起播中」，按用户要求这时只转圈、一个字都不写。
+    // 刚进播放页的前 8 秒也算起播期，别让「缓冲中 50KB/s」这类数字一上来就糊在脸上。
+    var shownFirstFrame by remember { mutableStateOf(false) }
+
     var bufferingPlaybackKey by remember { mutableStateOf<String?>(null) }
     var bufferingCheckNonce by remember { mutableIntStateOf(0) }
     var failedSourceIndexes by remember(movie.apiLineId, movie.id) {
@@ -805,6 +832,7 @@ fun PlayerScreen(
                         bufferingPlaybackKey = null
                         resumeAnchor.update(player.currentPosition)
                         readyHistoryMediaId = player.currentMediaItem?.mediaId
+                        shownFirstFrame = true
                         saveCurrentProgress(player.currentPosition, player.duration)
                         actions.clearHistoryPlaybackFailure()
                         playbackIssue = playbackIssue?.afterReady()
@@ -880,6 +908,7 @@ fun PlayerScreen(
         loadedState = state
         readyHistoryMediaId = null
         readyHistoryDurationMs = 0L
+        shownFirstFrame = false
         val retryPosition = decodeRetryPositionMs
         val startPosition = if (retryPosition >= 0L) retryPosition else state.playerStartPositionMs
         decodeRetryPositionMs = -1L
@@ -898,15 +927,24 @@ fun PlayerScreen(
             "点播 ${movie?.name} 源#${state.playerSourceIndex}(${source?.name ?: "?"}) 第${state.playerEpisodeIndex + 1}集 ${episode.url}",
             startPosition.coerceAtLeast(0L),
         )
-        player.setMediaItems(
-            source.episodes.mapIndexed { index, item ->
-                MediaItem.Builder().setUri(item.url)
-                    .setMediaId(state.copy(playerEpisodeIndex = index).currentPlaybackKey().orEmpty()).build()
-            },
-            state.playerEpisodeIndex,
-            if (retryPosition >= 0L) retryPosition else state.playerStartPositionMs,
-        )
-        player.prepare()
+        if (warmAdopted) {
+            // 预热实例已经把这批集数 prepare 到断点了：不要再 setMediaItems/prepare，
+            // 那样等于把已经热好的播放器重新打回起点，预热就白做了。
+            android.util.Log.d(
+                "YonoPlay",
+                "PREWARM 接管后跳过 prepare，直接开播 pos=${state.playerStartPositionMs}ms",
+            )
+        } else {
+            player.setMediaItems(
+                source.episodes.mapIndexed { index, item ->
+                    MediaItem.Builder().setUri(item.url)
+                        .setMediaId(state.copy(playerEpisodeIndex = index).currentPlaybackKey().orEmpty()).build()
+                },
+                state.playerEpisodeIndex,
+                if (retryPosition >= 0L) retryPosition else state.playerStartPositionMs,
+            )
+            player.prepare()
+        }
         player.setPlaybackSpeed(state.playerSpeed)
         if (!state.playerPlayWhenReady) session.pause(player) else session.preparePlayback(player)
     }
@@ -1927,10 +1965,27 @@ fun PlayerScreen(
         }
         // 按住左右键滑动时，读数在正中间；「缓冲中」这时要让开，绝不能盖住它。
         if (uiBuffering && !seekHolding && seekPreview == null) {
+            // 还没出画面才算「等」：这时必须把网速亮出来，用户要据此判断要不要按 ↑ 换源。
+            if (!shownFirstFrame) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        color = Color.White.copy(alpha = 0.6f),
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(44.dp),
+                    )
+                }
+            }
             GesturePrompt(
                 text = "缓冲中 · ${bufferSpeedText.ifEmpty { "测速中…" }} · 按 ↑ 换线路",
                 textColor = if (bufferSpeedText.startsWith("0 ")) TvColors.Accent else Color.White,
-                modifier = Modifier.align(Alignment.Center),
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(top = 88.dp),
             )
         }
         resumeHint?.let { hint ->

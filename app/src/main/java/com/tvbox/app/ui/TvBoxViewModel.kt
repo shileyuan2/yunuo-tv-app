@@ -742,6 +742,8 @@ class TvBoxViewModel(
     private var searchJob: Job? = null
     private var detailJob: Job? = null
     private var historyResumeJob: Job? = null
+    /** 历史页后台给每张卡补线路缓存的任务。 */
+    private var historyCacheWarmJob: Job? = null
     /** 续播线路落盘缓存（5 天有效）：命中就直接进播放页，不再现场找线路。 */
     private val resumeCache by lazy { com.tvbox.app.data.ResumeCache(com.tvbox.app.TvBoxApplication.instance) }
     private var retryDetailRequest: (() -> Unit)? = null
@@ -2709,6 +2711,74 @@ class TvBoxViewModel(
     fun openHistory() {
         loadHistory()
         _state.update { it.copy(screen = TvScreen.History) }
+        prewarmLatestHistory()
+        warmHistoryCaches()
+    }
+
+    /**
+     * 历史页一开始就在后台把「这一屏的卡片」（ResumeCache 最多存 12 条）逐条解析线路并落盘。
+     *
+     * 为什么放在后台：没有落盘缓存的卡片，原来是在点卡那一刻才去采集站找线路，
+     * 用户看到的是一段时间的黑屏/等待——这比直接拉还慢。现在把这份活提前到历史页停留期间，
+     * 串行、每条限时 6 秒、失败就跳过，绝不挡用户操作；点卡时命中缓存就直接进播放页。
+     */
+    private fun warmHistoryCaches() {
+        historyCacheWarmJob?.cancel()
+        historyCacheWarmJob = viewModelScope.launch {
+            val items = _state.value.historyItems.take(12)
+            for (item in items) {
+                if (!isActive) return@launch
+                val key = resumeCacheKey(item)
+                if (resumeCache.get(key) != null) continue
+                val found = runCatching {
+                    kotlinx.coroutines.withTimeoutOrNull(6_000L) {
+                        repository.findResumeSources(item).first { it.hasPlayableResumeEpisode(item) }
+                    }
+                }.getOrNull()
+                if (found != null) {
+                    resumeCache.put(key, found)
+                    android.util.Log.d("YonoPlay", "HISTORY_WARM 已落盘 ${item.movieName}（${item.episodeTitle}）")
+                } else {
+                    android.util.Log.d("YonoPlay", "HISTORY_WARM 跳过 ${item.movieName}（没找到可播线路）")
+                }
+            }
+        }
+    }
+
+    /**
+     * 进历史页就开始预热「最近退出的那一部」：用户下一步十有八九就是点它。
+     * 在历史页停留的这几秒足够把 playlist 解析、seek 到断点、解码器起来全部跑完，
+     * 点卡时直接接管一个已经 READY 的播放器，第一帧早就在解码器里，画面贴着就上来。
+     */
+    private fun prewarmLatestHistory() {
+        runCatching {
+            val latest = _state.value.historyItems
+                .filter { it.positionMs > 0 }
+                .maxByOrNull { it.updatedAtEpochMs } ?: return
+            val candidate = resumeCache.get(resumeCacheKey(latest)) ?: return
+            val playIndex = candidate.resumePlaySourceIndex(latest)
+            if (playIndex < 0) return
+            val source = candidate.playSources[playIndex]
+            val episodeIndex = source.resumeEpisodeIndex(latest) ?: return
+            if (source.episodes.getOrNull(episodeIndex)?.url.isNullOrBlank()) return
+            val warmState = _state.value.copy(
+                detailMovie = candidate,
+                playerSourceIndex = playIndex,
+                selectedSourceIndex = playIndex,
+                selectedEpisodeIndex = episodeIndex,
+                playerEpisodeIndex = 0,
+            )
+            com.tvbox.app.data.PlayerPrewarm.start(
+                com.tvbox.app.TvBoxApplication.instance,
+                source.episodes.map { it.url },
+                source.episodes.indices.map { i ->
+                    warmState.copy(playerEpisodeIndex = i).currentPlaybackKey().orEmpty()
+                },
+                episodeIndex,
+                latest.positionMs,
+                _state.value.appSettings.adFilterEnabled,
+            )
+        }
     }
 
     /**
@@ -7198,33 +7268,38 @@ internal fun TvBoxUiState.historyPlaybackTarget(): Pair<Int, Int>? {
  * 落盘缓存验活通过后的「直通」路径：直接把状态切到播放页，不经过详情页、不经过任何等待页。
  * 播放页只负责把画面上来，用户感知就是点一下、画面直接开始。
  */
+/**
+ * 续播该选哪条线：
+ * ① 分片缓存里“有存档”的那条线——只有它能让下次续播直接从本地起播；
+ * ② 直连 m3u8 的线——采集站那种 /play/xxx 网页地址进播放器必报 extractor 错误；
+ * ③ 兜底第一条有地址的。
+ * 历史页预热和点卡续播都走这一份，保证预热的就是待会儿真正要播的那条线。
+ */
+internal fun Movie.resumePlaySourceIndex(item: WatchHistoryItem): Int {
+    val pinned = playSources.indexOfFirst { source ->
+        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+        val url = source.episodes.getOrNull(index)?.url
+        url != null && com.tvbox.app.data.MediaCachePins.has(url)
+    }
+    if (pinned >= 0) return pinned
+    val direct = playSources.indexOfFirst { source ->
+        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+        source.episodes.getOrNull(index)?.url?.contains(".m3u8") == true
+    }
+    if (direct >= 0) return direct
+    return playSources.indexOfFirst { source ->
+        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+        source.episodes.getOrNull(index)?.url?.isNotBlank() == true
+    }
+}
+
 private fun TvBoxUiState.startResumeFromCache(
     item: WatchHistoryItem,
     candidate: Movie,
     returnScreen: TvScreen,
 ): TvBoxUiState {
-    // 选线优先级：
-    // ① 分片缓存里“有存档”的那条线——只有它能让下次续播直接从本地起播（换条线 URL 不同，缓存就白留了）；
-    // ② 直连 m3u8 的线——采集站那种 /play/xxx 网页地址进播放器必报
-    //    "None of the available extractors could read the stream"，白等一秒多再静默换线；
-    // ③ 兜底第一条有地址的。
-    val pinnedPlaylistIndex = candidate.playSources.indexOfFirst { source ->
-        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
-        val url = source.episodes.getOrNull(index)?.url
-        url != null && com.tvbox.app.data.MediaCachePins.has(url)
-    }
-    val directPlaylistIndex = candidate.playSources.indexOfFirst { source ->
-        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
-        source.episodes.getOrNull(index)?.url?.contains(".m3u8") == true
-    }
-    val playIndex = when {
-        pinnedPlaylistIndex >= 0 -> pinnedPlaylistIndex
-        directPlaylistIndex >= 0 -> directPlaylistIndex
-        else -> candidate.playSources.indexOfFirst { source ->
-            val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
-            source.episodes.getOrNull(index)?.url?.isNotBlank() == true
-        }
-    }
+    // 选哪条线：见 resumePlaySourceIndex（历史页预热用的是同一份判断）。
+    val playIndex = candidate.resumePlaySourceIndex(item)
     if (playIndex < 0) return this
     runCatching {
         val url = candidate.playSources[playIndex].episodes.getOrNull(
@@ -7239,6 +7314,29 @@ private fun TvBoxUiState.startResumeFromCache(
     // 返回链路要逐层退，不能跳层：播放页 → 影片详情页 → 历史页 → 首页 → 退出 App。
     // 所以播放页的返回目标是详情页，详情页的返回目标是当初进来的那一页（从历史进来就是历史页）。
     val detailBackTo = if (returnScreen == TvScreen.History) TvScreen.History else returnScreen
+    // 点卡这一刻就把播放器预热到断点：解析 playlist、seek 到断点、建解码器解出首帧，
+    // 这些原本发生在播放页上（表现成一屏黑），现在挪到用户还在历史页的这几百毫秒里。
+    runCatching {
+        val warmState = copy(
+            playerSourceIndex = playIndex,
+            playerEpisodeIndex = 0,
+            selectedSourceIndex = playIndex,
+            selectedEpisodeIndex = episodeIndex,
+        )
+        val episodes = candidate.playSources[playIndex].episodes
+        com.tvbox.app.data.PlayerPrewarm.start(
+            com.tvbox.app.TvBoxApplication.instance,
+            episodes.map { it.url },
+            episodes.indices.map { i ->
+                // mediaId 必须和播放页里 MediaItem 的 mediaId 同源，否则 isCurrentPlayback() 认不出来：
+                // 进度就存不进去，自动换线/静默恢复也会失联。
+                warmState.copy(playerEpisodeIndex = i).currentPlaybackKey().orEmpty()
+            },
+            episodeIndex,
+            item.positionMs,
+            appSettings.adFilterEnabled,
+        )
+    }
     return copy(
         screen = TvScreen.Player,
         detailMovie = candidate,
