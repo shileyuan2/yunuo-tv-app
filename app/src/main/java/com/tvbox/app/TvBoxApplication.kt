@@ -27,6 +27,8 @@ class TvBoxApplication : Application(), ImageLoaderFactory {
         runCatching { com.tvbox.app.data.AiMetaBrief.init(this) }
         // 片库缓存：本地磁盘 + 家里 NAS 共享目录，切源时直接读，不再等网络
         runCatching { com.tvbox.app.data.SiteCache.init(this) }
+        // 已落盘分片的线路索引（续播要认回当初播的那条线，否则缓存命中不了）
+        runCatching { com.tvbox.app.data.MediaCachePins.init(this) }
     }
 
     /**

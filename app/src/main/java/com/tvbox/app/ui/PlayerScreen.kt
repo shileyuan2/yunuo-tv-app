@@ -189,7 +189,7 @@ fun PlayerScreen(
             .setUpstreamDataSourceFactory(dataSourceFactory)
             .setEventListener(object : androidx.media3.datasource.cache.CacheDataSource.EventListener {
                 override fun onCachedBytesRead(cacheSizeBytes: Long, cachedBytesRead: Long) {
-                    if (cachedBytesRead > 512_000) {
+                    if (cachedBytesRead > 64_000) {
                         val msg = "CACHE_HIT 本地已缓存 ${cachedBytesRead / 1024}KB（缓存共 ${cacheSizeBytes / 1024 / 1024}MB）"
                         android.util.Log.d("YonoPlay", msg)
                         com.tvbox.app.data.DiagLog.add(msg)
@@ -833,12 +833,29 @@ fun PlayerScreen(
         }
         player.addListener(listener)
         onDispose {
+            val exitPositionMs = player.currentPosition
             saveCurrentProgress(
-                positionMs = player.currentPosition,
+                positionMs = exitPositionMs,
                 durationMs = player.duration.takeIf { it > 0L } ?: 0L,
+            )
+            // 退出即瘦身：按内容时间圈出「退出点往前 2 秒 ~ 往后 15 秒」这段分片留下，
+            // 看过的全部删掉（那都是没用的，只会白占空间、拖慢机器）。
+            // 必须在 release 之后删，免得删到正在读的分片；放后台线程，不卡返回动画。
+            val keepSegments = com.tvbox.app.data.MediaWindow.keepWindow(exitPositionMs)
+            val playedPlaylist = com.tvbox.app.data.MediaWindow.lastPlaylistUrl
+            android.util.Log.d(
+                "YonoPlay",
+                "CACHE_WINDOW 退出${exitPositionMs}ms 记录${com.tvbox.app.data.MediaWindow.trackedCount()}片 保留${keepSegments.size}片",
             )
             player.removeListener(listener)
             player.release()
+            Thread {
+                // 先记住“这条线留了哪几片”，下次续播才能选回同一条线，缓存才命中得了。
+                if (playedPlaylist != null && keepSegments.isNotEmpty()) {
+                    com.tvbox.app.data.MediaCachePins.put(playedPlaylist, keepSegments)
+                }
+                com.tvbox.app.data.MediaCache.pruneKeeping(keepSegments)
+            }.start()
         }
     }
 
@@ -879,6 +896,7 @@ fun PlayerScreen(
         attemptTracker.onPlaybackChanged(state.currentPlaybackKey())
         com.tvbox.app.domain.PlaybackTrace.begin(
             "点播 ${movie?.name} 源#${state.playerSourceIndex}(${source?.name ?: "?"}) 第${state.playerEpisodeIndex + 1}集 ${episode.url}",
+            startPosition.coerceAtLeast(0L),
         )
         player.setMediaItems(
             source.episodes.mapIndexed { index, item ->

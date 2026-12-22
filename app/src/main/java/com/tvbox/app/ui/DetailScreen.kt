@@ -371,21 +371,17 @@ private fun ResumeSplash(
     posterUrl: String,
     modifier: Modifier = Modifier,
 ) {
-    // 用户要求：不要一块什么都没有的黑屏在那里转圈。
-    // 这里改成直接把这部片的海报铺满屏幕（海报是随历史一起缓存的，本地秒出），
-    // 画面本体一到就切过去。整个过程不写一个字、不放转圈。
+    // 用户最终定版：不要海报（采集站剧照分辨率参差不齐、铺满后拉伸难看），
+    // 回到纯黑底 + 一个转圈，全程不写任何文字。有这一小段是为了遮住起播那一两秒。
     Box(
         modifier = modifier.background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        if (posterUrl.isNotBlank()) {
-            AsyncImage(
-                model = posterUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        CircularProgressIndicator(
+            color = Color.White.copy(alpha = 0.6f),
+            strokeWidth = 3.dp,
+            modifier = Modifier.size(44.dp),
+        )
     }
 }
 @Composable

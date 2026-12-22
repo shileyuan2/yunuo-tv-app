@@ -4614,27 +4614,25 @@ class TvBoxViewModel(
         detailJob?.cancel()
         retryDetailRequest = { resumeHistory(item, returnScreen) }
 
-        // 落盘缓存（5 天）里如果已经有这部片的上次有效线路，进播放前先快速验一下地址还活着没有：
-        // 活着就直接起播，用户看到的就是「点一下就播」；已经过期就走正常查找，
-        // 绝不拿死地址进播放器报 Source error。
+        // 落盘缓存（5 天）命中时，不在进播放前做联网验活——那是一次完整的网络往返，
+        // 实测要 0.5~1.5 秒，正好把「秒开」吃掉。用户的要求很明确：先用本地缓存立刻起播，
+        // 网络在后面同时接；地址真死了由静默换线接住（reportHistoryPlaybackFailure/recoverHistoryPlayback）。
+        // 所以这里直接起播，验活放到后台做：验不通只把缓存抹掉，不影响当前这一播。
         val cachedCandidate = resumeCache.get(resumeCacheKey(item))
 
-        // 命中落盘缓存（5 天内播放过）时，先花几百毫秒验活，验通了就直接切到播放页，
-        // 一步都不经过详情页/等待页——用户看到的就是点一下、画面直接来。
         if (cachedCandidate != null) {
-            historyResumeJob = viewModelScope.launch {
-                val cachedUrl = cachedCandidate.playSources.firstNotNullOfOrNull { source ->
-                    val index = source.resumeEpisodeIndex(item)
-                    index?.let { source.episodes.getOrNull(it)?.url }
+            _state.update { it.startResumeFromCache(item, cachedCandidate, returnScreen) }
+            resumeCache.put(resumeCacheKey(item), cachedCandidate)
+            val cachedUrl = cachedCandidate.playSources.firstNotNullOfOrNull { source ->
+                val index = source.resumeEpisodeIndex(item)
+                index?.let { source.episodes.getOrNull(it)?.url }
+            }
+            if (cachedUrl != null) {
+                historyResumeJob = viewModelScope.launch {
+                    if (!cachedUrlAlive(cachedUrl)) {
+                        resumeCache.remove(resumeCacheKey(item))
+                    }
                 }
-                if (cachedUrl != null && cachedUrlAlive(cachedUrl)) {
-                    _state.update { it.startResumeFromCache(item, cachedCandidate, returnScreen) }
-                    resumeCache.put(resumeCacheKey(item), cachedCandidate)
-                    return@launch
-                }
-                resumeCache.remove(resumeCacheKey(item))
-                currentCoroutineContext().ensureActive()
-                startResumeLookup(item, returnScreen)
             }
             return
         }
@@ -7205,11 +7203,38 @@ private fun TvBoxUiState.startResumeFromCache(
     candidate: Movie,
     returnScreen: TvScreen,
 ): TvBoxUiState {
-    val playIndex = candidate.playSources.indexOfFirst { source ->
+    // 选线优先级：
+    // ① 分片缓存里“有存档”的那条线——只有它能让下次续播直接从本地起播（换条线 URL 不同，缓存就白留了）；
+    // ② 直连 m3u8 的线——采集站那种 /play/xxx 网页地址进播放器必报
+    //    "None of the available extractors could read the stream"，白等一秒多再静默换线；
+    // ③ 兜底第一条有地址的。
+    val pinnedPlaylistIndex = candidate.playSources.indexOfFirst { source ->
         val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
-        source.episodes.getOrNull(index)?.url?.isNotBlank() == true
+        val url = source.episodes.getOrNull(index)?.url
+        url != null && com.tvbox.app.data.MediaCachePins.has(url)
+    }
+    val directPlaylistIndex = candidate.playSources.indexOfFirst { source ->
+        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+        source.episodes.getOrNull(index)?.url?.contains(".m3u8") == true
+    }
+    val playIndex = when {
+        pinnedPlaylistIndex >= 0 -> pinnedPlaylistIndex
+        directPlaylistIndex >= 0 -> directPlaylistIndex
+        else -> candidate.playSources.indexOfFirst { source ->
+            val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+            source.episodes.getOrNull(index)?.url?.isNotBlank() == true
+        }
     }
     if (playIndex < 0) return this
+    runCatching {
+        val url = candidate.playSources[playIndex].episodes.getOrNull(
+            candidate.playSources[playIndex].resumeEpisodeIndex(item) ?: 0,
+        )?.url.orEmpty()
+        android.util.Log.d(
+            "YonoPlay",
+            "RESUME_PICK source=#$playIndex pinned=${com.tvbox.app.data.MediaCachePins.has(url)} url=${url.takeLast(46)}",
+        )
+    }
     val episodeIndex = candidate.playSources[playIndex].resumeEpisodeIndex(item) ?: 0
     // 返回链路要逐层退，不能跳层：播放页 → 影片详情页 → 历史页 → 首页 → 退出 App。
     // 所以播放页的返回目标是详情页，详情页的返回目标是当初进来的那一页（从历史进来就是历史页）。

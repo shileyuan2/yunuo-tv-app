@@ -46,10 +46,13 @@ object PlaybackTrace {
     @Volatile
     var enabled: Boolean = true
 
-    fun begin(what: String) {
+    fun begin(what: String, startPosMs: Long = 0L) {
         originNanos = System.nanoTime()
         diagBudget.set(12)
         segIndex.set(0)
+        // 新一集开始，窗口重新记；上一集的分片在退出时已经瘦身掉了。
+        com.tvbox.app.data.MediaWindow.reset()
+        com.tvbox.app.data.MediaWindow.setBasePosition(startPosMs)
         emit("BEGIN", what)
     }
 
@@ -186,6 +189,12 @@ object PlaybackTrace {
         ) {
             bytesTotal += loadEventInfo.bytesLoaded
             loadMsTotal += loadEventInfo.loadDurationMs
+            // 分片内容时间轴：退出时按这个精确圈出“退出点往后 15 秒”留在本地（见 MediaWindow）。
+            val startMs = mediaLoadData.mediaStartTimeMs
+            com.tvbox.app.data.MediaWindow.noteTimed(
+                startMs,
+                loadEventInfo.uri.toString(),
+            )
             val kbps = if (loadEventInfo.loadDurationMs > 0) {
                 loadEventInfo.bytesLoaded * 8L / loadEventInfo.loadDurationMs
             } else 0L
