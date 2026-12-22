@@ -593,14 +593,15 @@ class DoorbellService : Service() {
             // 电视上 music 音量经常只有 10%~13%，门铃播出来等于没播。
             // 这里临时把 STREAM_MUSIC 抬到不低于 60%，播完恢复原值，不动用户的设置。
             raiseVolumeIfTooLow()
-            // 正在播视频时也要能听见：拿一个短暂的 duck 焦点，不打断播放但能让门铃压过去
+            // 正在播视频时也要能听见：拿一个短暂的 duck 焦点，不打断播放但能让门铃压过去。
+            // 焦点请求要存下来，播完/异常/兜底都必须 abandon，否则会一直挂着 MAY_DUCK。
             val focus = runCatching { requestAudioFocus() }.getOrDefault(false)
             DoorbellLog.d(this, "音频焦点=$focus")
             try {
                 val mp = ensurePlayer()
                 if (mp == null) {
                     fallbackSound()
-                    restoreVolume()
+                    releaseBellAudio()
                     return@post
                 }
                 if (mp.isPlaying) mp.pause()
@@ -608,12 +609,12 @@ class DoorbellService : Service() {
                 mp.start()
                 val holdMs = (mp.duration.coerceAtLeast(2500).toLong()) + 800L
                 DoorbellLog.d(this, "开始播报门铃（isPlaying=${mp.isPlaying} 时长=${mp.duration}ms）")
-                handler.postDelayed({ restoreVolume() }, holdMs)
+                handler.postDelayed({ releaseBellAudio() }, holdMs)
             } catch (t: Throwable) {
                 DoorbellLog.w(this, "播报异常: ${t.javaClass.simpleName} ${t.message}")
                 runCatching { player?.release() }
                 player = null
-                restoreVolume()
+                releaseBellAudio()
                 runCatching { fallbackSound() }
             }
         }
@@ -649,6 +650,30 @@ class DoorbellService : Service() {
         }.onFailure { DoorbellLog.w(this, "恢复音量失败: ${it.message}") }
     }
 
+    /** 门铃播报用的焦点请求，拿到后必须由 releaseBellAudio() 释放。 */
+    private var bellFocusRequest: android.media.AudioFocusRequest? = null
+
+    /** 门铃播报收尾：恢复音量 + 释放焦点，三条路径（正常结束/异常/兜底）都要走到这里。 */
+    private fun releaseBellAudio() {
+        restoreVolume()
+        abandonBellAudioFocus()
+    }
+
+    private fun abandonBellAudioFocus() {
+        val req = bellFocusRequest ?: return
+        bellFocusRequest = null
+        runCatching {
+            val am = getSystemService(android.media.AudioManager::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                am.abandonAudioFocusRequest(req)
+            } else {
+                @Suppress("DEPRECATION")
+                am.abandonAudioFocus(null)
+            }
+            DoorbellLog.d(this, "门铃焦点已释放")
+        }.onFailure { DoorbellLog.w(this, "释放焦点失败: ${it.message}") }
+    }
+
     private fun requestAudioFocus(): Boolean {
         val am = getSystemService(android.media.AudioManager::class.java)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -660,7 +685,9 @@ class DoorbellService : Service() {
                 .setAudioAttributes(attrs)
                 .setWillPauseWhenDucked(false)
                 .build()
-            am.requestAudioFocus(req) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            val ok = am.requestAudioFocus(req) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if (ok) bellFocusRequest = req
+            ok
         } else {
             @Suppress("DEPRECATION")
             am.requestAudioFocus(null, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK) ==
@@ -686,8 +713,8 @@ class DoorbellService : Service() {
 
     /**
      * 收到 voice 指令：下载到缓存 -> 主线程起播。
-     * 播放只拿「可压低」的短暂焦点（AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK），
-     * 正在放视频时视频声音会自己变小，播完自动恢复，不走 pause/stop。
+     * 播放只做「叠加播放」：不申请音频焦点、不动 STREAM_MUSIC 音量，
+     * 与电视当前播放自然混音，播完电视原声大小不变，也不留 MAY_DUCK 焦点。
      */
     private fun playVoice(id: String, url: String, ms: Long, ackUrl: String) {
         if (url.isBlank()) {
@@ -738,8 +765,8 @@ class DoorbellService : Service() {
         handler.post {
             try {
                 showVoiceBanner(ms)
-                raiseVolumeIfTooLow()
-                requestAudioFocus()
+                // 语音留言只做「叠加播放」：不申请音频焦点、不动 STREAM_MUSIC 音量，
+                // 和电视正在播的视频自然混音，播完也不会让电视原声变小。
                 voicePlayer?.let { runCatching { it.release() } }
                 val mp = MediaPlayer()
                 voicePlayer = mp
@@ -759,7 +786,6 @@ class DoorbellService : Service() {
                 mp.setOnCompletionListener {
                     runCatching { it.release() }
                     if (voicePlayer === it) voicePlayer = null
-                    restoreVolume()
                     cancelVoiceBanner()
                     file.delete()
                 }
@@ -767,7 +793,6 @@ class DoorbellService : Service() {
                     DoorbellLog.w(this, "[voice] 播放错误 what=$what extra=$extra")
                     if (voicePlayer === p) voicePlayer = null
                     runCatching { p.release() }
-                    restoreVolume()
                     cancelVoiceBanner()
                     file.delete()
                     ackVoice(ackUrl, id, false, "解码/播放失败 $what/$extra")
@@ -776,7 +801,6 @@ class DoorbellService : Service() {
                 mp.prepareAsync()
             } catch (t: Throwable) {
                 DoorbellLog.w(this, "[voice] 起播失败 ${t.message}")
-                restoreVolume()
                 cancelVoiceBanner()
                 ackVoice(ackUrl, id, false, "起播失败：${t.message}")
             }
