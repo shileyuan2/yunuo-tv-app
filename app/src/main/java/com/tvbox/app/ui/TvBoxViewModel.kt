@@ -144,6 +144,8 @@ data class HistoryResumeState(
     val failurePositionMs: Long? = null,
     /** 线路一找到就自动从上次进度起播，不用用户再按一次播放。 */
     val autoStart: Boolean = true,
+    /** 静默重找线路的次数（从历史续播时旧地址失效用），防止无限重试。 */
+    val silentRetryCount: Int = 0,
 )
 
 /** 「换海报」弹窗状态：url 是手机要打开的局域网地址，带一次性 token。 */
@@ -740,6 +742,8 @@ class TvBoxViewModel(
     private var searchJob: Job? = null
     private var detailJob: Job? = null
     private var historyResumeJob: Job? = null
+    /** 续播线路落盘缓存（5 天有效）：命中就直接进播放页，不再现场找线路。 */
+    private val resumeCache by lazy { com.tvbox.app.data.ResumeCache(com.tvbox.app.TvBoxApplication.instance) }
     private var retryDetailRequest: (() -> Unit)? = null
     private var liveJob: Job? = null
     private var douyinJob: Job? = null
@@ -4610,9 +4614,14 @@ class TvBoxViewModel(
         detailJob?.cancel()
         retryDetailRequest = { resumeHistory(item, returnScreen) }
 
+        // 落盘缓存（5 天）里如果已经有这部片的上次有效线路，进播放前先快速验一下地址还活着没有：
+        // 活着就直接起播，用户看到的就是「点一下就播」；已经过期就走正常查找，
+        // 绝不拿死地址进播放器报 Source error。
+        val cachedCandidate = resumeCache.get(resumeCacheKey(item))
+
         // 历史里只有「上次那一集」的旧地址，这种地址大多是短时有效的（采集站每次请求都会换 token），
-        // 直接拿它起播必然 Source error。所以：先用这条记录搭一张占位片子让详情页秒开（不转圈），
-        // 后台同时去找这条当前有效的线路，找到就自动从上次进度起播。
+        // 直接拿它起播必然 Source error。所以：先把状态摆成「正在接上次的线路」，
+        // 后台去找这条当前有效的线路，找到就直接从上次进度起播。
         val instantMovie = instantMovieFromHistory(item)
         _state.update {
             it.copy(
@@ -4629,6 +4638,20 @@ class TvBoxViewModel(
             )
         }
         historyResumeJob = viewModelScope.launch {
+            // 第一优先：落盘缓存里的地址还活着，就直接用它起播（这一步只是验活，通常几百毫秒）。
+            if (cachedCandidate != null) {
+                val cachedUrl = cachedCandidate.playSources.firstNotNullOfOrNull { source ->
+                    val index = source.resumeEpisodeIndex(item)
+                    index?.let { source.episodes.getOrNull(it)?.url }
+                }
+                val alive = cachedUrl != null && cachedUrlAlive(cachedUrl)
+                if (alive) {
+                    _state.update { it.applyResumeCandidate(item, cachedCandidate) }
+                    return@launch
+                }
+                resumeCache.remove(resumeCacheKey(item))
+                currentCoroutineContext().ensureActive()
+            }
             // 这条历史如果指向的源已经失效，全源逐个找最长能拖十几秒，用户看到的就是「一直转圈」。
             // 给整趟查找一个总时限，到点就收，宁可给出「找不到」也不让界面无限等。
             var latestCandidate: com.tvbox.app.domain.Movie? = null
@@ -4637,6 +4660,9 @@ class TvBoxViewModel(
                     repository.findResumeSources(item).collect { candidate ->
                         currentCoroutineContext().ensureActive()
                         latestCandidate = candidate
+                        if (candidate.hasPlayableResumeEpisode(item)) {
+                            resumeCache.put(resumeCacheKey(item), candidate)
+                        }
                         _state.update { it.applyResumeCandidate(item, candidate) }
                     }
                 }
@@ -4660,6 +4686,40 @@ class TvBoxViewModel(
             }
         }
     }
+
+    /**
+     * 历史页预取已去掉：改成「播放过的线路落盘缓存 5 天」，不再每次进历史页去骚扰采集站。
+     */
+    /** 快速验活：只取地址的前 1 个字节，能拿到 2xx/206 就认为这条地址现在还能用。 */
+    private suspend fun cachedUrlAlive(url: String): Boolean = kotlinx.coroutines.withContext(
+        kotlinx.coroutines.Dispatchers.IO
+    ) {
+        runCatching {
+            val client = okhttp3.OkHttpClient.Builder()
+                .connectTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
+                .followRedirects(true)
+                .build()
+            val request = okhttp3.Request.Builder()
+                .url(url)
+                .header("User-Agent", com.tvbox.app.data.MediaUaInterceptor.PLAYER_UA)
+                .header("Range", "bytes=0-1")
+                .build()
+            client.newCall(request).execute().use { response ->
+                val code = response.code
+                code in 200..299 && !response.header("Content-Type").orEmpty().contains("text/html", true)
+            }
+        }.getOrDefault(false)
+    }
+
+    private fun resumeCacheKey(item: WatchHistoryItem): String =
+        "${item.apiLineId}:${item.movieId}:${item.episodeTitle}"
+
+    private fun Movie.hasPlayableResumeEpisode(item: WatchHistoryItem): Boolean =
+        playSources.any { source ->
+            val index = source.resumeEpisodeIndex(item)
+            index != null && source.episodes.getOrNull(index)?.url?.isNotBlank() == true
+        }
 
     /**
      * 把一条观看历史转成「只有上次那一集」的片子，用来秒开续播。
@@ -4762,9 +4822,10 @@ class TvBoxViewModel(
     internal fun reportHistoryPlaybackFailure(positionMs: Long, issueType: PlaybackIssueType?): Boolean {
         val current = _state.value
         val resume = current.historyResume ?: return false
-        if (!resume.recoveryEnabled || !current.appSettings.playbackAgentAutoSwitchEnabled ||
-            current.screen != TvScreen.Player
-        ) return false
+        // 历史续播的容错不受「播放管家自动换线」开关限制：用户关掉那个开关的意思是
+        // 正常看片时别偷偷给我换线路，但从历史点进来的这条旧地址一旦失效，
+        // 就该在后台静默换到能播的线路上接着播，而不是甩一句 Source error 让片停住。
+        if (!resume.recoveryEnabled || current.screen != TvScreen.Player) return false
         val url = current.detailMovie?.playSources?.getOrNull(current.playerSourceIndex)
             ?.episodes?.getOrNull(current.playerEpisodeIndex)?.url ?: return false
         if (issueType != null) recordPlaybackIssue(current, issueType)
@@ -4774,6 +4835,40 @@ class TvBoxViewModel(
                 failurePositionMs = positionMs.coerceAtLeast(0L),
             ))
         }
+        // 手上这份线路全试过了（没有别的线可切）：悄悄回采集站再拿一遍最新线路，
+        // 拿到就交给上面的换线逻辑接着播；全程不打扰用户。
+        val afterFail = _state.value
+        if (afterFail.historyPlaybackTarget() == null && resume.silentRetryCount < 2) {
+            _state.update { state ->
+                state.copy(historyResume = state.historyResume?.copy(silentRetryCount = resume.silentRetryCount + 1))
+            }
+            historyResumeJob?.cancel()
+            historyResumeJob = viewModelScope.launch {
+                var retried = false
+                try {
+                    kotlinx.coroutines.withTimeoutOrNull(RESUME_LOOKUP_TIMEOUT_MS) {
+                        repository.findResumeSources(resume.item).collect { candidate ->
+                            currentCoroutineContext().ensureActive()
+                            if (candidate.hasPlayableResumeEpisode(resume.item)) {
+                                retried = true
+                                resumeCache.put(resumeCacheKey(resume.item), candidate)
+                            }
+                            _state.update { state -> state.applyResumeCandidate(resume.item, candidate) }
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    if (!currentCoroutineContext().isActive) throw cancelled
+                } catch (_: Exception) {
+                    // 静默重找失败就算了，下面还会照常给出错误提示。
+                }
+                if (!retried) {
+                    _state.update { state ->
+                        val r = state.historyResume ?: return@update state
+                        state.copy(historyResume = r.copy(recoveryEnabled = false))
+                    }
+                }
+            }
+        }
         return true
     }
 
@@ -4782,7 +4877,7 @@ class TvBoxViewModel(
         val resume = current.historyResume ?: return false
         val position = resume.failurePositionMs ?: return false
         if (current.screen != TvScreen.Player || !current.playerPlayWhenReady ||
-            !current.appSettings.playbackAgentAutoSwitchEnabled || !resume.recoveryEnabled
+            !resume.recoveryEnabled
         ) return false
         val target = current.historyPlaybackTarget() ?: return false
         _state.update {

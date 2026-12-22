@@ -1,5 +1,14 @@
-﻿package com.tvbox.app.ui
+package com.tvbox.app.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,6 +90,16 @@ fun DetailScreen(
     actions: TvBoxViewModel,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    // 从历史点卡片续播时，别再让用户先看一页详情：直接在播放页那种黑底加载态上等后台把有效线路找出来，
+    // 找到就自动进画面、从断点接着播。只有找线路彻底失败，才退回详情页告诉他结果。
+    if (state.historyResume?.searching == true) {
+        ResumeSplash(
+            name = state.historyResume.item.movieName,
+            episodeTitle = state.historyResume.item.episodeTitle,
+            modifier = Modifier.fillMaxSize(),
+        )
+        return
+    }
     PageSurface { padding ->
         when {
             state.detailLoading -> LoadingState(text = "正在加载详情", modifier = Modifier.padding(padding))
@@ -347,6 +366,25 @@ private fun EpisodeGrid(
 }
 
 @Composable
+private fun ResumeSplash(
+    name: String,
+    episodeTitle: String,
+    modifier: Modifier = Modifier,
+) {
+    // 用户要求：这一段不写任何字，就是一整块黑，让人以为已经在进播放页。
+    // 只留一个很淡的小转圈，防止长时间无反馈被当成卡死。
+    Box(
+        modifier = modifier.background(Color.Black),
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(22.dp),
+            color = Color(0x33FFFFFF),
+            strokeWidth = 2.dp,
+        )
+    }
+}
+@Composable
 private fun EpisodeButton(
     episode: PlayEpisode,
     height: Dp,
@@ -411,3 +449,5 @@ private fun playSourceStatusLabel(
         null -> if (sourceIndex == recommendedIndex) "推荐" else null
     }
 }
+
+

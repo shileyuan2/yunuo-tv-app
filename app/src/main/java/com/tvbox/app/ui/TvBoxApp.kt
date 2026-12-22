@@ -1384,6 +1384,7 @@ private fun HistoryScreen(
 ) {
     val historyGrid = rememberLazyGridState()
     val historyFocus = rememberReturnFocus()
+    // 续播线路已改为「播放过的落盘缓存 5 天」，历史页不再做现场预取。
     RestoreGridFocus(historyFocus, historyGrid, state.historyItems.mapIndexed { index, item -> "${item.apiLineId}:${item.movieId}" to index })
 
     Column(

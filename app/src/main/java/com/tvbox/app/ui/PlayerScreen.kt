@@ -892,7 +892,9 @@ fun PlayerScreen(
     val retryFocus = remember { FocusRequester() }
     LaunchedEffect(resumeTarget, canRecover, state.currentPlaybackKey()) {
         if (resumeTarget != null && canRecover && player.playWhenReady) {
-            if (actions.recoverHistoryPlayback()) playbackNotice = "播放管家：已切换备用线路"
+            // 从历史续播的旧地址失效时是后台静默换线：自动换线关着也不弹提示，直接接着播。
+            val silent = resume != null && !state.appSettings.playbackAgentAutoSwitchEnabled
+            if (actions.recoverHistoryPlayback() && !silent) playbackNotice = "播放管家：已切换备用线路"
         }
     }
     LaunchedEffect(resumeFailed, controlsVisible) {
