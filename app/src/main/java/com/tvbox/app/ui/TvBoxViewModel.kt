@@ -4619,6 +4619,31 @@ class TvBoxViewModel(
         // 绝不拿死地址进播放器报 Source error。
         val cachedCandidate = resumeCache.get(resumeCacheKey(item))
 
+        // 命中落盘缓存（5 天内播放过）时，先花几百毫秒验活，验通了就直接切到播放页，
+        // 一步都不经过详情页/等待页——用户看到的就是点一下、画面直接来。
+        if (cachedCandidate != null) {
+            historyResumeJob = viewModelScope.launch {
+                val cachedUrl = cachedCandidate.playSources.firstNotNullOfOrNull { source ->
+                    val index = source.resumeEpisodeIndex(item)
+                    index?.let { source.episodes.getOrNull(it)?.url }
+                }
+                if (cachedUrl != null && cachedUrlAlive(cachedUrl)) {
+                    _state.update { it.startResumeFromCache(item, cachedCandidate, returnScreen) }
+                    resumeCache.put(resumeCacheKey(item), cachedCandidate)
+                    return@launch
+                }
+                resumeCache.remove(resumeCacheKey(item))
+                currentCoroutineContext().ensureActive()
+                startResumeLookup(item, returnScreen)
+            }
+            return
+        }
+
+        startResumeLookup(item, returnScreen)
+    }
+
+    /** 缓存不可用时的兜底：等页面上等后台把当前有效线路找出来，找到就直接从上次进度起播。 */
+    private fun startResumeLookup(item: WatchHistoryItem, returnScreen: TvScreen) {
         // 历史里只有「上次那一集」的旧地址，这种地址大多是短时有效的（采集站每次请求都会换 token），
         // 直接拿它起播必然 Source error。所以：先把状态摆成「正在接上次的线路」，
         // 后台去找这条当前有效的线路，找到就直接从上次进度起播。
@@ -4638,20 +4663,6 @@ class TvBoxViewModel(
             )
         }
         historyResumeJob = viewModelScope.launch {
-            // 第一优先：落盘缓存里的地址还活着，就直接用它起播（这一步只是验活，通常几百毫秒）。
-            if (cachedCandidate != null) {
-                val cachedUrl = cachedCandidate.playSources.firstNotNullOfOrNull { source ->
-                    val index = source.resumeEpisodeIndex(item)
-                    index?.let { source.episodes.getOrNull(it)?.url }
-                }
-                val alive = cachedUrl != null && cachedUrlAlive(cachedUrl)
-                if (alive) {
-                    _state.update { it.applyResumeCandidate(item, cachedCandidate) }
-                    return@launch
-                }
-                resumeCache.remove(resumeCacheKey(item))
-                currentCoroutineContext().ensureActive()
-            }
             // 这条历史如果指向的源已经失效，全源逐个找最长能拖十几秒，用户看到的就是「一直转圈」。
             // 给整趟查找一个总时限，到点就收，宁可给出「找不到」也不让界面无限等。
             var latestCandidate: com.tvbox.app.domain.Movie? = null
@@ -7185,6 +7196,43 @@ internal fun TvBoxUiState.historyPlaybackTarget(): Pair<Int, Int>? {
     }
 }
 
+/**
+ * 落盘缓存验活通过后的「直通」路径：直接把状态切到播放页，不经过详情页、不经过任何等待页。
+ * 播放页只负责把画面上来，用户感知就是点一下、画面直接开始。
+ */
+private fun TvBoxUiState.startResumeFromCache(
+    item: WatchHistoryItem,
+    candidate: Movie,
+    returnScreen: TvScreen,
+): TvBoxUiState {
+    val playIndex = candidate.playSources.indexOfFirst { source ->
+        val index = source.resumeEpisodeIndex(item) ?: return@indexOfFirst false
+        source.episodes.getOrNull(index)?.url?.isNotBlank() == true
+    }
+    if (playIndex < 0) return this
+    val episodeIndex = candidate.playSources[playIndex].resumeEpisodeIndex(item) ?: 0
+    // 返回链路要逐层退，不能跳层：播放页 → 影片详情页 → 历史页 → 首页 → 退出 App。
+    // 所以播放页的返回目标是详情页，详情页的返回目标是当初进来的那一页（从历史进来就是历史页）。
+    val detailBackTo = if (returnScreen == TvScreen.History) TvScreen.History else returnScreen
+    return copy(
+        screen = TvScreen.Player,
+        detailMovie = candidate,
+        detailLoading = false,
+        detailError = null,
+        // searching=false 表示不再有「正在接上次线路」的等待态；recovery 仍开着，播中失效时静默换线。
+        historyResume = HistoryResumeState(item, searching = false, autoStart = false),
+        selectedSourceIndex = playIndex,
+        playerSourceIndex = playIndex,
+        selectedEpisodeIndex = episodeIndex,
+        playerEpisodeIndex = episodeIndex,
+        playerStartPositionMs = item.positionMs.coerceAtLeast(0L),
+        playerCanSkipIntro = false,
+        playerPlayWhenReady = true,
+        playerReturnScreen = TvScreen.Detail,
+        detailReturnScreen = detailBackTo,
+    )
+}
+
 private fun TvBoxUiState.applyResumeCandidate(item: WatchHistoryItem, candidate: Movie): TvBoxUiState {
     val resume = historyResume ?: return this
     if (!resume.recoveryEnabled || (screen != TvScreen.Detail && screen != TvScreen.Player)) return this
@@ -7236,7 +7284,7 @@ private fun TvBoxUiState.applyResumeCandidate(item: WatchHistoryItem, candidate:
                     playerStartPositionMs = item.positionMs.coerceAtLeast(0L),
                     playerCanSkipIntro = false,
                     playerPlayWhenReady = true,
-                    playerReturnScreen = detailReturnScreen,
+                    playerReturnScreen = TvScreen.Detail,
                 )
             }
         }

@@ -45,8 +45,8 @@ android {
         applicationId = "com.yunuo.tv"
         minSdk = 28
         targetSdk = 36
-        versionCode = 203
-        versionName = "1.9.35"
+        versionCode = 206
+        versionName = "1.9.38"
         buildConfigField("String", "PLATFORM_LIVE_SERVICE_URL", platformLiveServiceUrl.toBuildConfigString())
         buildConfigField("String", "PROFILE_GH_TOKEN", configProperty("PROFILE_GH_TOKEN").toBuildConfigString())
         buildConfigField("String", "DIAG_TOKEN", "\"" + (project.findProperty("TVBOX_DIAG_TOKEN") as String? ?: "") + "\"")
@@ -143,6 +143,9 @@ dependencies {
 
     testImplementation(libs.junit)
 }
+
+
+
 
 
 

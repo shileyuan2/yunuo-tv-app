@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -94,8 +96,7 @@ fun DetailScreen(
     // 找到就自动进画面、从断点接着播。只有找线路彻底失败，才退回详情页告诉他结果。
     if (state.historyResume?.searching == true) {
         ResumeSplash(
-            name = state.historyResume.item.movieName,
-            episodeTitle = state.historyResume.item.episodeTitle,
+            posterUrl = state.detailMovie?.posterUrl.orEmpty(),
             modifier = Modifier.fillMaxSize(),
         )
         return
@@ -367,21 +368,24 @@ private fun EpisodeGrid(
 
 @Composable
 private fun ResumeSplash(
-    name: String,
-    episodeTitle: String,
+    posterUrl: String,
     modifier: Modifier = Modifier,
 ) {
-    // 用户要求：这一段不写任何字，就是一整块黑，让人以为已经在进播放页。
-    // 只留一个很淡的小转圈，防止长时间无反馈被当成卡死。
+    // 用户要求：不要一块什么都没有的黑屏在那里转圈。
+    // 这里改成直接把这部片的海报铺满屏幕（海报是随历史一起缓存的，本地秒出），
+    // 画面本体一到就切过去。整个过程不写一个字、不放转圈。
     Box(
         modifier = modifier.background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(22.dp),
-            color = Color(0x33FFFFFF),
-            strokeWidth = 2.dp,
-        )
+        if (posterUrl.isNotBlank()) {
+            AsyncImage(
+                model = posterUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 @Composable
@@ -449,5 +453,6 @@ private fun playSourceStatusLabel(
         null -> if (sourceIndex == recommendedIndex) "推荐" else null
     }
 }
+
 
 

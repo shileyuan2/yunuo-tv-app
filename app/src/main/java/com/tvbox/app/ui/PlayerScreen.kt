@@ -136,6 +136,14 @@ fun PlayerScreen(
         // 播放也走自家 OkHttp：统一 DoH 解析、统一 UA、支持跨协议跳转。
         // 之前用的是 ExoPlayer 默认的 HttpURLConnection，DNS 交给运营商，
         // 有些宽带会把采集站 CDN 劫持到广告/空页面，表现就是每部片都报 HTTP 404。
+        // 顺手给播放链路挂一个 30MB 的 OkHttp 磁盘缓存：m3u8 播放清单、切片索引这些
+        // 小文件第二次进同一部片时直接从本地盘读，起播少一次往返，秒进的关键一环。
+        val playlistCache = runCatching {
+            okhttp3.Cache(
+                java.io.File(context.cacheDir, "playlist_cache"),
+                30L * 1024 * 1024,
+            )
+        }.getOrNull()
         val playClient = okhttp3.OkHttpClient.Builder()
             .dns(com.tvbox.app.data.DohDns)
             // 源里插的贴片广告（澳门新葡京那类）大多是 m3u8 里多出来的一组分片，
@@ -157,6 +165,7 @@ fun PlayerScreen(
             .readTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
             // 播放链路计时：每条请求的 DNS/TCP/TLS/TTFB/整包耗时都打 YonoPlay 日志
             .eventListener(com.tvbox.app.domain.PlaybackTrace.httpListener())
+            .apply { if (playlistCache != null) cache(playlistCache) }
             .build()
         val dataSourceFactory = androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(playClient)
             .setDefaultRequestProperties(
