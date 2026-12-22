@@ -425,6 +425,11 @@ fun PlayerScreen(
     var seekHolding by remember { mutableStateOf(false) }
     // 最后一次收到左右键按下的时刻：用来兜住「遥控器没发松开事件」的情况，超过小半秒没再按就当松手。
     var lastSeekKeyAt by remember { mutableStateOf(0L) }
+    // 连按加速：短时间连点同一个方向键，步长一档档放大（1 秒 → 3 秒 → 10 秒 → 20 秒 → 30 秒），
+    // 停手超过 REMOTE_TAP_STREAK_WINDOW_MS 就回落成 1 秒。这样想跳到 30 分钟不用按几百下。
+    var seekTapStreak by remember { mutableIntStateOf(0) }
+    var seekTapDir by remember { mutableIntStateOf(0) }
+    var lastSeekTapAt by remember { mutableStateOf(0L) }
     val seekRamp = remember { PlayerSeekRamp() }
     var videoDisplayMode by remember { mutableStateOf(VideoDisplayMode.Unknown) }
     var playbackIssue by remember { mutableStateOf<PlaybackIssueNotice?>(null) }
@@ -1098,13 +1103,30 @@ fun PlayerScreen(
         seekPreviewHideJob?.cancel()
         seekHolding = true
         lastSeekKeyAt = SystemClock.elapsedRealtime()
+        // 连按阶梯：第一下 1 秒，之后 3 / 10 / 20 / 30 秒，越点越大；停手 1.2 秒后重置。
+        val tapNow = SystemClock.elapsedRealtime()
+        seekTapStreak = if (tapNow - lastSeekTapAt <= REMOTE_TAP_STREAK_WINDOW_MS && seekTapDir == direction) {
+            seekTapStreak + 1
+        } else {
+            0
+        }
+        seekTapDir = direction
+        lastSeekTapAt = tapNow
+        val tapStepMs = when (seekTapStreak) {
+            0 -> REMOTE_TAP_STEP_FIRST_MS
+            1 -> 3_000L
+            2 -> 10_000L
+            3 -> 20_000L
+            else -> REMOTE_TAP_STEP_MAX_MS
+        }
         val durationMs = player.duration.takeIf { it > 0L } ?: 0L
         val base = player.currentPosition.coerceAtLeast(0L)
         seekRamp.anchorMs = base
         seekRamp.direction = direction
-        seekRamp.targetMs = clampSeekTarget(base + direction * REMOTE_SEEK_TAP_STEP_MS, durationMs)
+        seekRamp.stepMs = tapStepMs
+        seekRamp.targetMs = clampSeekTarget(base + direction * tapStepMs, durationMs)
         remoteKeyState.seekChanged = true
-        seekPreview = PlayerSeekPreview(seekRamp.targetMs, durationMs, direction, seekRamp.anchorMs)
+        seekPreview = PlayerSeekPreview(seekRamp.targetMs, durationMs, direction, seekRamp.anchorMs, tapStepMs)
         seekHoldJob = seekHoldScope.launch {
             val startedAt = SystemClock.elapsedRealtime()
             while (isActive) {
@@ -1116,7 +1138,7 @@ fun PlayerScreen(
                     bufferMonitor.onSeekStarted(System.currentTimeMillis())
                     player.seekTo(positionMs)
                     saveCurrentProgress(positionMs = positionMs, durationMs = durationMs)
-                    seekPreview = PlayerSeekPreview(positionMs, durationMs, direction, seekRamp.anchorMs)
+                    seekPreview = PlayerSeekPreview(positionMs, durationMs, direction, seekRamp.anchorMs, seekRamp.stepMs)
                     seekRamp.reset()
                     remoteKeyState.resetSeek()
                     seekPreviewHideJob?.cancel()
@@ -1127,16 +1149,17 @@ fun PlayerScreen(
                     break
                 }
                 val heldMs = SystemClock.elapsedRealtime() - startedAt
-                // 步长按按住时长一档档放大：1 秒起步，越按越快，不是一下子飞几十秒。
+                // 步长按按住时长一档档放大：2 秒起步，越按越快，松手即停。
                 val stepMs = when {
-                    heldMs < 600L -> REMOTE_SMOOTH_STEP_MS
-                    heldMs < 1_200L -> REMOTE_SMOOTH_STEP_MS * 2
-                    heldMs < 2_000L -> REMOTE_SMOOTH_STEP_MS * 3
-                    heldMs < 3_000L -> REMOTE_SMOOTH_STEP_MS * 5
-                    else -> REMOTE_SMOOTH_STEP_MS * 8
+                    heldMs < 500L -> 2_000L
+                    heldMs < 1_000L -> 5_000L
+                    heldMs < 1_600L -> 10_000L
+                    heldMs < 2_400L -> 20_000L
+                    else -> REMOTE_TAP_STEP_MAX_MS
                 }
+                seekRamp.stepMs = stepMs
                 seekRamp.targetMs = clampSeekTarget(seekRamp.targetMs + direction * stepMs, durationMs)
-                seekPreview = PlayerSeekPreview(seekRamp.targetMs, durationMs, direction, seekRamp.anchorMs)
+                seekPreview = PlayerSeekPreview(seekRamp.targetMs, durationMs, direction, seekRamp.anchorMs, stepMs)
                 if (direction > 0 && durationMs > 0L &&
                     seekRamp.targetMs >= durationMs - REMOTE_SEEK_END_GUARD_MS
                 ) {
@@ -1170,7 +1193,7 @@ fun PlayerScreen(
             bufferMonitor.onSeekStarted(System.currentTimeMillis())
             player.seekTo(positionMs)
             saveCurrentProgress(positionMs = positionMs, durationMs = durationMs)
-            seekPreview = PlayerSeekPreview(positionMs, durationMs, direction, seekRamp.anchorMs)
+            seekPreview = PlayerSeekPreview(positionMs, durationMs, direction, seekRamp.anchorMs, seekRamp.stepMs)
             seekRamp.reset()
             seekPreviewHideJob?.cancel()
             seekPreviewHideJob = seekHoldScope.launch {
@@ -1604,10 +1627,24 @@ fun PlayerScreen(
                 )
             }
         }
-        // 清晰度建议：居中一屏提示，光标默认就落在「立即切换」上，按确认直接换到最高清
+        // 清晰度建议：居中一屏提示，光标默认就落在「立即切换」上，按确认直接换到最高清。
+        // 不操作就自动消失：倒计时归零直接按「保持当前线路」处理，不再用这张卡卡住观看。
         state.qualityHint?.let { hint ->
             val switchFocus = remember(hint) { FocusRequester() }
             LaunchedEffect(hint) { runCatching { switchFocus.requestFocus() } }
+            var hintSeconds by remember(hint) { mutableIntStateOf(QUALITY_HINT_SECONDS) }
+            LaunchedEffect(hint) {
+                // 每秒减一格；卡片被点掉（hint 变 null）时这个协程会被自动取消。
+                while (hintSeconds > 0) {
+                    kotlinx.coroutines.delay(1_000)
+                    hintSeconds -= 1
+                }
+                actions.dismissQualityUpgrade()
+                android.util.Log.d("YonoPlay", "QUALITY_HINT_TIMEOUT ${QUALITY_HINT_SECONDS}s 无操作，自动保持当前线路")
+                // 卡片撤掉后焦点要还给播放器本体，否则遥控左右/确认会没有反应。
+                kotlinx.coroutines.delay(150)
+                runCatching { playerFocusRequester.requestFocus() }
+            }
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -1663,7 +1700,7 @@ fun PlayerScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "按返回键保持当前线路继续看",
+                        text = "按返回键保持当前线路继续看 · 不操作 ${hintSeconds} 秒后自动继续",
                         color = Color.White.copy(alpha = 0.55f),
                         style = MaterialTheme.typography.labelMedium,
                     )
@@ -1928,8 +1965,9 @@ private fun SeekPreviewBar(
     } else {
         formatPlaybackPosition(preview.positionMs)
     }
+    val stepReadout = if (preview.stepMs >= 1_000L) " · ${preview.stepMs / 1_000L}秒/次" else ""
     Column(
-        modifier = modifier.width(196.dp),
+        modifier = modifier.width(300.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -1949,7 +1987,18 @@ private fun SeekPreviewBar(
                 text = readout,
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White,
+                maxLines = 1,
+                softWrap = false,
             )
+            if (stepReadout.isNotEmpty()) {
+                Text(
+                    text = stepReadout,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFF7CE38B),
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
         Spacer(Modifier.height(4.dp))
         Box(
@@ -2155,29 +2204,38 @@ private data class PlayerSeekPreview(
     val durationMs: Long,
     val direction: Int,
     val anchorMs: Long,
+    /** 当前这一下/这一拍前进多少毫秒，用来在读数旁边标「30秒/次」，让用户看得见加速档位。 */
+    val stepMs: Long = 0L,
 )
 
 private class PlayerSeekRamp {
     var direction: Int = 0
     var anchorMs: Long = 0L
     var targetMs: Long = 0L
+    var stepMs: Long = 0L
 
     fun reset() {
         direction = 0
         anchorMs = 0L
         targetMs = 0L
+        stepMs = 0L
     }
 }
 
 private const val DOUBLE_TAP_SEEK_MS = 10_000L
-/** 单击左右键走多远：3 秒，方便停在画面上微调。 */
+/** 第一下左右键走多远：1 秒，方便停在画面上微调。 */
+private const val REMOTE_TAP_STEP_FIRST_MS = 1_000L
+/** 连按加速的最大单步：30 秒。 */
+private const val REMOTE_TAP_STEP_MAX_MS = 30_000L
+/** 两次连按之间超过这么久，就把加速档位清零，回到 1 秒起步。 */
+private const val REMOTE_TAP_STREAK_WINDOW_MS = 1_200L
+/** 旧的固定单步，保留给其他地方引用（单击微调）。 */
 private const val REMOTE_SEEK_TAP_STEP_MS = 3_000L
 private const val REMOTE_SEEK_END_GUARD_MS = 1_000L
 /** 按住时读数推进的节拍：70ms 推一次，屏幕上看着就是一秒一秒连续往前滑。 */
 private const val REMOTE_SMOOTH_TICK_MS = 70L
 /** 最小步长 1 秒；按住越久越往上翻倍到最高 8 秒。 */
-private const val REMOTE_SMOOTH_STEP_MS = 1_000L
-/** 超过这么久没再收到左右键的按下/重复事件，就当作已经松手，强制结束滑动并跳过去。 */
+private const val REMOTE_SMOOTH_STEP_MS = 1_000L/** 超过这么久没再收到左右键的按下/重复事件，就当作已经松手，强制结束滑动并跳过去。 */
 private const val REMOTE_HOLD_RELEASE_MS = 1_200L
 /** 真正 seek 的节流间隔：比读数慢，避免打断解码器把画面定住。 */
 private const val REMOTE_SMOOTH_SEEK_INTERVAL_MS = 220L
@@ -2190,6 +2248,8 @@ private const val PORTRAIT_VIDEO_ASPECT_RATIO_MAX = 0.8f
 private const val LANDSCAPE_VIDEO_ASPECT_RATIO_MIN = 1.1f
 /** 顶部遮蔽高度占屏幕比例：跑马灯一般落在最上面 6%~8%，取 8% 留点余量。 */
 private const val TOP_AD_MASK_FRACTION = 0.08f
+/** 「发现更清晰的线路」卡片无人操作时的自动消失秒数。 */
+private const val QUALITY_HINT_SECONDS = 8
 private fun PlaybackAgentDecision.toPlaybackNotice(prefix: String): String {
     val sourceName = nextSourceName
     return if (sourceName.isNullOrBlank()) {
@@ -2198,3 +2258,5 @@ private fun PlaybackAgentDecision.toPlaybackNotice(prefix: String): String {
         "$prefix，已切换到 $sourceName"
     }
 }
+
+
