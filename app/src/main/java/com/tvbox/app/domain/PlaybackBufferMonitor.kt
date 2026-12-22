@@ -153,10 +153,13 @@ class PlaybackBufferMonitor(
 
     companion object {
         const val DEFAULT_STARTUP_BUFFER_THRESHOLD_MS = 10_000L
-        const val DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS = 8_000L
+        // 8 秒判死太激进：一条慢但还在进数据的线会被当成坏线换掉，
+        // 而换线本身又要重新 prepare + seek，观众看到的反而是「卡一下、退两秒」。
+        // 和影视仓同一口径：连续缓冲 20 秒才认定这条线真的死了。
+        const val DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS = 20_000L
         const val DEFAULT_SEEK_GRACE_MS = 3_000L
-        const val DEFAULT_FREQUENT_BUFFER_WINDOW_MS = 60_000L
-        const val DEFAULT_FREQUENT_BUFFER_COUNT = 3
-        const val DEFAULT_CUMULATIVE_BUFFER_THRESHOLD_MS = 8_000L
+        const val DEFAULT_FREQUENT_BUFFER_WINDOW_MS = 120_000L
+        const val DEFAULT_FREQUENT_BUFFER_COUNT = 5
+        const val DEFAULT_CUMULATIVE_BUFFER_THRESHOLD_MS = 25_000L
     }
 }

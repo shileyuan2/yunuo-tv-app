@@ -143,9 +143,11 @@ fun PlayerScreen(
             }
             .followRedirects(true)
             .followSslRedirects(true)
-            // 高峰期线路第一包就慢，超时设太长等于干等；5/12 秒足够慢线活命，又能及时换
-            .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+            // 高峰期线路第一包就慢，超时设太长等于干等；但 5/12 秒又太紧：
+            // HLS 分片一慢就抛 IO 错误、ExoPlayer 重试，用户看到的就是白屏一下。
+            // 改成 8/25 秒——首连多给三秒，分片下载给到 25 秒再算真死。
+            .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
             // 播放链路计时：每条请求的 DNS/TCP/TLS/TTFB/整包耗时都打 YonoPlay 日志
             .eventListener(com.tvbox.app.domain.PlaybackTrace.httpListener())
             .build()
@@ -153,17 +155,26 @@ fun PlayerScreen(
             .setDefaultRequestProperties(
                 mapOf("User-Agent" to com.tvbox.app.TvBoxApplication.BROWSER_UA),
             )
+        // 电视上有采集站的片子是 HEVC 10bit / AC3 这类硬解不一定认的格式。
+        // 默认渲染器在硬解失败时只会报错停住，这里开「解码回退」：换一个可用解码器继续播，
+        // 不在半路甩一个播放失败出来让播放管家去换线。
+        val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(context)
+            .setEnableDecoderFallback(true)
         ExoPlayer.Builder(context)
+            .setRenderersFactory(renderersFactory)
             .setMediaSourceFactory(
                 androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory),
             )
             // 默认要攒够 2.5 秒才开播，比影视仓那种 1 秒多就出画面的慢一截。
-            // 20 秒起、60 秒封顶，既够起播又不至于把内存撑爆。
+            // 起播仍按 1.5 秒，储备改成 30 秒起、90 秒封顶：网络一波抖动不再立刻见底，
+            // 这是「同一路源别人不卡我们卡」里最容易被忽略的一项。
             .setLoadControl(
                 androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(20_000, 60_000, 1_500, 2_500)
+                    .setBufferDurationsMs(30_000, 90_000, 1_500, 2_500)
                     .build(),
             )
+            // 卡死检测交给 ExoPlayer 自己做（和影视仓同一口径），而不是我们 8 秒就判死换线。
+            .setStuckBufferingDetectionTimeoutMs(15_000)
             .build()
             .apply {
                 playWhenReady = true
@@ -348,7 +359,9 @@ fun PlayerScreen(
             uiPosition = player.currentPosition.coerceAtLeast(0)
             uiDuration = player.duration.takeIf { it > 0 } ?: 0
             uiPlaying = player.playWhenReady
-            delay(250)
+            // 控制条收起来时每秒刷一次就够：这个页面每改一次 uiPosition 就是一次整体重组，
+            // 电视 SoC 扛不住 4Hz 重组叠在软解上，表现就是画面掉帧。
+            delay(if (controlsVisible) 250 else 1_000)
         }
     }
     LaunchedEffect(controlsVisible, controlsPanel, controlsInteraction, uiPlaying, scrubbing) {
@@ -863,6 +876,8 @@ fun PlayerScreen(
     }
 
     // 缓冲时在画面中间显示实时网速：换不换线路由用户看着网速自己按上下键决定，不再自动跳源。
+    // 只在真缓冲时才算网速；正常播放时每秒改一次状态，等于每秒让这个页面整体重组一次，
+    // 弱机上白白掉帧，所以播放中不再刷新数值。
     LaunchedEffect(player) {
         val uid = Process.myUid()
         fun rx(): Long = TrafficStats.getUidRxBytes(uid).let { if (it < 0) TrafficStats.getTotalRxBytes() else it }
@@ -870,16 +885,19 @@ fun PlayerScreen(
         var lastAt = SystemClock.elapsedRealtime()
         while (isActive) {
             delay(1_000L)
-            uiBuffering = player.playbackState == Player.STATE_BUFFERING
+            val buffering = player.playbackState == Player.STATE_BUFFERING
+            uiBuffering = buffering
             val nowBytes = rx()
             val nowAt = SystemClock.elapsedRealtime()
-            val elapsed = nowAt - lastAt
-            if (elapsed > 0 && lastBytes > 0) {
-                val bytesPerSec = ((nowBytes - lastBytes).coerceAtLeast(0L) * 1_000L) / elapsed
-                bufferSpeedText = when {
-                    bytesPerSec >= 1024L * 1024L -> String.format("%.1f MB/s", bytesPerSec / 1024f / 1024f)
-                    bytesPerSec >= 1024L -> "${bytesPerSec / 1024L} KB/s"
-                    else -> "${bytesPerSec} B/s"
+            if (buffering) {
+                val elapsed = nowAt - lastAt
+                if (elapsed > 0 && lastBytes > 0) {
+                    val bytesPerSec = ((nowBytes - lastBytes).coerceAtLeast(0L) * 1_000L) / elapsed
+                    bufferSpeedText = when {
+                        bytesPerSec >= 1024L * 1024L -> String.format("%.1f MB/s", bytesPerSec / 1024f / 1024f)
+                        bytesPerSec >= 1024L -> "${bytesPerSec / 1024L} KB/s"
+                        else -> "${bytesPerSec} B/s"
+                    }
                 }
             }
             lastBytes = nowBytes
@@ -889,12 +907,19 @@ fun PlayerScreen(
 
     LaunchedEffect(bufferingCheckNonce, bufferingPlaybackKey) {
         val watchedPlaybackKey = bufferingPlaybackKey ?: return@LaunchedEffect
+        val bufferedAtStart = player.bufferedPosition
         delay(PlaybackBufferMonitor.DEFAULT_CONTINUOUS_BUFFER_THRESHOLD_MS)
         if (
             bufferingPlaybackKey == watchedPlaybackKey &&
             actions.state.value.currentPlaybackKey() == watchedPlaybackKey && isCurrentPlayback() &&
             player.playbackState == Player.STATE_BUFFERING
         ) {
+            // 关键一条：分片还在往缓冲里进（比如慢但没断的线），就绝不换线。
+            // 换线要重新 prepare + seek，这一下比干等更伤体验；只有真的一个字节都不动才判死。
+            if (player.bufferedPosition > bufferedAtStart) {
+                bufferingPlaybackKey = null
+                return@LaunchedEffect
+            }
             val decision = bufferMonitor.onBuffering(
                 playWhenReady = player.playWhenReady,
                 nowMs = System.currentTimeMillis(),
@@ -1930,9 +1955,9 @@ private fun PlaybackBufferDecision.toPlaybackIssueMessages(): PlaybackIssueMessa
         SlowBufferReason.StartupTooLong,
         SlowBufferReason.ContinuousBufferTooLong,
         -> PlaybackIssueMessages(
-            switchPrefix = "播放管家：当前线路缓冲超过 8 秒",
-            finalPrefix = "当前线路缓冲超过 8 秒，播放管家已尝试所有可用线路",
-            message = "当前线路缓冲超过 8 秒",
+            switchPrefix = "播放管家：当前线路缓冲超过 20 秒",
+            finalPrefix = "当前线路缓冲超过 20 秒，播放管家已尝试所有可用线路",
+            message = "当前线路缓冲超过 20 秒",
         )
         SlowBufferReason.FrequentBuffering -> PlaybackIssueMessages(
             switchPrefix = "播放管家：当前线路频繁卡顿",

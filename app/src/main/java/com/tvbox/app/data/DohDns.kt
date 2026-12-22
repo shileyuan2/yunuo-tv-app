@@ -20,7 +20,17 @@ object DohDns : Dns {
     var lastMode: String = "system"
         private set
 
-    private val cache = ConcurrentHashMap<String, List<InetAddress>>()
+    /** 解析结果带 TTL：采集站换 CDN 很勤，缓存永不过期就会一直连到已经不用的老 IP（连得上但很慢）。 */
+    private data class Entry(val ips: List<InetAddress>, val expiresAt: Long)
+
+    private val cache = ConcurrentHashMap<String, Entry>()
+
+    private const val CACHE_TTL_MS = 6L * 60L * 60L * 1000L
+
+    /** 复用同一个线程池：原来每次 lookup 都 new 一个池，电视上解析几十个域名就是在反复造线程。 */
+    private val pool: java.util.concurrent.ExecutorService by lazy {
+        java.util.concurrent.Executors.newFixedThreadPool(2)
+    }
 
     private val dohClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -34,10 +44,14 @@ object DohDns : Dns {
     }
 
     override fun lookup(hostname: String): List<InetAddress> {
-        cache[hostname]?.let { return it }
+        val now = System.currentTimeMillis()
+        cache[hostname]?.let { entry ->
+            if (entry.expiresAt > now) return entry.ips
+            cache.remove(hostname)
+        }
         val resolved = runCatching { resolveFast(hostname) }.getOrNull()
         if (!resolved.isNullOrEmpty()) {
-            cache[hostname] = resolved
+            cache[hostname] = Entry(resolved, now + CACHE_TTL_MS)
             lastMode = "doh"
             DiagLog.add("DNS doh $hostname -> ${resolved.joinToString(",") { it.hostAddress ?: "?" }}")
             return resolved
@@ -61,22 +75,15 @@ object DohDns : Dns {
             "https://dns.alidns.com/resolve?name=$hostname&type=A",
             "https://doh.pub/dns-query?name=$hostname&type=A",
         )
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(endpoints.size)
-        try {
-            val completion = java.util.concurrent.ExecutorCompletionService<List<InetAddress>>(pool)
-            endpoints.forEach { url ->
-                completion.submit(java.util.concurrent.Callable { resolveOne(url) })
-            }
-            val deadline = System.currentTimeMillis() + 1_200L
-            repeat(endpoints.size) {
-                val left = deadline - System.currentTimeMillis()
-                if (left <= 0) return emptyList()
-                val done = completion.poll(left, TimeUnit.MILLISECONDS) ?: return emptyList()
-                val ips = runCatching { done.get() }.getOrNull()
-                if (!ips.isNullOrEmpty()) return ips
-            }
-        } finally {
-            pool.shutdownNow()
+        val completion = java.util.concurrent.ExecutorCompletionService<List<InetAddress>>(pool)
+        endpoints.forEach { url -> completion.submit(java.util.concurrent.Callable { resolveOne(url) }) }
+        val deadline = System.currentTimeMillis() + 1_200L
+        repeat(endpoints.size) {
+            val left = deadline - System.currentTimeMillis()
+            if (left <= 0) return emptyList()
+            val done = completion.poll(left, TimeUnit.MILLISECONDS) ?: return emptyList()
+            val ips = runCatching { done.get() }.getOrNull()
+            if (!ips.isNullOrEmpty()) return ips
         }
         return emptyList()
     }
